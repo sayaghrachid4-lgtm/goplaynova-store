@@ -203,8 +203,11 @@ function loadLevel(level){
     var cell=document.createElement("button");
     cell.type="button";cell.className="aq-cell";cell.dataset.i=i;
     cell.setAttribute("aria-label",t("tile")+" "+(i+1));
-    cell.innerHTML='<img class="aq-plate" src="'+asset("plate.webp")+'" alt="" draggable="false">'+
-      '<img class="aq-pipe" src="'+asset(tile.type+".webp")+'" alt="" draggable="false">'+
+    var pipeHtml=(tile.type==="source"||tile.type==="target")
+      ? '<img class="aq-pipe aq-connector" src="'+asset("connector.webp")+'" alt="" draggable="false">'
+        +'<img class="aq-body" src="'+asset(tile.type+"-body.webp")+'" alt="" draggable="false">'
+      : '<img class="aq-pipe" src="'+asset(tile.type+".webp")+'" alt="" draggable="false">';
+    cell.innerHTML='<img class="aq-plate" src="'+asset("plate.webp")+'" alt="" draggable="false">'+pipeHtml+
       (tile.locked?'<img class="aq-valve" src="'+asset("valve.webp")+'" alt="" draggable="false">':"");
     cell.addEventListener("click",function(){rotate(i);});
     b.appendChild(cell);

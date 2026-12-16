@@ -21,7 +21,7 @@
 .aq-level{flex:1;text-align:center;font-size:16px}
 .aq-stats{display:flex;gap:8px;justify-content:center;margin:9px 0;flex-wrap:wrap}
 .aq-board-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
-.aq-board{display:grid;gap:5px;width:min(100%,460px);max-height:100%}
+.aq-board{direction:ltr;display:grid;gap:5px;width:min(100%,460px);max-height:100%}
 #aquanova-game:fullscreen .aq-board{width:min(96vw,calc((100dvh - 205px)*var(--board-ratio,0.8)),520px)}
 .aq-cell{position:relative;border:0;padding:0;background:transparent;cursor:pointer;border-radius:16%;aspect-ratio:1;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .aq-cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
@@ -29,6 +29,8 @@
 .aq-pipe{transition:transform .18s ease,filter .25s ease;filter:saturate(.82) brightness(.92) hue-rotate(var(--hue,0deg))}
 .aq-cell.wet .aq-pipe{filter:saturate(1.25) brightness(1.12) hue-rotate(var(--hue,0deg)) drop-shadow(0 0 7px rgba(64,200,255,.95))}
 .aq-cell.wet .aq-plate{filter:saturate(1.1) brightness(1.05) drop-shadow(0 0 6px rgba(64,200,255,.55))}
+.aq-body{inset:11.5%!important;width:77%!important;height:77%!important;transition:filter .25s ease;filter:saturate(.9) brightness(.96) hue-rotate(var(--hue,0deg))}
+.aq-cell.wet .aq-body{filter:saturate(1.2) brightness(1.1) hue-rotate(var(--hue,0deg)) drop-shadow(0 0 7px rgba(64,200,255,.95))}
 .aq-valve{width:42%!important;height:42%!important;inset:auto!important;right:2%;bottom:2%;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
 .aq-cell.hinted{outline:3px solid var(--accent);outline-offset:-3px;border-radius:16%}
 .aq-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:11px}
