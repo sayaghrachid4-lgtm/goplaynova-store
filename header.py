@@ -1,8 +1,10 @@
-"""Shared store header: brand, nav, flag language menu, dark/light toggle.
-Rachid rule 2026-12-16: header in its own professional bar like the main
+"""Shared store header: brand, flag language menu, dark/light toggle.
+Rachid rules 2026-12-16: header in its own professional bar like the main
 portal — one flag language button (never a stacked language list), a
 dark/light icon button, logo icon, and "STORE" centered directly under
-"GoPlayNova"."""
+"GoPlayNova". Header stays CLEAN: logo/name + theme + language only.
+Home / product navigation lives in a separate slim strip under the
+header, never inside it."""
 import hashlib, os
 ROOT = os.path.dirname(os.path.abspath(__file__))
 def _fp(rel):
@@ -36,9 +38,10 @@ html[data-theme=light]{color-scheme:light;--hbg:rgba(255,255,255,.94);--hborder:
 .brand-name{font-weight:800;font-size:21px;color:var(--htext);letter-spacing:.2px}
 .brand-name span{color:var(--gold)}
 .brand-store{font-weight:800;font-size:11px;letter-spacing:6px;direction:ltr;text-indent:6px;color:var(--gold);text-transform:uppercase}
-.main-nav{display:flex;gap:6px;margin-inline-start:10px}
-.main-nav a{color:var(--hmuted);text-decoration:none;font-size:15px;font-weight:600;padding:8px 12px;border-radius:999px}
-.main-nav a:hover{background:var(--hhover);color:var(--htext)}
+.sub-nav{background:var(--hbg);border-bottom:1px solid var(--hborder)}
+.sub-nav-inner{max-width:1080px;margin:auto;padding:6px 16px;display:flex;gap:6px;justify-content:center}
+.sub-nav a{color:var(--hmuted);text-decoration:none;font-size:14px;font-weight:600;padding:5px 14px;border-radius:999px}
+.sub-nav a:hover{background:var(--hhover);color:var(--htext)}
 .header-actions{margin-inline-start:auto;display:flex;align-items:center;gap:8px;flex:none}
 .icon-btn{display:flex;align-items:center;gap:6px;background:var(--hbtn);border:1px solid var(--hborder);border-radius:999px;padding:5px 9px;cursor:pointer;min-height:42px}
 .icon-btn img{width:30px;height:30px;display:block}
@@ -57,7 +60,8 @@ html[data-theme=dark] .icon-moon{display:none}
 html[data-theme=light] .icon-sun{display:none}
 .footer-brand{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:8px}
 .footer-brand img{width:54px;height:54px}
-@media(max-width:700px){.header-inner{flex-wrap:wrap;padding:7px 12px;gap:8px}.brand img{width:46px;height:46px}.brand-name{font-size:18px}.brand-store{font-size:9px;letter-spacing:5px}.main-nav{order:3;width:100%;margin:0;justify-content:center}.main-nav a{font-size:14px;padding:5px 12px 7px}.icon-btn{min-height:40px;padding:4px 8px}.icon-btn img{width:27px;height:27px}}
+@media(max-width:700px){.header-inner{flex-wrap:nowrap;padding:7px 12px;gap:8px}.brand{gap:7px}.brand img{width:44px;height:44px}.brand-name{font-size:17px}.brand-store{font-size:9px;letter-spacing:5px}.sub-nav-inner{padding:5px 12px}.sub-nav a{font-size:13px;padding:4px 12px}.icon-btn{min-height:40px;padding:4px 8px}.icon-btn img{width:27px;height:27px}}
+@media(max-width:400px){.header-inner{padding:6px 8px;gap:5px}.brand{gap:5px}.brand img{width:38px;height:38px}.brand-name{font-size:15px}.brand-store{font-size:8px;letter-spacing:4px}.header-actions{gap:5px}.icon-btn{padding:3px 6px;min-height:36px}.icon-btn img{width:24px;height:24px}.lang-code{font-size:12px}}
 """
 # Light theme for page bodies (dark stays the base design).
 LIGHT = """
@@ -103,12 +107,12 @@ def header(code, path, suffix=''):
         for c, p, name in LANGS)
     return f'''<header class="site-header"><div class="header-inner">
 <a class="brand" href="/{path}" aria-label="GoPlayNova Store"><img src="/assets/ui/store-logo.webp?v={V['store-logo']}" width="46" height="46" alt=""><span class="brand-text"><span class="brand-name">GoPlay<span>Nova</span></span><span class="brand-store">Store</span></span></a>
-<nav class="main-nav"><a href="/{path}">{u['home']}</a><a href="/{path}products/aquanova-flow/">{u['product']}</a></nav>
 <div class="header-actions">
 <button class="icon-btn" id="theme-btn" type="button" data-dark="{u['dark']}" data-light="{u['light']}" aria-label="{u['light']}"><img class="icon-sun" src="/assets/ui/icon-sun.webp?v={V['icon-sun']}" width="30" height="30" alt=""><img class="icon-moon" src="/assets/ui/icon-moon.webp?v={V['icon-moon']}" width="30" height="30" alt=""></button>
 <div class="lang-wrap"><button class="icon-btn" id="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="{u['lang']}"><img src="/assets/ui/flag-{code}.webp?v={V['flag-'+code]}" width="30" height="30" alt=""><span class="lang-code">{code}</span><span class="lang-caret"></span></button>
 <div class="lang-menu" id="lang-menu">{items}</div></div>
-</div></div></header>'''
+</div></div></header>
+<nav class="sub-nav"><div class="sub-nav-inner"><a href="/{path}">{u['home']}</a><a href="/{path}products/aquanova-flow/">{u['product']}</a></div></nav>'''
 def footer_brand():
     return (f'<div class="footer-brand"><img src="/assets/ui/store-logo.webp?v={V["store-logo"]}" width="54" height="54" alt="" loading="lazy">'
             '<span class="brand-text"><span class="brand-name">GoPlay<span>Nova</span></span>'
