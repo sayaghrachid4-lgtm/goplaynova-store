@@ -33,7 +33,31 @@ function gridSize(level){
   var a=table[Math.min(w,15)], b=table[Math.min(w+1,16)];
   return i<15?a:b;
 }
+
+/* Tutorial levels 1-2 (Rachid, 2026-12-16): hand-built readable boards.
+   Level 1 is one clear snake path to a single lotus; level 2 adds one
+   branch and a second lotus. Solution must read at first glance. */
+function tutorial(level){
+  var spec=level===1?[
+    ["source",1,0],["straight",1,1],["elbow",2,0],
+    ["elbow",1,0],["straight",1,0],["elbow",3,3],
+    ["elbow",0,3],["straight",1,0],["elbow",2,0],
+    ["target",1,0],["straight",1,1],["elbow",3,0]
+  ]:[
+    ["source",1,0],["straight",1,1],["elbow",2,0],
+    ["end",2,0],["target",1,0],["tee",3,3],
+    ["tee",1,3],["target",3,0],["straight",0,1],
+    ["elbow",0,0],["straight",1,1],["elbow",3,0]
+  ];
+  var tiles=spec.map(function(sp){
+    var dirs=BASE[sp[0]].map(function(d){return (d+sp[1])%4;}).sort();
+    return {type:sp[0],solution:sp[1],rotation:(sp[1]+sp[2])%4,locked:false,dirs:dirs};
+  });
+  return {level:level,world:0,cols:3,rows:4,tiles:tiles,source:0,
+          par:level===1?4:5,targets:level===1?1:2};
+}
 function generate(level){
+  if(level<=2)return tutorial(level);
   var w=Math.floor((level-1)/30), size=gridSize(level), cols=size[0], rows=size[1];
   var rand=rng(level*2654435761+97), n=cols*rows;
   var inTree=new Array(n).fill(false), conn=[]; for(var k=0;k<n;k++)conn.push([]);
@@ -304,10 +328,16 @@ $("aq-hint").onclick=function(){
     return openings(tile).slice().sort().join(",")!==tile.dirs.join(",");
   });
   if(!wrong.length)return;
-  var i=wrong[0];undoStack.push({i:i,rotation:board.tiles[i].rotation,moves:moves});
+  var flowNow=flowState(board);
+  var frontier=wrong.filter(function(i){
+    var x=i%board.cols,y=(i/board.cols)|0;
+    return DIRS.some(function(d){var nx=x+d[0],ny=y+d[1];
+      return nx>=0&&ny>=0&&nx<board.cols&&ny<board.rows&&flowNow.seen[ny*board.cols+nx];});
+  });
+  var i=(frontier.length?frontier:wrong)[0];undoStack.push({i:i,rotation:board.tiles[i].rotation,moves:moves});
   board.tiles[i].rotation=board.tiles[i].solution;hints--;hintUsed=true;sfx("flow");
   var cell=$("aq-board").children[i];cell.classList.add("hinted");
-  setTimeout(function(){cell.classList.remove("hinted");},900);
+  setTimeout(function(){cell.classList.remove("hinted");},1800);
   var flow=render();if(flow.solved)win();
 };
 if(owner)$("aq-go").onclick=function(){
