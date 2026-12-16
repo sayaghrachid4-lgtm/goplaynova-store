@@ -154,7 +154,7 @@ try{var saved=JSON.parse(localStorage.getItem(CFG.storageKey||"aquanova")||"null
 function save(){try{localStorage.setItem(CFG.storageKey||"aquanova",JSON.stringify(store));}catch(e){}}
 if(owner)store.unlocked=maxLevel;
 store.level=Math.min(Math.max(1,store.level),maxLevel);
-var board=null,moves=0,hints=3,hintUsed=false,undoStack=[],paused=false,started=false,won=false;
+var board=null,moves=0,hints=3,hintUsed=false,undoStack=[],paused=false,started=false,won=false,celebrating=false,winTimer=null,celebrateAt=0,winHtml='',winLast=false;
 
 root.style.setProperty("--accent",(CFG.colors||{}).accent||"#ffb703");
 root.style.setProperty("--accent2",(CFG.colors||{}).accent2||"#14b8c4");
@@ -176,6 +176,7 @@ root.innerHTML=
  '<div class="aq-controls"><button class="aq-btn" id="aq-undo" type="button">'+icon("back","aq-back-ic")+t("undo")+'</button>'+
  '<button class="aq-btn" id="aq-hint" type="button">'+icon("hint")+t("hint")+' <span id="aq-hints"></span></button>'+
  '<button class="aq-btn" id="aq-restart" type="button">'+icon("restart")+t("restart")+"</button></div>"+
+ '<div class="aq-winbar" id="aq-winbar" hidden></div>'+
  (owner?'<div class="aq-owner"><label>'+t("jump")+' <input id="aq-jump" type="number" min="1" max="'+maxLevel+'" value="1"></label><button class="aq-btn" id="aq-go" type="button">'+t("go")+'</button><span id="aq-owner-info"></span></div>':"")+
  '<div class="aq-overlay" id="aq-overlay" hidden><div class="aq-card" id="aq-card"></div></div>'+
  "</div>";
@@ -212,7 +213,7 @@ function sfx(name){
 
 function asset(name){if(window.AQUANOVA_ASSETS&&window.AQUANOVA_ASSETS[name])return window.AQUANOVA_ASSETS[name];return (CFG.assetBase||"assets/")+name;}
 function loadLevel(level){
-  board=generate(level);moves=0;hints=3;hintUsed=false;undoStack=[];won=false;paused=false;
+  board=generate(level);moves=0;hints=3;hintUsed=false;undoStack=[];won=false;paused=false;celebrating=false;if(winTimer){clearTimeout(winTimer);winTimer=null;}var wb=$('aq-winbar');if(wb)wb.hidden=true;root.classList.remove('aq-celebrating');
   store.level=level;save();
   var world=WORLDS[board.world];
   $("aq-stage").style.backgroundImage="linear-gradient(rgba(6,24,36,.55),rgba(6,24,36,.72)),url('"+asset(world.bg)+"')";
@@ -285,14 +286,38 @@ function win(){
     html+='<button class="aq-btn aq-btn-main" id="aq-next" type="button">'+icon("play")+t("next")+"</button>"+
       '<button class="aq-btn" id="aq-again" type="button">'+t("replay")+"</button>";
   }
-  showOverlay(html);
+  winHtml=html;winLast=last;
+  celebrate(starRow,last);
+}
+function celebrate(starRow,last){
+  celebrating=true;celebrateAt=Date.now();root.classList.add("aq-celebrating");
+  var bar=$("aq-winbar");
+  bar.innerHTML='<span class="aq-winbar-stars">'+starRow+'</span><strong>'+t("wellDone")+'</strong>'+
+    (last?'<button class="aq-btn aq-btn-main" id="aq-win-next" type="button">'+icon("play")+t("playAgain")+"</button>"
+         :'<button class="aq-btn aq-btn-main" id="aq-win-next" type="button">'+icon("play")+t("next")+"</button>");
+  bar.hidden=false;
+  $("aq-win-next").onclick=function(){loadLevel(last?1:board.level+1);};
+  if(winTimer)clearTimeout(winTimer);
+  winTimer=setTimeout(showWinCard,3000);
+}
+function showWinCard(){
+  if(!celebrating)return;
+  celebrating=false;if(winTimer){clearTimeout(winTimer);winTimer=null;}
+  $("aq-winbar").hidden=true;root.classList.remove("aq-celebrating");
+  showOverlay(winHtml);
   var next=$("aq-next");if(next)next.onclick=function(){loadLevel(board.level+1);};
-  var again=$("aq-again");if(again)again.onclick=function(){loadLevel(last?1:board.level);};
+  var again=$("aq-again");if(again)again.onclick=function(){loadLevel(winLast?1:board.level);};
 }
 function showOverlay(html){$("aq-card").innerHTML=html;var ov=$("aq-overlay");ov.style.backgroundImage="url('"+asset(WORLDS[board?board.world:0].bg)+"')";ov.style.backgroundSize="cover";ov.style.backgroundPosition="center";ov.hidden=false;}
 function hideOverlay(){$("aq-overlay").hidden=true;}
 function pauseGame(){
-  if(!started||won)return;paused=true;
+  if(!started)return;
+  if(celebrating){if(winTimer){clearTimeout(winTimer);winTimer=null;}paused=true;
+    showOverlay("<h3>"+t("paused")+"</h3>"+
+      '<button class="aq-btn aq-btn-main" id="aq-resume" type="button">'+icon("play")+t("resume")+"</button>");
+    $("aq-resume").onclick=function(){paused=false;hideOverlay();winTimer=setTimeout(showWinCard,3000);};
+    return;}
+  if(won)return;paused=true;
   showOverlay("<h3>"+t("paused")+"</h3>"+
     '<button class="aq-btn aq-btn-main" id="aq-resume" type="button">'+icon("play")+t("resume")+"</button>"+
     '<button class="aq-btn" id="aq-p-restart" type="button">'+icon("restart")+t("restart")+'</button>');
@@ -344,6 +369,7 @@ if(owner)$("aq-go").onclick=function(){
   var v=Math.min(maxLevel,Math.max(1,parseInt($("aq-jump").value,10)||1));
   started=true;$("aq-splash").hidden=true;$("aq-stage").hidden=false;loadLevel(v);
 };
+$("aq-board").addEventListener("click",function(){if(celebrating&&!paused&&Date.now()-celebrateAt>700)showWinCard();});
 root.addEventListener("contextmenu",function(e){e.preventDefault();});
 document.addEventListener("visibilitychange",function(){if(document.hidden&&started&&!won)pauseGame();});
 })();
