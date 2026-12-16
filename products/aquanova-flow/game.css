@@ -86,11 +86,14 @@
  .aq-top{gap:4px}.aq-level{font-size:12px}
 }
 
-/* Win celebration: solved board stays visible ~3s before the card */
-.aq-winbar{position:absolute;left:12px;right:12px;bottom:12px;z-index:6;display:flex;align-items:center;justify-content:center;gap:12px;margin-top:11px;background:#0a2436;border:1px solid rgba(255,183,3,.55);border-radius:18px;padding:10px 14px;box-shadow:0 12px 30px rgba(0,0,0,.45);animation:aqWinIn .35s ease}
-.aq-winbar strong{color:#fff;font-size:17px}
-.aq-winbar .aq-btn{padding:12px 22px;font-size:16px}
-.aq-winbar-stars{display:flex;gap:3px}.aq-winbar-stars .aq-star{width:30px;height:30px}
+/* Win celebration: solved board stays FULLY visible ~3s; the win bar
+   sits in normal flow below the board (controls swap out for it), so it
+   never covers any part of the board (Rachid, 2026-12-16 night) */
+.aq-winbar{position:static;display:flex;align-items:center;justify-content:center;gap:12px;margin-top:11px;min-height:52px;background:#0a2436;border:1px solid rgba(255,183,3,.55);border-radius:18px;padding:8px 14px;box-shadow:0 12px 30px rgba(0,0,0,.45);animation:aqWinIn .35s ease}
+#aquanova-game.aq-celebrating .aq-controls{display:none}
+.aq-winbar strong{color:#fff;font-size:16px;white-space:nowrap}
+.aq-winbar .aq-btn{padding:9px 18px;font-size:15px;white-space:nowrap}
+.aq-winbar-stars{display:flex;gap:3px}.aq-winbar-stars .aq-star{width:26px;height:26px}
 @keyframes aqWinIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 #aquanova-game.aq-celebrating .aq-cell.wet .aq-pipe{animation:aqFlowPulse .8s ease-in-out infinite alternate}
 #aquanova-game.aq-celebrating .aq-cell.wet .aq-body{animation:aqFlowPulse .8s ease-in-out infinite alternate}
