@@ -64,3 +64,21 @@
 #aquanova-game [hidden]{display:none!important}
 .aq-board{width:min(100%,440px,calc((100dvh - 285px)*var(--board-ratio,0.75)))}
 .aq-subtitle{margin:4px 0 0;color:#fff;font-weight:700;font-size:17px}
+/* Compact mode: very small screens / watches where the browser allows */
+@media (max-width:300px){
+ .aq-stage{padding:6px 6px 8px;min-height:0}
+ .aq-icon{flex-basis:34px;height:34px}.aq-icon .aq-ic{width:34px;height:34px}
+ .aq-capsule{font-size:11px;padding:4px 8px}.aq-level{font-size:13px}
+ #aq-world{display:none}
+ .aq-stats{margin:6px 0}.aq-controls{gap:5px;margin-top:7px}
+ .aq-controls .aq-btn{font-size:11px;padding:9px 2px}.aq-controls .aq-ic{width:18px;height:18px}
+ .aq-splash-card{inset:auto 8px 8px 8px;padding:12px 10px}
+ .aq-title{font-size:24px}.aq-preview-note{display:none}
+}
+@media (min-width:760px){#aquanova-game{max-width:620px}.aq-board{width:min(100%,500px,calc((100dvh - 285px)*var(--board-ratio,0.75)))}}
+.aq-board{width:min(100%,440px,max(148px,calc((100dvh - 285px)*var(--board-ratio,0.75))))}
+@media (max-width:300px){
+ .aq-controls .aq-btn{font-size:10px;padding:8px 0;min-width:0;gap:3px}
+ .aq-controls .aq-ic{width:14px;height:14px}
+ .aq-top{gap:4px}.aq-level{font-size:12px}
+}
