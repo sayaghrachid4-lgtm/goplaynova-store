@@ -156,7 +156,7 @@ root.innerHTML=
  '<div class="aq-overlay" id="aq-overlay" hidden><div class="aq-card" id="aq-card"></div></div>'+
  "</div>";
 var $=function(id){return document.getElementById(id);};
-function icon(name,cls){return '<img class="aq-ic '+(cls||"")+'" src="'+(CFG.assetBase||"assets/")+"icon-"+name+'.webp" alt="" draggable="false">';}
+function icon(name,cls){return '<img class="aq-ic '+(cls||"")+'" src="'+asset("icon-"+name+".webp")+'" alt="" draggable="false">';}
 
 /* --- audio: original WebAudio music + effects (distinct per world scale) --- */
 var AC=null,musicTimer=null,step=0;
@@ -186,7 +186,7 @@ function sfx(name){
   if(name==="win")[523,659,784,1047].forEach(function(f,i){tone(f,0.5,"triangle",0.09,i*0.13);});
 }
 
-function asset(name){return (CFG.assetBase||"assets/")+name;}
+function asset(name){if(window.AQUANOVA_ASSETS&&window.AQUANOVA_ASSETS[name])return window.AQUANOVA_ASSETS[name];return (CFG.assetBase||"assets/")+name;}
 function loadLevel(level){
   board=generate(level);moves=0;hints=3;hintUsed=false;undoStack=[];won=false;paused=false;
   store.level=level;save();
