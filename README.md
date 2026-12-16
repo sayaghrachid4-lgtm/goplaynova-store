@@ -1,0 +1,1 @@
+# goplaynova-store
