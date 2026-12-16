@@ -1,0 +1,66 @@
+/* AquaNova Flow — premium product identity (distinct from the free portal) */
+#aquanova-game{--accent:#ffb703;--accent2:#14b8c4;max-width:560px;margin:0 auto;border-radius:26px;overflow:hidden;background:#071c29;color:#f2f8fb;box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,183,3,.25);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#aquanova-game:fullscreen{max-width:none;width:100%;height:100%;border-radius:0;overflow:hidden}
+#aquanova-game *{box-sizing:border-box}
+.aq-splash{position:relative}
+.aq-splash-img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.aq-splash-card{position:absolute;inset:auto 14px 14px 14px;text-align:center;background:linear-gradient(180deg,rgba(7,28,41,.55),rgba(7,28,41,.92));border:1px solid rgba(255,183,3,.4);border-radius:20px;padding:18px 16px 14px;backdrop-filter:blur(4px)}
+.aq-title{margin:0;font-size:clamp(28px,8vw,40px);letter-spacing:.5px;color:#fff}
+.aq-tag{margin:2px 0 0;color:var(--accent);font-weight:700;letter-spacing:3px;text-transform:uppercase;font-size:13px}
+.aq-pub{margin:8px 0 0;color:#cfe6ee;font-size:13px}
+.aq-preview-note{margin:10px 0 0;color:#b9d6e0;font-size:13px}
+.aq-btn{display:inline-block;border:1px solid rgba(255,255,255,.25);background:rgba(14,42,58,.9);color:#f2f8fb;font-weight:700;font-size:15px;padding:12px 18px;border-radius:999px;cursor:pointer;text-decoration:none;text-align:center}
+.aq-btn:active{transform:scale(.97)}
+.aq-btn-main{background:linear-gradient(180deg,#ffd35c,var(--accent));color:#231600;border-color:#ffe29a;box-shadow:0 8px 22px rgba(255,183,3,.35)}
+.aq-splash-card .aq-btn-main{margin-top:14px;font-size:19px;padding:14px 42px}
+.aq-stage{position:relative;background-size:cover;background-position:center;padding:10px 10px 14px;min-height:560px;display:flex;flex-direction:column}
+#aquanova-game:fullscreen .aq-stage{height:100%;min-height:0}
+.aq-top{display:flex;align-items:center;gap:8px}
+.aq-icon{flex:0 0 44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(7,28,41,.72);color:#fff;font-size:19px;cursor:pointer}
+.aq-capsule{background:rgba(7,28,41,.72);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 13px;font-weight:700;font-size:14px;white-space:nowrap}
+.aq-level{flex:1;text-align:center;font-size:16px}
+.aq-stats{display:flex;gap:8px;justify-content:center;margin:9px 0;flex-wrap:wrap}
+.aq-board-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.aq-board{display:grid;gap:5px;width:min(100%,460px);max-height:100%}
+#aquanova-game:fullscreen .aq-board{width:min(96vw,calc((100dvh - 205px)*var(--board-ratio,0.8)),520px)}
+.aq-cell{position:relative;border:0;padding:0;background:transparent;cursor:pointer;border-radius:16%;aspect-ratio:1;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.aq-cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.aq-plate{opacity:.92;filter:saturate(.85) brightness(.92)}
+.aq-pipe{transition:transform .18s ease,filter .25s ease;filter:saturate(.82) brightness(.92) hue-rotate(var(--hue,0deg))}
+.aq-cell.wet .aq-pipe{filter:saturate(1.25) brightness(1.12) hue-rotate(var(--hue,0deg)) drop-shadow(0 0 7px rgba(64,200,255,.95))}
+.aq-cell.wet .aq-plate{filter:saturate(1.1) brightness(1.05) drop-shadow(0 0 6px rgba(64,200,255,.55))}
+.aq-valve{width:42%!important;height:42%!important;inset:auto!important;right:2%;bottom:2%;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.aq-cell.hinted{outline:3px solid var(--accent);outline-offset:-3px;border-radius:16%}
+.aq-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:11px}
+.aq-controls .aq-btn{padding:12px 6px;font-size:14px}
+.aq-owner{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px;flex-wrap:wrap;font-size:14px}
+.aq-owner input{width:76px;padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(7,28,41,.85);color:#fff;font-size:16px}
+.aq-overlay{position:absolute;inset:0;background:rgba(4,18,27,.66);display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}
+.aq-overlay[hidden]{display:none}
+.aq-card{background:linear-gradient(180deg,#10344a,#0a2436);border:1px solid rgba(255,183,3,.45);border-radius:22px;padding:24px 20px;text-align:center;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.aq-card h3{margin:6px 0;font-size:25px;color:#fff}
+.aq-card p{color:#cfe6ee}
+.aq-card .aq-btn{display:block;width:100%;margin-top:10px}
+.aq-stars{font-size:40px;color:var(--accent);letter-spacing:6px;line-height:1}
+.aq-stars-off{color:rgba(255,255,255,.25)}
+@media (max-width:380px){.aq-controls .aq-btn{font-size:13px}.aq-capsule{font-size:13px;padding:6px 10px}.aq-icon{flex-basis:40px;height:40px}}
+/* Cartoon PNG icons + button plates (live text on top, never baked) */
+.aq-btn{position:relative;isolation:isolate;background:transparent;border:0;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.55);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s ease}
+.aq-btn::before{content:"";position:absolute;inset:0;z-index:-1;background:url(assets/btn-teal.webp) center/100% 100% no-repeat;filter:hue-rotate(var(--ui-hue,0deg)) drop-shadow(0 5px 8px rgba(0,0,0,.4))}
+.aq-btn-main{background:transparent;color:#fff}
+.aq-btn-main::before{background-image:url(assets/btn-emerald.webp)}
+.aq-btn:active{transform:scale(.93)}
+.aq-icon{background:transparent;border:0;padding:0;display:flex;align-items:center;justify-content:center;transition:transform .12s ease}
+.aq-icon:active{transform:scale(.88)}
+.aq-ic{width:26px;height:26px;object-fit:contain;pointer-events:none;filter:hue-rotate(var(--ui-hue,0deg)) drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.aq-icon .aq-ic{width:44px;height:44px}
+.aq-ic-lg{width:34px;height:34px}
+.aq-ic-sm{width:20px;height:20px;vertical-align:-4px}
+[dir="rtl"] .aq-back-ic{transform:scaleX(-1)}
+.aq-stars{display:flex;justify-content:center;gap:8px}
+.aq-star{width:56px;height:56px}
+.aq-star-off{filter:grayscale(1) opacity(.35)}
+.aq-card .aq-btn{display:flex;width:100%}
+#aquanova-game [hidden]{display:none!important}
+.aq-board{width:min(100%,440px,calc((100dvh - 285px)*var(--board-ratio,0.75)))}
+.aq-subtitle{margin:4px 0 0;color:#fff;font-weight:700;font-size:17px}
