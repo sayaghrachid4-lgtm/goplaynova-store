@@ -222,9 +222,10 @@ function render(){
     var cell=cells[i],pipe=cell.querySelector(".aq-pipe");
     pipe.style.transform="rotate("+(tile.rotation*90)+"deg)";
     cell.classList.toggle("wet",flow.seen[i]);
+    if(tile.type==="target"){var bd=cell.querySelector(".aq-body");var want=asset(flow.seen[i]?"target-wet.webp":"target-body.webp");if(bd&&bd.getAttribute("src")!==want)bd.src=want;}
     cell.classList.toggle("locked",tile.locked);
   });
-  $("aq-flow").innerHTML='<img class="aq-ic aq-ic-sm" src="'+asset("source.webp")+'" alt=""> '+Math.round(flow.wet/flow.total*100)+"%";
+  $("aq-flow").innerHTML='<img class="aq-ic aq-ic-sm" src="'+asset("source-body.webp")+'" alt=""> '+Math.round(flow.wet/flow.total*100)+"%";
   $("aq-moves").textContent=t("moves")+" "+moves;
   $("aq-hints").textContent="("+hints+")";
   $("aq-sound").innerHTML=icon(store.muted?"sound-off":"sound-on");
@@ -264,7 +265,7 @@ function win(){
   var next=$("aq-next");if(next)next.onclick=function(){loadLevel(board.level+1);};
   var again=$("aq-again");if(again)again.onclick=function(){loadLevel(last?1:board.level);};
 }
-function showOverlay(html){$("aq-card").innerHTML=html;$("aq-overlay").hidden=false;}
+function showOverlay(html){$("aq-card").innerHTML=html;var ov=$("aq-overlay");ov.style.backgroundImage="url('"+asset(WORLDS[board?board.world:0].bg)+"')";ov.style.backgroundSize="cover";ov.style.backgroundPosition="center";ov.hidden=false;}
 function hideOverlay(){$("aq-overlay").hidden=true;}
 function pauseGame(){
   if(!started||won)return;paused=true;
