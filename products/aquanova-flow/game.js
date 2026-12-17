@@ -465,6 +465,7 @@ function celebrate(starRow,last){
     (last?'<button class="aq-btn aq-btn-main" id="aq-win-next" type="button">'+icon("play")+t("playAgain")+"</button>"
          :'<button class="aq-btn aq-btn-main" id="aq-win-next" type="button">'+icon("play")+t("next")+"</button>");
   bar.hidden=false;
+  try{bar.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
   $("aq-win-next").onclick=function(){loadLevel(last?1:board.level+1);};
   if(winTimer)clearTimeout(winTimer);
   winTimer=setTimeout(showWinCard,3000);
@@ -474,6 +475,7 @@ function showWinCard(){
   celebrating=false;if(winTimer){clearTimeout(winTimer);winTimer=null;}
   $("aq-winbar").hidden=true;root.classList.remove("aq-celebrating");
   showOverlay(winHtml);
+  try{$("aq-card").scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
   var next=$("aq-next");if(next)next.onclick=function(){loadLevel(board.level+1);};
   var again=$("aq-again");if(again)again.onclick=function(){loadLevel(winLast?1:board.level);};
 }

@@ -301,7 +301,7 @@ var store={level:1,unlocked:1,stars:{},muted:false,coins:50,gems:5,hints:5,strea
 try{var saved=JSON.parse(localStorage.getItem(CFG.storageKey||"gemlink")||"null");if(saved)store=Object.assign(store,saved);}catch(e){}
 function save(){try{localStorage.setItem(CFG.storageKey||"gemlink",JSON.stringify(store));}catch(e){}}
 store.level=Math.min(Math.max(1,store.level),maxLevel);
-if(CFG.preview)store.unlocked=Math.max(store.unlocked,Math.min(2,maxLevel));
+if(CFG.preview)store.unlocked=Math.min(Math.max(1,store.unlocked),maxLevel); /* preview: win level 1 to unlock level 2; level 2 is last */
 var board=null,moves=0,hintUsed=false,parBonus=0,challenge=false,undoStack=[],paused=false,started=false,won=false,celebrating=false,winTimer=null,celebrateAt=0,winHtml='',winLast=false;
 
 root.style.setProperty("--accent",(CFG.colors||{}).accent||"#ffb703");
@@ -781,6 +781,7 @@ function celebrate(starRow,last){
     (last?'<button class="aq-btn aq-btn-main" id="aq-win-next" type="button">'+icon("play")+t("playAgain")+"</button>"
          :'<button class="aq-btn aq-btn-main" id="aq-win-next" type="button">'+icon("play")+t("next")+"</button>");
   bar.hidden=false;
+  try{bar.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
   $("aq-win-next").onclick=function(){loadLevel(last?1:board.level+1);};
   if(winTimer)clearTimeout(winTimer);
   winTimer=setTimeout(showWinCard,3000);
@@ -790,6 +791,7 @@ function showWinCard(){
   celebrating=false;if(winTimer){clearTimeout(winTimer);winTimer=null;}
   $("aq-winbar").hidden=true;root.classList.remove("aq-celebrating");
   showOverlay(winHtml);
+  try{$("aq-card").scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
   var next=$("aq-next");if(next)next.onclick=function(){loadLevel(board.level+1);};
   var again=$("aq-again");if(again)again.onclick=function(){loadLevel(winLast?1:board.level);};
 }
