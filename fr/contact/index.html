@@ -35,7 +35,7 @@ html[data-theme=dark] .icon-moon{display:none}
 html[data-theme=light] .icon-sun{display:none}
 .footer-brand{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:8px}
 .footer-brand img{width:54px;height:54px}
-.crumb{margin:16px 0 6px}
+.crumb{margin:16px 0 6px;text-align:center}
 .crumb a{display:inline-flex;align-items:center;gap:9px;padding:8px 20px;padding-inline-start:14px;border-radius:999px;background:linear-gradient(135deg,var(--hbtn),var(--hmenu));border:1.5px solid var(--hborder);color:var(--htext);font-weight:800;font-size:15px;line-height:1.2;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.28);transition:transform .15s,box-shadow .15s,border-color .15s}
 .crumb a:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 12px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.3)}
 .crumb a:active{transform:scale(.97)}
@@ -63,6 +63,13 @@ html[data-theme=light] .linkcard h2{color:#14204a}
 html[data-theme=light] .footer-contact a{color:#1d4ed8}
 @media(max-width:700px){.header-inner{flex-wrap:nowrap;padding:8px 14px;gap:10px}.brand{gap:8px}.brand img{width:44px;height:44px}.brand-name{font-size:18px}.brand-store{font-size:9px;letter-spacing:5px}.icon-btn{height:42px;min-width:42px;padding:4px 9px}.icon-btn img{width:28px;height:28px}}
 @media(max-width:400px){.header-inner{padding:7px 10px;gap:6px}.brand{gap:6px}.brand img{width:40px;height:40px}.brand-name{font-size:16px}.brand-store{font-size:8px;letter-spacing:4px}.header-actions{gap:6px}.icon-btn{padding:3px 7px;height:40px;min-width:40px}.icon-btn img{width:25px;height:25px}.lang-code{font-size:12px}}
+#preview{scroll-margin-top:84px;text-align:center}
+.playcta{display:flex;justify-content:center;margin:18px 0 6px}
+.playcta button{cursor:pointer;border:3px solid rgba(255,255,255,.7);border-radius:999px;padding:16px 42px;font-size:21px;font-weight:900;color:#fff;background:linear-gradient(180deg,#4ade80,#16a34a 60%,#15803d);box-shadow:0 0 0 0 rgba(74,222,128,.75),0 10px 28px rgba(22,163,74,.55),inset 0 2px 0 rgba(255,255,255,.65);animation:playglow 1.5s ease-in-out infinite}
+.playcta button:active{transform:scale(.96)}
+@keyframes playglow{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(74,222,128,.75),0 10px 28px rgba(22,163,74,.55),inset 0 2px 0 rgba(255,255,255,.65)}50%{transform:scale(1.07);box-shadow:0 0 0 16px rgba(74,222,128,0),0 14px 38px rgba(22,163,74,.8),inset 0 2px 0 rgba(255,255,255,.8)}}
+.aq-play{animation:playglow 1.5s ease-in-out infinite!important}
+@media(prefers-reduced-motion:reduce){.playcta button,.aq-play{animation:none!important}}
 
 html[data-theme=light] body{background:#f2f5fd;color:#1a2650}
 html[data-theme=light] h1,html[data-theme=light] h2{color:#14204a}
@@ -92,6 +99,7 @@ html[data-theme=light] .hero img{box-shadow:0 18px 44px rgba(30,50,120,.22)}
 </div></div></header>
 <main><h1>Nous contacter</h1><p class="upd">Dernière mise à jour : 17 décembre 2026</p><article class="card"><h2>Écrivez-nous</h2><p>Une question sur un produit, votre commande, une licence ou un problème technique ? Écrivez-nous à <a href="mailto:contact@goplaynova.com">contact@goplaynova.com</a>. C’est le moyen le plus rapide de nous joindre pour le support de la boutique.</p><h2>Aidez-nous à répondre vite</h2><p>Indiquez le nom du produit, l’édition (standard ou étendue), l’e-mail utilisé pour votre commande Gumroad, et une capture ou courte description si quelque chose semble anormal. Pour passer de l’édition standard à l’étendue, joignez votre preuve d’achat.</p><h2>À ne jamais envoyer</h2><p>N’envoyez jamais de mots de passe, numéros de carte ou clés de signature par e-mail. Nous ne vous les demanderons jamais. La preuve d’achat, c’est l’e-mail de commande ou le reçu, rien de plus.</p><h2>Avant d’écrire</h2><p>Beaucoup de réponses sont déjà ici : l’aperçu gratuit de 2 niveaux et la comparaison des éditions sur chaque fiche produit, la page Licence pour les limites d’usage, et la Politique de remboursement pour les défauts techniques. Le guide d’installation dans votre pack couvre l’hébergement web, Android Studio et Code Assist pas à pas.</p><h2>Plus de GoPlayNova</h2><p>Jouez à nos jeux gratuits sur goplaynova.com et retrouvez nos produits sur la boutique Gumroad liée en bas de la page d’accueil.</p></article></main>
 <footer class="site-footer"><div class="footer-brand"><img src="/assets/ui/store-logo.webp?v=9606bd21" width="54" height="54" alt="" loading="lazy"><span class="brand-text"><span class="brand-name">GoPlay<span>Nova</span></span><span class="brand-store">Store</span></span></div><p class="legal-title">Mentions légales & aide</p><nav class="legal-nav" aria-label="Mentions légales & aide"><a href="/fr/privacy/">Politique de confidentialité</a><a href="/fr/terms/">Conditions d'utilisation</a><a href="/fr/refund/">Politique de remboursement</a><a href="/fr/license/">Licence</a><a href="/fr/contact/">Nous contacter</a></nav><p class="footer-contact"><a href="mailto:contact@goplaynova.com">contact@goplaynova.com</a> · <a href="https://goplaynova.com/">goplaynova.com</a><br>© 2026 GoPlayNova Store</p></footer><script>(function(){
+if(location.hash&&location.hash.length>1){try{history.scrollRestoration='manual'}catch(e){}var targetId=decodeURIComponent(location.hash.slice(1)),userMoved=false;['touchstart','wheel','keydown'].forEach(function(ev){addEventListener(ev,function(){userMoved=true},{passive:true,once:true})});var jump=function(){if(userMoved)return;var el=document.getElementById(targetId);if(el)el.scrollIntoView({block:'start'})};[0,120,400,900,1600].forEach(function(t){setTimeout(jump,t)});addEventListener('load',function(){setTimeout(jump,60)});}
 var root=document.documentElement,btn=document.getElementById('theme-btn'),meta=document.querySelector('meta[name=theme-color]');
 function paint(){var d=root.dataset.theme==='dark';btn.setAttribute('aria-label',d?btn.dataset.light:btn.dataset.dark);if(meta)meta.content=d?'#0b1020':'#f2f5fd';}
 paint();
