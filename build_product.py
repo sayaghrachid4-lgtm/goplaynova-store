@@ -152,7 +152,7 @@ def page(code,d):
     worlds=''.join(f'<img src="/products/aquanova-flow/assets/world{i}-480.webp" width="480" height="480" loading="lazy" alt="AquaNova Flow world {i}">' for i in (1,5,9,13))
     intro=''.join(f'<p>{p}</p>' for p in d['intro'])
     buyrow=f'<div class="buyrow"><a class="buybtn gumroad-button" href="{GUMROAD}?wanted=true&variant=Standard%20%E2%80%94%20120%20levels%20%2F%204%20worlds" data-gumroad-overlay-checkout="true"><img src="/products/aquanova-flow/assets/icon-coin.webp" alt="" width="30" height="30">{BUY[code][0]}</a><a class="buybtn ext gumroad-button" href="{GUMROAD}?wanted=true&variant=Extended%20%E2%80%94%20480%20levels%20%2F%2016%20worlds" data-gumroad-overlay-checkout="true"><img src="/products/aquanova-flow/assets/icon-star.webp" alt="" width="30" height="30">{BUY[code][1]}</a></div>'
-    ld=json.dumps({"@context":"https://schema.org","@type":"Product","name":"AquaNova Flow — Pipe Puzzle","description":d['desc'],"image":"https://store.goplaynova.com/products/aquanova-flow/assets/hero.webp","brand":{"@type":"Brand","name":"GoPlayNova"}},ensure_ascii=False)
+    ld=json.dumps({"@context":"https://schema.org","@type":"Product","name":"AquaNova Flow — Pipe Puzzle","description":d['desc'],"image":"https://store.goplaynova.com/products/aquanova-flow/assets/hero.webp","brand":{"@type":"Brand","name":"GoPlayNova"},"offers":{"@type":"AggregateOffer","priceCurrency":"USD","lowPrice":"15","highPrice":"50","offerCount":"2","availability":"https://schema.org/InStock"}},ensure_ascii=False)
     return f'''<!DOCTYPE html>
 <html lang="{code}" dir="{d['dir']}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -161,7 +161,7 @@ def page(code,d):
 <link rel="alternate" hreflang="x-default" href="https://store.goplaynova.com/products/aquanova-flow/">
 <meta property="og:type" content="product"><meta property="og:title" content="{d['title']}">
 <meta property="og:description" content="{d['desc']}"><meta property="og:image" content="https://store.goplaynova.com/products/aquanova-flow/assets/hero.webp">
-<meta name="theme-color" content="#071521">{H.THEME_INIT}{H.FAVICON}<style>{CSS}</style>
+<meta name="keywords" content="HTML5 pipe puzzle game, pipe puzzle source code, buy HTML5 game, rebrandable puzzle game, Android Studio game template, Code Assist game, HTML5 game source code"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:site_name" content="GoPlayNova Store"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#071521">{H.THEME_INIT}{H.FAVICON}<style>{CSS}</style>
 <link rel="stylesheet" href="/products/aquanova-flow/game.css?v={CSSV}">
 <script type="application/ld+json">{ld}</script></head><body>
 {H.header(code,d['path'],'products/aquanova-flow/')}
@@ -180,7 +180,7 @@ def page(code,d):
 <p class="note">{REFUND[code]}</p>
 <h2>{d['compat'][0]}</h2><article class="card"><p>{d['compat'][1]}</p></article>
 <h2>{d['faq']}</h2><section class="grid">{faqs}</section></main>
-<footer>{H.footer_brand()}contact@goplaynova.com · <a href="https://goplaynova.com/">goplaynova.com</a></footer>{H.JS}
+<nav class="note"><a href="/{d['path']}products/gemlink-gardens/">GemLink Gardens — HTML5 Gem Puzzle</a> · <a href="/{d['path']}">GoPlayNova Store</a> · <a rel="noopener" href="https://goplaynova.com/">Free online games</a> · <a rel="noopener" href="https://otoukimtdigistore.gumroad.com/l/aquanova-flow">Gumroad</a></nav><footer>{H.footer_brand()}contact@goplaynova.com · <a href="https://goplaynova.com/">goplaynova.com</a></footer>{H.JS}
 <script>window.AQUANOVA_I18N={json.dumps(GAME_I18N[code],ensure_ascii=False)};</script>
 <script src="/products/aquanova-flow/game-config.js?v={CFGV}" defer></script>
 <script src="/products/aquanova-flow/game.js?v={JSV}" defer></script>
