@@ -142,11 +142,11 @@
 .aq-splash{background:linear-gradient(180deg,#173d24,#0b2417)}
 .aq-board-wrap{padding-bottom:clamp(8px,2.5dvh,24px)}
 #aq-board{position:relative;display:grid;gap:2px;direction:ltr;margin:auto;
- width:min(100%,470px,max(210px,calc((100dvh - 372px)*var(--board-ratio,1))));
+ width:min(100%,470px,max(210px,calc((100dvh - 548px)*var(--board-ratio,1))));
  background:rgba(8,30,16,.55);border:2px solid rgba(255,255,255,.35);
  border-radius:16px;padding:5px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
 #novabloom-game:fullscreen #aq-board{
- width:min(97vw,560px,calc((100dvh - 300px)*var(--board-ratio,1)))}
+ width:min(97vw,560px,calc((100dvh - 476px)*var(--board-ratio,1)))}
 .nb-tile{position:relative;border:0;padding:0;cursor:pointer;border-radius:22%;
  aspect-ratio:1;overflow:hidden;-webkit-tap-highlight-color:transparent;
  touch-action:manipulation;box-shadow:inset 0 0 0 1px rgba(0,0,0,.28);
@@ -210,6 +210,49 @@
  #aq-time{display:none}.aq-controls4 .aq-btn{font-size:9.5px;padding:6px 1px}
  #aq-palette{gap:4px}.nb-pal-glyph{font-size:11px}}
 #novabloom-game.aq-celebrating #aq-palette{display:none}
+#nb-coach{margin:8px 2px 0;padding:11px 14px;border-radius:16px;text-align:center;
+ background:linear-gradient(180deg,#fff3c4,#ffd75e);color:#3a2700;
+ font-weight:900;font-size:16.5px;line-height:1.45;
+ border:3px solid #fff;box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 18px rgba(255,215,0,.8);
+ animation:nbCoachBob .8s ease-in-out infinite alternate}
+@keyframes nbCoachBob{from{transform:translateY(0)}to{transform:translateY(4px)}}
+.nb-pal-dim{filter:grayscale(.85) brightness(.5);opacity:.55}
+@media (prefers-reduced-motion:reduce){#nb-coach{animation:none}}
+
+/* --- flood visibility fix (Rachid phone review): owned region is
+   unmistakable, the rest is dimmed, absorption pops in waves --- */
+.nb-tile{filter:saturate(.55) brightness(.68)}
+.nb-tile.nb-frontier{filter:saturate(.95) brightness(.95);
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.8)}
+.nb-tile.nb-flooded{filter:saturate(1.4) brightness(1.22);border-radius:14%;
+ transform:scale(1.05);z-index:3;
+ box-shadow:inset 0 0 0 3px #fff,0 0 14px rgba(255,230,140,1)}
+.nb-tile.nb-source{box-shadow:inset 0 0 0 4px #ffd700,0 0 18px rgba(255,215,0,1);
+ animation:nbSourcePulse 1s ease-in-out infinite alternate}
+@keyframes nbSourcePulse{from{transform:scale(1.05)}to{transform:scale(1.14)}}
+.nb-tile.nb-absorb{animation:nbAbsorb .55s ease both}
+@keyframes nbAbsorb{0%{transform:scale(.55);filter:brightness(2.2) saturate(1.6)}
+ 55%{transform:scale(1.32);filter:brightness(1.7) saturate(1.5)}
+ 100%{transform:scale(1.05);filter:saturate(1.4) brightness(1.22)}}
+.nb-tile.nb-recolor{animation:nbRecolor .45s ease both}
+@keyframes nbRecolor{0%{transform:scale(1.05)}45%{transform:scale(1.18);
+ filter:brightness(1.65) saturate(1.5)}100%{transform:scale(1.05)}}
+.nb-pal-guide{animation:nbGuide .7s ease-in-out infinite alternate;
+ border-color:#ffd700!important}
+@keyframes nbGuide{from{transform:scale(1);box-shadow:0 0 0 3px rgba(255,215,0,.5)}
+ to{transform:scale(1.18);box-shadow:0 0 0 6px rgba(255,215,0,1),0 0 26px rgba(255,215,0,1)}}
+#nb-progress{display:flex;align-items:center;gap:10px;margin:2px 2px 8px;
+ direction:inherit}
+.nb-prog-label{color:#fff;font-weight:900;font-size:15px;white-space:nowrap;
+ text-shadow:0 1px 3px rgba(0,0,0,.85)}
+.nb-prog-track{flex:1;height:16px;border-radius:999px;overflow:hidden;
+ background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.75)}
+.nb-prog-fill{display:block;height:100%;width:0;border-radius:999px;
+ background:linear-gradient(90deg,#2ee66b,#ffd700);
+ transition:width .55s ease}
+@media (prefers-reduced-motion:reduce){
+ .nb-tile.nb-absorb,.nb-tile.nb-recolor,.nb-tile.nb-source,.nb-pal-guide{animation:none}}
+
 .nb-tile.hinted{outline:3px solid var(--accent);outline-offset:-3px;z-index:5;
  animation:nbHint .45s ease-in-out 4 alternate}
 .nb-overlay.nb-ov-source{inset:auto;right:0;top:0;width:54%;height:54%;

@@ -216,8 +216,15 @@ var EXTRA_I18N={
  colorLocked:{en:"That color is locked this move.",ar:"ذلك اللون مقفل في هذه الحركة.",fr:"Cette couleur est verrouillée pour ce coup.",es:"Ese color está bloqueado en este movimiento.",pt:"Essa cor está bloqueada nesta jogada."},
  dewBonus:{en:"Dew drop! +1 move.",ar:"قطرة ندى! +1 حركة.",fr:"Goutte de rosée ! +1 coup.",es:"¡Gota de rocío! +1 movimiento.",pt:"Gota de orvalho! +1 jogada."},
  thawed:{en:"A frozen bloom thawed.",ar:"ذابت زهرة مجمدة.",fr:"Une fleur gelée a dégelé.",es:"Una flor congelada se descongeló.",pt:"Uma flor congelada descongelou."},
- tutorial1:{en:"Tap the color that touches your flower to grow the garden.",ar:"المس اللون الملامس لزهرتك لتكبر الحديقة.",fr:"Touche la couleur qui touche ta fleur pour faire grandir le jardin.",es:"Toca el color que toca tu flor para hacer crecer el jardín.",pt:"Toca na cor que toca a tua flor para fazer crescer o jardim."},
- tutorial2:{en:"Chain colors: each tap recolors your whole garden and absorbs matching neighbors.",ar:"سلسل الألوان: كل لمسة تعيد تلوين حديقتك كاملة وتمتص الجيران المطابقين.",fr:"Enchaîne les couleurs : chaque touche recolore tout ton jardin et absorbe les voisines assorties.",es:"Encadena colores: cada toque recolorea todo tu jardín y absorbe las vecinas coincidentes.",pt:"Encadeia cores: cada toque recolore todo o teu jardim e absorve as vizinhas coincidentes."}
+ tutorialTitle:{en:"👆 How to play",ar:"👆 كيف تلعب",fr:"👆 Comment jouer",es:"👆 Cómo jugar",pt:"👆 Como jogar"},
+ tutorial1:{en:"1) The glowing flower in the corner is YOUR garden. 2) Tap a color circle below: your whole garden changes to that color and absorbs every touching bloom of the same color, so it grows. 3) Repeat until the whole board is one color, before your moves run out.",ar:"١) الزهرة المضيئة في الزاوية هي حديقتك. ٢) المس دائرة لون في الأسفل: حديقتك كلها تتبدل إلى ذلك اللون وتمتص كل زهرة ملامسة لها من اللون نفسه فتكبر. ٣) كرر حتى تصبح اللوحة كلها بلون واحد، قبل أن تنفد حركاتك.",fr:"1) La fleur lumineuse dans le coin est TON jardin. 2) Touche un cercle de couleur ci-dessous : tout ton jardin prend cette couleur et absorbe chaque fleur voisine de la même couleur, il grandit donc. 3) Répète jusqu'à ce que tout le plateau soit d'une seule couleur, avant la fin de tes coups.",es:"1) La flor brillante de la esquina es TU jardín. 2) Toca un círculo de color abajo: todo tu jardín cambia a ese color y absorbe cada flor vecina del mismo color, así crece. 3) Repite hasta que todo el tablero sea de un solo color, antes de quedarte sin movimientos.",pt:"1) A flor brilhante no canto é o TEU jardim. 2) Toca num círculo de cor abaixo: todo o teu jardim muda para essa cor e absorve cada flor vizinha da mesma cor, e assim cresce. 3) Repete até todo o tabuleiro ficar de uma só cor, antes de acabarem as jogadas."},
+ tutorial2:{en:"Watch the glowing region: that is your garden. Each tap recolors ALL of it and it swallows the matching blooms touching it. Fill 100% of the board to win.",ar:"راقب المنطقة المضيئة: تلك هي حديقتك. كل لمسة تعيد تلوينها كلها وتبتلع الأزهار المطابقة الملامسة لها. املأ اللوحة ١٠٠٪ لتربح.",fr:"Regarde la zone lumineuse : c'est ton jardin. Chaque touche la recolore ENTIÈREMENT et elle avale les fleurs assorties qui la touchent. Remplis 100 % du plateau pour gagner.",es:"Mira la zona brillante: ese es tu jardín. Cada toque lo recolorea TODO y traga las flores coincidentes que lo tocan. Llena el 100 % del tablero para ganar.",pt:"Olha para a zona brilhante: esse é o teu jardim. Cada toque recolore-o TODO e ele engole as flores coincidentes que o tocam. Enche 100 % do tabuleiro para ganhar."},
+ yourGarden:{en:"Your garden",ar:"حديقتك",fr:"Ton jardin",es:"Tu jardín",pt:"O teu jardim"},
+ absorbed:{en:"absorbed!",ar:"امتُصت!",fr:"absorbées !",es:"¡absorbidas!",pt:"absorvidas!"},
+ coachStart:{en:"👇 Step {n}: tap the glowing {color} circle below. Watch your garden grow!",ar:"👇 الخطوة {n}: المس الدائرة {color} المضيئة في الأسفل، وشاهد حديقتك تكبر!",fr:"👇 Étape {n} : touche le cercle {color} lumineux ci-dessous. Regarde ton jardin grandir !",es:"👇 Paso {n}: toca el círculo {color} brillante de abajo. ¡Mira crecer tu jardín!",pt:"👇 Passo {n}: toca no círculo {color} brilhante abaixo. Vê o teu jardim crescer!"},
+ coachNext:{en:"🎉 Well done, your garden grew! Step {n}: now tap the glowing {color} circle.",ar:"🎉 أحسنت، حديقتك كبرت! الخطوة {n}: الآن المس الدائرة {color} المضيئة.",fr:"🎉 Bravo, ton jardin a grandi ! Étape {n} : touche maintenant le cercle {color} lumineux.",es:"🎉 ¡Bien hecho, tu jardín creció! Paso {n}: ahora toca el círculo {color} brillante.",pt:"🎉 Muito bem, o teu jardim cresceu! Passo {n}: agora toca no círculo {color} brilhante."},
+ coachWrong:{en:"👇 Tap the glowing circle below.",ar:"👇 المس الدائرة المضيئة في الأسفل.",fr:"👇 Touche le cercle lumineux ci-dessous.",es:"👇 Toca el círculo brillante de abajo.",pt:"👇 Toca no círculo brilhante abaixo."},
+ colorNames:{en:["red","blue","yellow","purple","green","orange"],ar:["الحمراء","الزرقاء","الصفراء","البنفسجية","الخضراء","البرتقالية"],fr:["rouge","bleu","jaune","violet","vert","orange"],es:["rojo","azul","amarillo","morado","verde","naranja"],pt:["vermelho","azul","amarelo","roxo","verde","laranja"]}
 };
 /* ---------------- pure rules ----------------
    Tile: {c:color, k:kind, pair:portal id, unlock:moves to open}
@@ -817,13 +824,13 @@ var state=null,elapsed=0,lastTick=0,extraMoves=0,buyCount=0,toastMsg="";
 root.style.setProperty("--world-bg","url('"+asset(WORLDS[0].bg)+"')");
 root.style.setProperty("--btn-img","url('"+asset(WORLDS[0].btn)+"')");
 /* colorblind-safe: every color also carries a distinct shape glyph */
-var BLOOM_COLORS=[
+var BLOOM_COLORS=[ /* order matches bloom-1..6 artwork exactly */
  {glyph:"●",css:"linear-gradient(150deg,#ff8fab,#e63946)"},
- {glyph:"▲",css:"linear-gradient(150deg,#ffb703,#fb8500)"},
+ {glyph:"▲",css:"linear-gradient(150deg,#6ec6ff,#1d6fe0)"},
  {glyph:"■",css:"linear-gradient(150deg,#ffe45e,#f4c20d)"},
- {glyph:"◆",css:"linear-gradient(150deg,#80ed99,#1d9e57)"},
- {glyph:"★",css:"linear-gradient(150deg,#6ec6ff,#1d6fe0)"},
- {glyph:"♥",css:"linear-gradient(150deg,#c77dff,#7b2ff7)"}];
+ {glyph:"◆",css:"linear-gradient(150deg,#c77dff,#7b2ff7)"},
+ {glyph:"★",css:"linear-gradient(150deg,#80ed99,#1d9e57)"},
+ {glyph:"♥",css:"linear-gradient(150deg,#ffb703,#fb8500)"}];
 function limitTotal(){return board.limit+extraMoves+(state?state.extra:0);}
 function loadLevel(level){
   board=generate(level);state=initialState(board);
@@ -877,7 +884,7 @@ function loadLevel(level){
   setupModeBar();hideOverlay();render();
 }
 function modeEntries(){
-  if(board.level<=2)return [{name:t(board.level===1?"tutorial1":"tutorial2"),desc:"",tutorial:true}];
+  if(board.level<=2)return [{name:t("tutorialTitle"),desc:t(board.level===1?"tutorial1":"tutorial2"),tutorial:true,hideDesc:board.level===1}];
   if(board.mode!=="core"){
     var m=MODE_I18N[board.mode],pair=m[lang]||m.en;
     return [{name:pair[0],desc:pair[1].replace("{n}",board.limit),exclusive:true}];
@@ -905,7 +912,7 @@ function setupModeBar(){
   bar.innerHTML=entries.map(function(e,i){
     return '<button class="aq-mode-badge'+(e.exclusive?" aq-mode-exclusive":"")+
       '" data-mode="'+i+'" type="button">'+e.name+'</button>';}).join("")+
-    '<span class="aq-mode-desc">'+entries.map(function(e){return e.desc;}).join(" ")+'</span>'+
+    '<span class="aq-mode-desc">'+entries.filter(function(e){return !e.hideDesc;}).map(function(e){return e.desc;}).join(" ")+'</span>'+
     '<span class="aq-mode-state" id="aq-mode-state"></span>';
   Array.prototype.forEach.call(bar.querySelectorAll("[data-mode]"),function(btn){
     btn.onclick=function(){
@@ -924,6 +931,7 @@ function fmtTime(sec){
 }
 function tileArt(tile,i,visible){
   if(!visible)return "";
+  if(state.f[i])return asset("bloom-"+(state.color+1)+".webp");
   if(tile.k==="wall")return asset("tile-wall.webp");
   if(tile.k==="wild")return asset("tile-wild.webp");
   if(tile.k==="portal")return asset("tile-portal.webp");
@@ -945,9 +953,11 @@ function render(){
     cell.classList.toggle("nb-frozen",tile.k==="frozen"&&!state.th[i]&&!flooded);
     if(tile.k==="wall")cell.style.background="linear-gradient(150deg,#8d99ae,#4a5568)";
     else if(!visible)cell.style.background="linear-gradient(150deg,#3a506b,#1c2541)";
+    else if(flooded)cell.style.background=BLOOM_COLORS[state.color].css;
     else if(tile.k==="wild")cell.style.background=
       "conic-gradient(#e63946,#fb8500,#f4c20d,#1d9e57,#1d6fe0,#7b2ff7,#e63946)";
     else cell.style.background=BLOOM_COLORS[effColor(board,i,state.moves)].css;
+    cell.classList.toggle("nb-source",board.sources.indexOf(i)>=0);
     var img=cell.querySelector(".nb-bloom");
     var want=tileArt(tile,i,visible);
     if(img&&want&&img.getAttribute("src")!==want){img.style.visibility="";img.src=want;}
@@ -958,8 +968,8 @@ function render(){
     if(ov&&ovWant&&ov.getAttribute("src")!==ovWant){ov.style.visibility="";ov.src=ovWant;}
     if(ov){ov.style.display=ovWant?"":"none";ov.classList.toggle("nb-ov-source",board.sources.indexOf(i)>=0&&!!ovWant);}
     var glyph=cell.querySelector(".nb-glyph");
-    if(glyph)glyph.textContent=visible&&tile.k!=="wall"&&tile.k!=="wild"?
-      BLOOM_COLORS[effColor(board,i,state.moves)].glyph:(visible?"":"?");
+    if(glyph)glyph.textContent=!visible?"?":(tile.k==="wall"?"":
+      BLOOM_COLORS[flooded?state.color:effColor(board,i,state.moves)].glyph);
     var badge=cell.querySelector(".nb-badge"),badgeHtml="";
     if(visible&&tile.k==="locked"&&state.moves<tile.unlock&&!flooded)
       badgeHtml="<b>"+(tile.unlock-state.moves)+"</b>";
@@ -971,11 +981,41 @@ function render(){
   });
   var pal=$("aq-palette").children;
   var locked=lockedColorFor(board,state.moves);
+  var guide={};
+  var guided=board.level===1&&!won&&moves<board.solution.length;
+  if(guided)guide[board.solution[moves]]=1;
+  else if(board.level===2)state.boundary.forEach(function(i){
+    if(board.tiles[i].k!=="wall")guide[effColor(board,i,state.moves)]=1;});
+  var coach=document.getElementById("nb-coach");
+  if(!coach){
+    coach=document.createElement("div");coach.id="nb-coach";
+    var palEl=$("aq-palette");palEl.parentNode.insertBefore(coach,palEl);
+  }
+  if(guided){
+    var need=board.solution[moves];
+    var names=(EXTRA_I18N.colorNames[lang]||EXTRA_I18N.colorNames.en);
+    coach.hidden=false;
+    coach.textContent=t(moves===0?"coachStart":"coachNext")
+      .replace("{n}",moves+1).replace("{color}",names[need]);
+  }else coach.hidden=true;
   for(var c=0;c<pal.length;c++){
     pal[c].classList.toggle("nb-pal-sel",c===state.color);
     pal[c].classList.toggle("nb-pal-locked",c===locked);
-    pal[c].disabled=c===locked;
+    pal[c].classList.toggle("nb-pal-guide",!!guide[c]);
+    pal[c].classList.toggle("nb-pal-dim",guided&&!guide[c]);
+    pal[c].disabled=c===locked||(guided&&!guide[c]);
   }
+  var prog=document.getElementById("nb-progress");
+  if(!prog){
+    prog=document.createElement("div");prog.id="nb-progress";
+    prog.innerHTML='<span class="nb-prog-label"></span><span class="nb-prog-track"><span class="nb-prog-fill"></span></span>';
+    var bw=document.querySelector(".aq-board-wrap");
+    bw.parentNode.insertBefore(prog,bw);
+  }
+  var pct=Math.round(state.count/board.floodable*100);
+  prog.querySelector(".nb-prog-fill").style.width=pct+"%";
+  prog.querySelector(".nb-prog-label").textContent=toastMsg||
+    (t("yourGarden")+": "+state.count+"/"+board.floodable+" · "+pct+"%");
   $("aq-flow").innerHTML='<img class="aq-ic aq-ic-sm" src="'+asset("icon-levels.webp")+
     '" alt="" onerror="this.style.visibility=\'hidden\'"> '+
     state.count+"/"+board.floodable+" "+t("blooms");
@@ -1018,21 +1058,57 @@ function tapTile(i){
   if(!tileVisible(board,state,i))return;
   tapColor(effColor(board,i,state.moves));
 }
+var animUntil=0;
 function tapColor(color){
   if(paused||won||!started||celebrating)return;
+  if(Date.now()<animUntil)return;
   if(color===lockedColorFor(board,state.moves)){
     sfx("locked");toast(t("colorLocked"));return;
   }
+  if(board.level===1&&moves<board.solution.length&&
+     color!==board.solution[moves]){
+    sfx("locked");toast(t("coachWrong"));return;
+  }
   snapshot();
-  var before=state.count,beforeExtra=state.extra;
+  var before=state.count,beforeExtra=state.extra,oldF=state.f.slice();
   state=applyMove(board,state,color);
   moves=state.moves;
-  if(state.count>before)sfx("match");else sfx("select");
+  var gained=state.count-before;
+  if(gained>0)sfx("match");else sfx("select");
   render();
-  if(state.extra>beforeExtra)toast(t("dewBonus"));
+  /* animate the flood: newly absorbed blooms pop in waves spreading
+     outward from the old region; the old region pulses as it recolors */
+  animUntil=Date.now()+320;
+  var cells=$("aq-board").children,dist={},queue=[];
+  for(var i=0;i<oldF.length;i++)if(oldF[i]){dist[i]=0;queue.push(i);}
+  while(queue.length){
+    var cur=queue.shift(),nb=board._adj[cur].slice();
+    if(board._partner[cur]>=0)nb.push(board._partner[cur]);
+    for(var a=0;a<nb.length;a++){
+      var j=nb[a];
+      if(dist[j]!==undefined||!state.f[j])continue;
+      dist[j]=dist[cur]+1;queue.push(j);
+    }
+  }
+  var animated=[];
+  for(var k=0;k<cells.length;k++){
+    if(!state.f[k])continue;
+    var d=dist[k]||0;
+    cells[k].style.animationDelay=Math.min(d,14)*65+"ms";
+    cells[k].classList.remove("nb-absorb","nb-recolor");
+    void cells[k].offsetWidth;
+    cells[k].classList.add(oldF[k]?"nb-recolor":"nb-absorb");
+    animated.push(cells[k]);
+  }
+  setTimeout(function(){animated.forEach(function(el){
+    el.classList.remove("nb-absorb","nb-recolor");el.style.animationDelay="";});},1600);
+  if(gained>0)toast("🌸 +"+gained+" "+t("absorbed")+"  "+
+    state.count+"/"+board.floodable);
+  else if(state.extra>beforeExtra)toast(t("dewBonus"));
   else if(state.thawedNow>0)toast(t("thawed"));
-  if(isWon(board,state)){win();return;}
-  if(moves>=limitTotal())failOverlay();
+  if(isWon(board,state)){setTimeout(win,650);return;}
+  if(moves>=limitTotal())setTimeout(function(){
+    if(!won&&moves>=limitTotal())failOverlay();},900);
 }
 function failOverlay(){
   paused=true;sfx("locked");
