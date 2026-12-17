@@ -49,9 +49,9 @@
 @media (max-width:380px){.aq-controls .aq-btn{font-size:13px}.aq-capsule{font-size:13px;padding:6px 10px}.aq-icon{flex-basis:40px;height:40px}}
 /* Cartoon PNG icons + button plates (live text on top, never baked) */
 .aq-btn{position:relative;isolation:isolate;background:transparent;border:0;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.55);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s ease}
-.aq-btn::before{content:"";position:absolute;inset:0;z-index:-1;background:url(assets/btn-teal.webp) center/100% 100% no-repeat;filter:hue-rotate(var(--ui-hue,0deg)) drop-shadow(0 5px 8px rgba(0,0,0,.4))}
+.aq-btn::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--btn-img,url(assets/btn-teal.webp)) center/100% 100% no-repeat;filter:drop-shadow(0 5px 8px rgba(0,0,0,.4))}
 .aq-btn-main{background:transparent;color:#fff}
-.aq-btn-main::before{background-image:url(assets/btn-emerald.webp)}
+.aq-btn-main::before{background-image:var(--btn-img,url(assets/btn-emerald.webp));filter:brightness(1.14) saturate(1.12) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 .aq-btn:active{transform:scale(.93)}
 .aq-icon{background:transparent;border:0;padding:0;display:flex;align-items:center;justify-content:center;transition:transform .12s ease}
 .aq-icon:active{transform:scale(.88)}

@@ -7,22 +7,22 @@
 var DIRS = [[0,-1],[1,0],[0,1],[-1,0]]; // N E S W
 var BASE = { straight:[0,2], elbow:[0,1], tee:[0,1,3], cross:[0,1,2,3], end:[0], source:[0], target:[0] };
 var WORLDS = [
- {bg:"world1.webp",hue:0,   names:{en:"Emerald Terraces",ar:"المدرجات الزمردية",fr:"Terrasses d'émeraude",es:"Terrazas esmeralda",pt:"Terraços esmeralda"}},
- {bg:"world2.webp",hue:-38, names:{en:"Desert Oasis",ar:"واحة الصحراء",fr:"Oasis du désert",es:"Oasis del desierto",pt:"Oásis do deserto"}},
- {bg:"world3.webp",hue:24,  names:{en:"Crystal Ice",ar:"الجليد البلوري",fr:"Glace de cristal",es:"Hielo de cristal",pt:"Gelo de cristal"}},
- {bg:"world4.webp",hue:-70, names:{en:"Obsidian Volcano",ar:"بركان الأوبسيديان",fr:"Volcan d'obsidienne",es:"Volcán de obsidiana",pt:"Vulcão de obsidiana"}},
- {bg:"world5.webp",hue:12,  names:{en:"Coral Reef",ar:"الشعاب المرجانية",fr:"Récif de corail",es:"Arrecife de coral",pt:"Recife de coral"}},
- {bg:"world6.webp",hue:-52, names:{en:"Maple Forest",ar:"غابة القيقب",fr:"Forêt d'érables",es:"Bosque de arces",pt:"Floresta de bordos"}},
- {bg:"world7.webp",hue:58,  names:{en:"Star Observatory",ar:"مرصد النجوم",fr:"Observatoire des étoiles",es:"Observatorio estelar",pt:"Observatório das estrelas"}},
- {bg:"world8.webp",hue:96,  names:{en:"Candy Valley",ar:"وادي الحلوى",fr:"Vallée des bonbons",es:"Valle de caramelos",pt:"Vale dos doces"}},
- {bg:"world8.webp",hue:44,  names:{en:"Bamboo Mist",ar:"ضباب الخيزران",fr:"Brume de bambou",es:"Niebla de bambú",pt:"Névoa de bambu"}},
- {bg:"world2.webp",hue:18,  names:{en:"Golden Savannah",ar:"السافانا الذهبية",fr:"Savane dorée",es:"Sabana dorada",pt:"Savana dourada"}},
- {bg:"world3.webp",hue:72,  names:{en:"Aurora Peaks",ar:"قمم الشفق",fr:"Pics d'aurore",es:"Picos de aurora",pt:"Picos da aurora"}},
- {bg:"world5.webp",hue:-24, names:{en:"Sunken Temple",ar:"المعبد الغارق",fr:"Temple englouti",es:"Templo hundido",pt:"Templo submerso"}},
- {bg:"world8.webp",hue:130, names:{en:"Cherry Blossom",ar:"أزهار الكرز",fr:"Fleurs de cerisier",es:"Flores de cerezo",pt:"Flores de cerejeira"}},
- {bg:"world7.webp",hue:-96, names:{en:"Neon Harbor",ar:"الميناء النيوني",fr:"Port néon",es:"Puerto neón",pt:"Porto néon"}},
- {bg:"world1.webp",hue:150, names:{en:"Cloud Kingdom",ar:"مملكة الغيوم",fr:"Royaume des nuages",es:"Reino de las nubes",pt:"Reino das nuvens"}},
- {bg:"world6.webp",hue:180, names:{en:"Rainbow Falls",ar:"شلالات قوس قزح",fr:"Chutes arc-en-ciel",es:"Cascadas arcoíris",pt:"Cachoeiras arco-íris"}}
+ {bg:"world1.webp",hue:0, btn:"btn-world1.webp",names:{en:"Emerald Terraces",ar:"المدرجات الزمردية",fr:"Terrasses d'émeraude",es:"Terrazas esmeralda",pt:"Terraços esmeralda"}},
+ {bg:"world2.webp",hue:-38, btn:"btn-world2.webp",names:{en:"Desert Oasis",ar:"واحة الصحراء",fr:"Oasis du désert",es:"Oasis del desierto",pt:"Oásis do deserto"}},
+ {bg:"world3.webp",hue:24, btn:"btn-world3.webp",names:{en:"Crystal Ice",ar:"الجليد البلوري",fr:"Glace de cristal",es:"Hielo de cristal",pt:"Gelo de cristal"}},
+ {bg:"world4.webp",hue:-70, btn:"btn-world4.webp",names:{en:"Obsidian Volcano",ar:"بركان الأوبسيديان",fr:"Volcan d'obsidienne",es:"Volcán de obsidiana",pt:"Vulcão de obsidiana"}},
+ {bg:"world5.webp",hue:12, btn:"btn-world5.webp",names:{en:"Coral Reef",ar:"الشعاب المرجانية",fr:"Récif de corail",es:"Arrecife de coral",pt:"Recife de coral"}},
+ {bg:"world6.webp",hue:-52, btn:"btn-world6.webp",names:{en:"Maple Forest",ar:"غابة القيقب",fr:"Forêt d'érables",es:"Bosque de arces",pt:"Floresta de bordos"}},
+ {bg:"world7.webp",hue:58, btn:"btn-world7.webp",names:{en:"Star Observatory",ar:"مرصد النجوم",fr:"Observatoire des étoiles",es:"Observatorio estelar",pt:"Observatório das estrelas"}},
+ {bg:"world8.webp",hue:96, btn:"btn-world8.webp",names:{en:"Candy Valley",ar:"وادي الحلوى",fr:"Vallée des bonbons",es:"Valle de caramelos",pt:"Vale dos doces"}},
+ {bg:"world9.webp",hue:18, btn:"btn-world9.webp",names:{en:"Bamboo Mist",ar:"ضباب الخيزران",fr:"Brume de bambou",es:"Niebla de bambú",pt:"Névoa de bambu"}},
+ {bg:"world10.webp",hue:-30, btn:"btn-world10.webp",names:{en:"Golden Savannah",ar:"السافانا الذهبية",fr:"Savane dorée",es:"Sabana dorada",pt:"Savana dourada"}},
+ {bg:"world11.webp",hue:42, btn:"btn-world11.webp",names:{en:"Aurora Peaks",ar:"قمم الشفق",fr:"Pics d'aurore",es:"Picos de aurora",pt:"Picos da aurora"}},
+ {bg:"world12.webp",hue:-10, btn:"btn-world12.webp",names:{en:"Sunken Temple",ar:"المعبد الغارق",fr:"Temple englouti",es:"Templo hundido",pt:"Templo submerso"}},
+ {bg:"world13.webp",hue:52, btn:"btn-world13.webp",names:{en:"Cherry Blossom",ar:"أزهار الكرز",fr:"Fleurs de cerisier",es:"Flores de cerezo",pt:"Flores de cerejeira"}},
+ {bg:"world14.webp",hue:68, btn:"btn-world14.webp",names:{en:"Neon Harbor",ar:"الميناء النيوني",fr:"Port néon",es:"Puerto neón",pt:"Porto néon"}},
+ {bg:"world15.webp",hue:28, btn:"btn-world15.webp",names:{en:"Cloud Kingdom",ar:"مملكة الغيوم",fr:"Royaume des nuages",es:"Reino de las nubes",pt:"Reino das nuvens"}},
+ {bg:"world16.webp",hue:-22, btn:"btn-world16.webp",names:{en:"Rainbow Falls",ar:"شلالات قوس قزح",fr:"Chutes arc-en-ciel",es:"Cascadas arcoíris",pt:"Cachoeiras arco-íris"}}
 ];
 function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function gridSize(level){
@@ -203,8 +203,39 @@ function musicTick(){
   if(step%4===0)tone(scale[0]/2,1.8,"sine",0.05);
   step++;
 }
-function startMusic(){if(musicTimer)clearInterval(musicTimer);musicTimer=setInterval(musicTick,520);}
+/* MP3 music/SFX (package audio/) via WebAudio buffers; WebAudio scale
+   music above stays as fallback when files are absent (light demo). */
+var musicGain=null,musicSrc=null,musicWorld=-1,bufCache={},mp3ok=true;
+function audioUrl(name){return (CFG.assetBase||"assets/").replace(/assets\/$/,"")+"audio/"+name;}
+function loadBuf(name){if(bufCache[name])return bufCache[name];
+  bufCache[name]=fetch(audioUrl(name)).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();})
+   .then(function(b){return AC.decodeAudioData(b);}).catch(function(){mp3ok=false;return null;});
+  return bufCache[name];}
+function playMusicMp3(){
+  if(!started||store.muted||paused||!audio()||window.AQUANOVA_ASSETS)return;
+  var w=board?board.world:0;if(w===musicWorld&&musicSrc)return;
+  loadBuf("music-world"+(w+1)+".mp3").then(function(buf){
+    if(!buf||store.muted||paused)return;
+    if(!musicGain){musicGain=AC.createGain();musicGain.gain.value=0.55;musicGain.connect(AC.destination);}
+    if(musicSrc){try{musicSrc.stop();}catch(e){}}
+    musicSrc=AC.createBufferSource();musicSrc.buffer=buf;musicSrc.loop=true;
+    musicSrc.connect(musicGain);musicSrc.start();musicWorld=w;
+  });
+}
+function startMusic(){if(musicTimer)clearInterval(musicTimer);
+  musicTimer=setInterval(function(){
+    if(musicGain)musicGain.gain.value=(paused||store.muted)?0:0.55;
+    if(mp3ok&&!window.AQUANOVA_ASSETS){playMusicMp3();if(musicSrc)return;}
+    musicTick();
+  },520);playMusicMp3();}
+var SFXMAP={rotate:"sfx-rotate.mp3",locked:"sfx-error.mp3",flow:"sfx-flow.mp3",win:"sfx-win.mp3",hint:"sfx-hint.mp3",click:"sfx-click.mp3",connect:"sfx-connect.mp3",unlock:"sfx-unlock.mp3",tap:"sfx-tap.mp3"};
 function sfx(name){
+  if(!store.muted&&audio()&&!window.AQUANOVA_ASSETS&&SFXMAP[name]){
+    loadBuf(SFXMAP[name]).then(function(buf){if(!buf||store.muted)return;
+      var src=AC.createBufferSource(),g=AC.createGain();g.gain.value=0.8;
+      src.buffer=buf;src.connect(g).connect(AC.destination);src.start();});
+    if(mp3ok)return;
+  }
   if(name==="rotate"){tone(520,0.09,"triangle",0.06);tone(780,0.07,"sine",0.04,0.03);}
   if(name==="locked")tone(180,0.12,"square",0.03);
   if(name==="flow")tone(880,0.18,"sine",0.05);
@@ -223,6 +254,7 @@ function loadLevel(level){
   b.style.gridTemplateColumns="repeat("+board.cols+",1fr)";
   b.style.aspectRatio=board.cols+"/"+board.rows;root.style.setProperty("--board-ratio",board.cols/board.rows);
   b.style.setProperty("--hue",(world.hue||0)+"deg");root.style.setProperty("--ui-hue",((world.hue||0)*0.6)+"deg");root.dataset.world=board.world+1;
+  var btnName=world.btn||"btn-world1.webp";if(!window.AQUANOVA_ASSETS||window.AQUANOVA_ASSETS[btnName])root.style.setProperty("--btn-img","url('"+asset(btnName)+"')");
   b.innerHTML="";
   board.tiles.forEach(function(tile,i){
     var cell=document.createElement("button");
@@ -327,7 +359,7 @@ function pauseGame(){
 $("aq-play").onclick=function(){
   audio();started=true;
   $("aq-splash").hidden=true;$("aq-stage").hidden=false;
-  loadLevel(store.level);startMusic();
+  store.level=Math.min(Math.max(1,store.level),store.unlocked);loadLevel(store.level);startMusic();
 };
 $("aq-back").onclick=function(){
   if(document.fullscreenElement){document.exitFullscreen();return;}
