@@ -5,7 +5,8 @@ window.AQUANOVA_CONFIG = {
   gameName: "AquaNova Flow",
   tagline: "Pipe Puzzle",
   publisher: "GoPlayNova",
-  showPublisher: true,          // preview/store build: GoPlayNova credit builds trust
+  showPublisher: true,
+  publisherLogo: "/products/aquanova-flow/assets/publisher-logo.webp", // preview/store build: GoPlayNova credit builds trust
   edition: "preview",           // "standard": small publisher credit stays. "extended": buyer may remove it fully (showPublisher:false)
   logoImage: "/products/aquanova-flow/assets/hero-480.webp",
   colors: { accent: "#ffb703", accent2: "#14b8c4", ink: "#0a1a26", panel: "#0e2a3a" },

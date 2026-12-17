@@ -3,11 +3,12 @@
 #gemlink-game:fullscreen{max-width:none;width:100%;height:100%;border-radius:0;overflow:hidden}
 #gemlink-game *{box-sizing:border-box}
 .aq-splash{position:relative}
-.aq-splash-img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
-.aq-splash-card{position:absolute;inset:auto 14px 14px 14px;text-align:center;background:#0a2436;border:1px solid rgba(255,183,3,.4);border-radius:20px;padding:18px 16px 14px}
+.aq-splash-img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center}
+.aq-splash-card{position:relative;margin:-26px 14px 14px;text-align:center;background:#0a2436;border:1px solid rgba(255,183,3,.4);border-radius:20px;padding:18px 16px 14px}
 .aq-title{margin:0;font-size:clamp(28px,8vw,40px);letter-spacing:.5px;color:#fff}
 .aq-tag{margin:2px 0 0;color:var(--accent);font-weight:700;letter-spacing:3px;text-transform:uppercase;font-size:13px}
-.aq-pub{margin:8px 0 0;color:#cfe6ee;font-size:13px}
+.aq-pub{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 0;color:#eaf6fb;font-size:14px;font-weight:700}
+.aq-pub-logo{width:40px;height:40px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45))}
 .aq-edition-note{margin:10px 0 0;color:#b9d6e0;font-size:13px}
 .aq-btn{display:inline-block;border:1px solid rgba(255,255,255,.25);background:rgba(14,42,58,.9);color:#f2f8fb;font-weight:700;font-size:15px;padding:12px 18px;border-radius:999px;cursor:pointer;text-decoration:none;text-align:center}
 .aq-btn:active{transform:scale(.97)}

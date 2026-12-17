@@ -158,11 +158,13 @@ var board=null,moves=0,hintUsed=false,parBonus=0,challenge=false,undoStack=[],pa
 
 root.style.setProperty("--accent",(CFG.colors||{}).accent||"#ffb703");
 root.style.setProperty("--accent2",(CFG.colors||{}).accent2||"#14b8c4");
+var pubLogo=CFG.publisherLogo===undefined?asset("publisher-logo.webp"):CFG.publisherLogo;
+var pubHtml=pubLogo?'<img class="aq-pub-logo" src="'+pubLogo+'" alt="" width="40" height="40">':"";
 root.innerHTML=
  '<div class="aq-splash" id="aq-splash"><img class="aq-splash-img" src="'+(CFG.logoImage||"")+'" alt="" width="480" height="600">'+
  '<div class="aq-splash-card"><h2 class="aq-title">'+(CFG.gameName||"AquaNova Flow")+'</h2>'+
  '<p class="aq-tag">'+(CFG.tagline||"")+'</p>'+(I18N.subtitle?'<p class="aq-subtitle">'+I18N.subtitle+'</p>':"")+
- (CFG.showPublisher?'<p class="aq-pub">'+t("by")+" "+(CFG.publisher||"")+"</p>":"")+
+ (CFG.showPublisher?'<p class="aq-pub">'+pubHtml+'<span>'+t("by")+" "+(CFG.publisher||"")+"</span></p>":"")+
  '<button class="aq-btn aq-btn-main" id="aq-play" type="button">'+icon("play","aq-ic-lg")+t("play")+"</button>"+
  '<p class="aq-preview-note">'+(owner?t("ownerNote"):t("previewNote"))+"</p>"+
  '<div class="aq-ret-row"><button class="aq-ret" id="aq-daily" type="button">'+icon("gift")+t("dailyGift")+'<span class="aq-badge" id="aq-daily-badge" hidden>!</span></button>'+

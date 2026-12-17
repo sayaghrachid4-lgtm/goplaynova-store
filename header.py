@@ -3,8 +3,10 @@ Rachid rules 2026-12-16: header in its own professional bar like the main
 portal — one flag language button (never a stacked language list), a
 dark/light icon button, logo icon, and "STORE" centered directly under
 "GoPlayNova". Header stays CLEAN: logo/name + theme + language only.
-Home / product navigation lives in a separate slim strip under the
-header, never inside it."""
+No navigation strip under the header either (Rachid 2026-12-16 night:
+it had no real role with one product and duplicated the product-page
+back link). Header groups spread to the inline start/end edges with
+balanced margins — never clustered in the center."""
 import hashlib, os
 ROOT = os.path.dirname(os.path.abspath(__file__))
 def _fp(rel):
@@ -31,19 +33,15 @@ CSS = """
 :root{color-scheme:dark;--hbg:rgba(10,16,36,.92);--hborder:#26305c;--htext:#eef1ff;--hmuted:#cdd6ff;--hbtn:#1a2450;--hmenu:#151c38;--hhover:#232f66;--gold:#ffb703}
 html[data-theme=light]{color-scheme:light;--hbg:rgba(255,255,255,.94);--hborder:#d7e0f2;--htext:#14204a;--hmuted:#3d4c7a;--hbtn:#eef2ff;--hmenu:#fff;--hhover:#e3ebff}
 .site-header{position:sticky;top:0;z-index:60;background:var(--hbg);backdrop-filter:blur(10px);border-bottom:1px solid var(--hborder)}
-.header-inner{max-width:1080px;margin:auto;padding:8px 16px;display:flex;align-items:center;gap:14px}
+.header-inner{width:100%;max-width:1080px;margin:auto;padding:9px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
-.brand img{width:52px;height:52px;display:block}
+.brand img{width:48px;height:48px;display:block}
 .brand-text{display:flex;flex-direction:column;align-items:center;line-height:1.05}
-.brand-name{font-weight:800;font-size:21px;color:var(--htext);letter-spacing:.2px}
+.brand-name{font-weight:800;font-size:20px;color:var(--htext);letter-spacing:.2px}
 .brand-name span{color:var(--gold)}
 .brand-store{font-weight:800;font-size:11px;letter-spacing:6px;direction:ltr;text-indent:6px;color:var(--gold);text-transform:uppercase}
-.sub-nav{background:var(--hbg);border-bottom:1px solid var(--hborder)}
-.sub-nav-inner{max-width:1080px;margin:auto;padding:6px 16px;display:flex;gap:6px;justify-content:center}
-.sub-nav a{color:var(--hmuted);text-decoration:none;font-size:14px;font-weight:600;padding:5px 14px;border-radius:999px}
-.sub-nav a:hover{background:var(--hhover);color:var(--htext)}
 .header-actions{margin-inline-start:auto;display:flex;align-items:center;gap:8px;flex:none}
-.icon-btn{display:flex;align-items:center;gap:6px;background:var(--hbtn);border:1px solid var(--hborder);border-radius:999px;padding:5px 9px;cursor:pointer;min-height:42px}
+.icon-btn{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--hbtn);border:1px solid var(--hborder);border-radius:999px;padding:5px 10px;cursor:pointer;height:44px;min-width:44px}
 .icon-btn img{width:30px;height:30px;display:block}
 .icon-btn:active{transform:scale(.94)}
 .lang-wrap{position:relative}
@@ -60,8 +58,8 @@ html[data-theme=dark] .icon-moon{display:none}
 html[data-theme=light] .icon-sun{display:none}
 .footer-brand{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:8px}
 .footer-brand img{width:54px;height:54px}
-@media(max-width:700px){.header-inner{flex-wrap:nowrap;padding:7px 12px;gap:8px}.brand{gap:7px}.brand img{width:44px;height:44px}.brand-name{font-size:17px}.brand-store{font-size:9px;letter-spacing:5px}.sub-nav-inner{padding:5px 12px}.sub-nav a{font-size:13px;padding:4px 12px}.icon-btn{min-height:40px;padding:4px 8px}.icon-btn img{width:27px;height:27px}}
-@media(max-width:400px){.header-inner{padding:6px 8px;gap:5px}.brand{gap:5px}.brand img{width:38px;height:38px}.brand-name{font-size:15px}.brand-store{font-size:8px;letter-spacing:4px}.header-actions{gap:5px}.icon-btn{padding:3px 6px;min-height:36px}.icon-btn img{width:24px;height:24px}.lang-code{font-size:12px}}
+@media(max-width:700px){.header-inner{flex-wrap:nowrap;padding:8px 14px;gap:10px}.brand{gap:8px}.brand img{width:44px;height:44px}.brand-name{font-size:18px}.brand-store{font-size:9px;letter-spacing:5px}.icon-btn{height:42px;min-width:42px;padding:4px 9px}.icon-btn img{width:28px;height:28px}}
+@media(max-width:400px){.header-inner{padding:7px 10px;gap:6px}.brand{gap:6px}.brand img{width:40px;height:40px}.brand-name{font-size:16px}.brand-store{font-size:8px;letter-spacing:4px}.header-actions{gap:6px}.icon-btn{padding:3px 7px;height:40px;min-width:40px}.icon-btn img{width:25px;height:25px}.lang-code{font-size:12px}}
 """
 # Light theme for page bodies (dark stays the base design).
 LIGHT = """
@@ -111,8 +109,7 @@ def header(code, path, suffix=''):
 <button class="icon-btn" id="theme-btn" type="button" data-dark="{u['dark']}" data-light="{u['light']}" aria-label="{u['light']}"><img class="icon-sun" src="/assets/ui/icon-sun.webp?v={V['icon-sun']}" width="30" height="30" alt=""><img class="icon-moon" src="/assets/ui/icon-moon.webp?v={V['icon-moon']}" width="30" height="30" alt=""></button>
 <div class="lang-wrap"><button class="icon-btn" id="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="{u['lang']}"><img src="/assets/ui/flag-{code}.webp?v={V['flag-'+code]}" width="30" height="30" alt=""><span class="lang-code">{code}</span><span class="lang-caret"></span></button>
 <div class="lang-menu" id="lang-menu">{items}</div></div>
-</div></div></header>
-<nav class="sub-nav"><div class="sub-nav-inner"><a href="/{path}">{u['home']}</a><a href="/{path}products/aquanova-flow/">{u['product']}</a></div></nav>'''
+</div></div></header>'''
 def footer_brand():
     return (f'<div class="footer-brand"><img src="/assets/ui/store-logo.webp?v={V["store-logo"]}" width="54" height="54" alt="" loading="lazy">'
             '<span class="brand-text"><span class="brand-name">GoPlay<span>Nova</span></span>'
