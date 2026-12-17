@@ -145,3 +145,38 @@
 .aq-board-wrap{flex:none;padding:6px 0}
 .aq-jump{display:flex;gap:.5rem;justify-content:center;margin-top:.6rem}
 .aq-jump input{width:6rem;font-size:1rem;padding:.5rem;border-radius:.6rem;border:2px solid var(--accent)}
+/* Ultimate worlds 18-34: reused background art, distinct hue treatment.
+   The background lives on ::before so the filter never tints the UI. */
+.aq-stage::before{content:"";position:absolute;inset:0;z-index:0;
+ background-image:var(--world-bg);background-size:cover;background-position:center;
+ filter:hue-rotate(var(--world-hue,0deg)) saturate(var(--world-sat,1))}
+.aq-stage>*{position:relative;z-index:1}
+.aq-overlay::before{content:"";position:absolute;inset:0;z-index:0;
+ background-image:var(--world-bg);background-size:cover;background-position:center;
+ filter:hue-rotate(var(--world-hue,0deg)) saturate(var(--world-sat,1))}
+.aq-overlay .aq-card{position:relative;z-index:1}
+#gemlink-game .aq-btn::before{filter:hue-rotate(var(--btn-hue,0deg)) drop-shadow(0 5px 8px rgba(0,0,0,.4))}
+#gemlink-game .aq-btn-main::before{filter:hue-rotate(var(--btn-hue,0deg)) brightness(1.14) saturate(1.12) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+/* Ultimate innovation modes (>500): badge, gates, badges, fog */
+.aq-mode-line{margin:0 0 8px;text-align:center;color:#eaf6fb;font-size:13px;line-height:1.35}
+.aq-mode{background:linear-gradient(180deg,#ffd35c,var(--accent));color:#231600;border-color:#ffe29a}
+#gemlink-game[data-mode]:not([data-mode="core"]) .aq-board{width:min(100%,440px,max(148px,calc((100dvh - 330px)*var(--board-ratio,0.75))))}
+.gl-gate{position:absolute;z-index:6;width:34%;height:34%;pointer-events:none;
+ background:linear-gradient(180deg,#ffe29a,#ffb703);
+ clip-path:polygon(0 28%,55% 28%,55% 6%,100% 50%,55% 94%,55% 72%,0 72%);
+ filter:drop-shadow(0 1px 2px rgba(0,0,0,.65))}
+.gl-gate-r{right:-17%;top:33%}
+.gl-gate-b{bottom:-17%;left:33%}
+.gl-gate-r.gl-gate-back{transform:rotate(180deg)}
+.gl-gate-b.gl-gate-fwd{transform:rotate(90deg)}
+.gl-gate-b.gl-gate-back{transform:rotate(-90deg)}
+.gl-order-badge{position:absolute;top:2%;inset-inline-start:2%;z-index:6;min-width:38%;height:38%;
+ display:flex;align-items:center;justify-content:center;border-radius:999px;
+ background:#231600;color:#ffd35c;border:2px solid #ffd35c;font-weight:900;
+ font-size:clamp(10px,3vw,15px);pointer-events:none}
+.gl-waypoint-ring{position:absolute;inset:4%;z-index:4;border:3px dashed #ffd35c;
+ border-radius:50%;pointer-events:none;animation:aqHintPulse .8s ease-in-out infinite alternate}
+.gl-waypoint-star{position:absolute;top:-4%;inset-inline-end:0;z-index:6;color:#ffd35c;
+ font-size:clamp(13px,4vw,20px);text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none}
+.gl-cell.gl-fog{opacity:.15;filter:grayscale(.75)}
+.gl-cell{transition:opacity .18s ease}
