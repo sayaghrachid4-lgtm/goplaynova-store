@@ -128,14 +128,12 @@
 #novasort-game .aq-title{color:#fff}
 
 /* NovaSort Alchemy bottles */
-#aq-board{display:flex;flex-wrap:wrap;justify-content:center;gap:.55rem .4rem;max-width:34rem;margin:auto;padding:.4rem 0}
-.ns-bottle{position:relative;width:3.5rem;height:9rem;background:none;border:0;cursor:pointer;padding:0;transition:transform .42s ease}
+#aq-board{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:.55rem .4rem;max-width:34rem;margin:auto;padding:.4rem 0}
+.ns-bottle{position:relative;width:3.5rem;height:9rem;background:none;border:0;cursor:pointer;padding:0;transition:transform .4s cubic-bezier(.35,.8,.35,1)}
 .ns-bottle.sel{transform:translateY(-.7rem)}
-.ns-bottle.pour-r{transform:translate(.9rem,-1.5rem) rotate(42deg);transform-origin:50% 85%;z-index:5}
-.ns-bottle.pour-l{transform:translate(-.9rem,-1.5rem) rotate(-42deg);transform-origin:50% 85%;z-index:5}
-.ns-stream{position:absolute;top:1%;left:47%;width:.26rem;height:48%;border-radius:99px;opacity:0;pointer-events:none;z-index:4;box-shadow:inset .12rem 0 .18rem rgba(255,255,255,.55)}
-.ns-stream.show-r{opacity:.92;transform:rotate(-48deg);transform-origin:top center}
-.ns-stream.show-l{opacity:.92;transform:rotate(48deg);transform-origin:top center}
+.ns-bottle.pouring{z-index:20;pointer-events:none;filter:drop-shadow(0 .7rem .7rem rgba(0,0,0,.45))}
+.ns-stream{position:absolute;width:.3rem;margin-left:-.15rem;border-radius:99px;opacity:0;pointer-events:none;z-index:19;transform-origin:top center;transition:opacity .12s ease;box-shadow:0 0 .45rem rgba(255,255,255,.35),inset .1rem 0 .16rem rgba(255,255,255,.6)}
+.ns-stream.show{opacity:.96}
 .ns-liquid{position:absolute;left:10%;right:10%;bottom:5.5%;height:61%;display:flex;flex-direction:column-reverse;overflow:hidden;border-radius:38% 38% 18% 18%/7% 7% 4% 4%;clip-path:inset(0 round 38% 38% 18% 18%/7% 7% 4% 4%)}
 .ns-layer{flex:1;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.6);box-shadow:inset .45rem 0 .55rem rgba(255,255,255,.28),inset -.45rem 0 .55rem rgba(0,0,0,.22)}
 .ns-layer.ns-empty{box-shadow:none}

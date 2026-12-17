@@ -315,7 +315,7 @@ function loadLevel(level){
   bottles.forEach(function(bot,i){
     var cell=document.createElement("button");cell.type="button";
     cell.className="ns-bottle";cell.dataset.i=i;cell.setAttribute("aria-label",t("bottle")+" "+(i+1));
-    cell.innerHTML='<span class="ns-liquid"></span><span class="ns-stream"></span><img class="ns-glass" src="'+asset("bottle.webp")+'" alt="" draggable="false"><span class="ns-done"></span>';
+    cell.innerHTML='<span class="ns-liquid"></span><img class="ns-glass" src="'+asset("bottle.webp")+'" alt="" draggable="false"><span class="ns-done"></span>';
     cell.addEventListener("click",function(){tapBottle(i);});
     b.appendChild(cell);
   });
@@ -362,8 +362,28 @@ function tapBottle(i){
   if(paused||won||!started||celebrating||pouring)return;
   if(selected<0){if(bottles[i].length){selected=i;sfx("tap");render();}return;}
   if(selected===i){selected=-1;render();return;}
-  if(canPour(selected,i)){var a=selected,cells=$("aq-board").children,ra=cells[a].getBoundingClientRect(),rb=cells[i].getBoundingClientRect(),dir=(rb.left+rb.width/2)>=(ra.left+ra.width/2)?"r":"l",tr=topRun(bottles[a]);pouring=true;cells[a].classList.add("pour-"+dir);var st=cells[a].querySelector(".ns-stream");st.style.background=ELIXIRS[tr.color].hex;st.classList.add("show-"+dir);sfx("draw");setTimeout(function(){pouring=false;doPour(a,i);},460);return;}
+  if(canPour(selected,i)){animatePour(selected,i);return;}
   sfx("locked");selected=bottles[i].length?i:-1;render();
+}
+function animatePour(a,b){
+  pouring=true;selected=-1;render();
+  var boardEl=$("aq-board"),cells=boardEl.children,src=cells[a],dst=cells[b];
+  var ra=src.getBoundingClientRect(),rb=dst.getBoundingClientRect(),br=boardEl.getBoundingClientRect();
+  var dir=(rb.left+rb.width/2)>=(ra.left+ra.width/2)?1:-1;
+  var mouthX=rb.left+rb.width/2-dir*9,mouthY=rb.top-68;
+  var dx=mouthX-(ra.left+ra.width/2),dy=mouthY-ra.top;
+  src.classList.add("pouring");
+  src.style.transformOrigin="50% 2%";
+  src.style.transform="translate("+dx+"px,"+dy+"px) rotate("+(dir*58)+"deg) scale(.88)";
+  var st=document.createElement("span");st.className="ns-stream";
+  st.style.background="linear-gradient(90deg,rgba(255,255,255,.65),"+ELIXIRS[topRun(bottles[a]).color].hex+" 45%)";
+  var x1=mouthX-br.left,y1=mouthY-br.top,x2=rb.left+rb.width/2-br.left,y2=rb.top+22-br.top;
+  var len=Math.hypot(x2-x1,y2-y1),ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI-90;
+  st.style.left=x1+"px";st.style.top=y1+"px";st.style.height=len+"px";st.style.transform="rotate("+ang+"deg)";
+  boardEl.appendChild(st);sfx("draw");
+  setTimeout(function(){st.classList.add("show");},330);
+  setTimeout(function(){st.remove();doPour(a,b);src.style.transform="";src.classList.remove("pouring");},760);
+  setTimeout(function(){src.style.transformOrigin="";pouring=false;render();},1180);
 }
 function findHintMove(){
   var best=null;
