@@ -149,12 +149,12 @@ function t(k){return (I18N[k]||k);}
 var root=document.getElementById("aquanova-game");
 if(!root)return;
 var maxLevel=CFG.maxLevel||2, owner=!!CFG.ownerMode;
-var store={level:1,unlocked:1,stars:{},muted:false};
+var store={level:1,unlocked:1,stars:{},muted:false,coins:50,gems:5,hints:5,streak:0,lastClaim:"",lastSeen:"",ach:{},wins:0,perfect:0,chests:0,dailyDone:"",dailyWins:0,challengeLevel:0};
 try{var saved=JSON.parse(localStorage.getItem(CFG.storageKey||"aquanova")||"null");if(saved)store=Object.assign(store,saved);}catch(e){}
 function save(){try{localStorage.setItem(CFG.storageKey||"aquanova",JSON.stringify(store));}catch(e){}}
 if(owner)store.unlocked=maxLevel;
 store.level=Math.min(Math.max(1,store.level),maxLevel);
-var board=null,moves=0,hints=3,hintUsed=false,undoStack=[],paused=false,started=false,won=false,celebrating=false,winTimer=null,celebrateAt=0,winHtml='',winLast=false;
+var board=null,moves=0,hintUsed=false,parBonus=0,challenge=false,undoStack=[],paused=false,started=false,won=false,celebrating=false,winTimer=null,celebrateAt=0,winHtml='',winLast=false;
 
 root.style.setProperty("--accent",(CFG.colors||{}).accent||"#ffb703");
 root.style.setProperty("--accent2",(CFG.colors||{}).accent2||"#14b8c4");
@@ -164,24 +164,140 @@ root.innerHTML=
  '<p class="aq-tag">'+(CFG.tagline||"")+'</p>'+(I18N.subtitle?'<p class="aq-subtitle">'+I18N.subtitle+'</p>':"")+
  (CFG.showPublisher?'<p class="aq-pub">'+t("by")+" "+(CFG.publisher||"")+"</p>":"")+
  '<button class="aq-btn aq-btn-main" id="aq-play" type="button">'+icon("play","aq-ic-lg")+t("play")+"</button>"+
- '<p class="aq-preview-note">'+(owner?t("ownerNote"):t("previewNote"))+"</p></div></div>"+
+ '<p class="aq-preview-note">'+(owner?t("ownerNote"):t("previewNote"))+"</p>"+
+ '<div class="aq-ret-row"><button class="aq-ret" id="aq-daily" type="button">'+icon("gift")+t("dailyGift")+'<span class="aq-badge" id="aq-daily-badge" hidden>!</span></button>'+
+ '<button class="aq-ret" id="aq-ach" type="button">'+icon("trophy")+t("achievements")+'<span class="aq-badge" id="aq-ach-badge" hidden>!</span></button>'+
+ '<button class="aq-ret" id="aq-challenge" type="button">'+icon("calendar")+t("dailyChallenge")+'</button></div>'+
+ '<p class="aq-wallet-line" id="aq-wallet-line"></p></div></div>'+
  '<div class="aq-stage" id="aq-stage" hidden>'+
  '<div class="aq-top"><button class="aq-icon" id="aq-back" type="button" aria-label="'+t("back")+'">'+icon("back","aq-back-ic")+'</button>'+
  '<div class="aq-capsule aq-level" id="aq-level"></div>'+
  '<button class="aq-icon" id="aq-sound" type="button" aria-label="'+t("sound")+'">'+icon("sound-on")+'</button>'+
  '<button class="aq-icon" id="aq-pause" type="button" aria-label="'+t("pause")+'">'+icon("pause")+'</button>'+
  '<button class="aq-icon" id="aq-fs" type="button" aria-label="'+t("fullscreen")+'">'+icon("fullscreen")+'</button></div>'+
- '<div class="aq-stats"><span class="aq-capsule" id="aq-world"></span><span class="aq-capsule" id="aq-flow"></span><span class="aq-capsule" id="aq-moves"></span></div>'+
+ '<div class="aq-stats"><span class="aq-capsule" id="aq-world"></span><span class="aq-capsule" id="aq-flow"></span><span class="aq-capsule" id="aq-moves"></span>'+
+ '<button class="aq-capsule aq-wallet" id="aq-wallet" type="button"></button></div>'+
  '<div class="aq-board-wrap"><div class="aq-board" id="aq-board" role="grid" aria-label="'+(CFG.gameName||"")+'"></div></div>'+
  '<div class="aq-controls"><button class="aq-btn" id="aq-undo" type="button">'+icon("back","aq-back-ic")+t("undo")+'</button>'+
  '<button class="aq-btn" id="aq-hint" type="button">'+icon("hint")+t("hint")+' <span id="aq-hints"></span></button>'+
  '<button class="aq-btn" id="aq-restart" type="button">'+icon("restart")+t("restart")+"</button></div>"+
  '<div class="aq-winbar" id="aq-winbar" hidden></div>'+
  (owner?'<div class="aq-owner"><label>'+t("jump")+' <input id="aq-jump" type="number" min="1" max="'+maxLevel+'" value="1"></label><button class="aq-btn" id="aq-go" type="button">'+t("go")+'</button><span id="aq-owner-info"></span></div>':"")+
- '<div class="aq-overlay" id="aq-overlay" hidden><div class="aq-card" id="aq-card"></div></div>'+
- "</div>";
+ "</div>"+
+ '<div class="aq-overlay" id="aq-overlay" hidden><div class="aq-card" id="aq-card"></div></div>';
 var $=function(id){return document.getElementById(id);};
 function icon(name,cls){return '<img class="aq-ic '+(cls||"")+'" src="'+asset("icon-"+name+".webp")+'" alt="" draggable="false">';}
+
+/* --- retention: daily gift, streak, wallet, achievements, challenge ---
+   Coins/gems/hints are earned in game only; no real-money purchases.
+   Balance: hints help one tile, par bonus helps stars; neither solves
+   the board for the player. */
+function todayKey(off){var d=new Date();d.setDate(d.getDate()+(off||0));
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+var DAILY=[{coins:30},{coins:45},{gems:2},{coins:70,hints:1},{coins:90},{gems:4,hints:1},{coins:150,gems:6,hints:3}];
+var ACH=[
+ {id:"first",icon:"star",goal:1,coins:25,key:"achFirst",val:function(){return store.wins;}},
+ {id:"wins10",icon:"trophy",goal:10,coins:60,key:"achWins10",val:function(){return store.wins;}},
+ {id:"wins50",icon:"trophy",goal:50,coins:180,gems:3,key:"achWins50",val:function(){return store.wins;}},
+ {id:"world",icon:"levels",goal:30,coins:120,gems:3,key:"achWorld",val:function(){return store.unlocked-1;}},
+ {id:"stars30",icon:"star",goal:30,coins:70,key:"achStars30",val:function(){return totalStars();}},
+ {id:"stars100",icon:"star",goal:100,coins:200,gems:4,key:"achStars100",val:function(){return totalStars();}},
+ {id:"perfect10",icon:"gem",goal:10,coins:100,gems:2,key:"achPerfect",val:function(){return store.perfect;}},
+ {id:"streak3",icon:"heart",goal:3,coins:60,key:"achStreak3",val:function(){return store.streak;}},
+ {id:"streak7",icon:"heart",goal:7,coins:150,gems:5,key:"achStreak7",val:function(){return store.streak;}},
+ {id:"daily5",icon:"calendar",goal:5,coins:90,gems:2,key:"achDaily",val:function(){return store.dailyWins;}}
+];
+function totalStars(){return Object.keys(store.stars).reduce(function(a,k){return a+(store.stars[k]||0);},0);}
+function rewardText(r){var out=[];
+  if(r.coins)out.push(icon("coin","aq-ic-sm")+" +"+r.coins);
+  if(r.gems)out.push(icon("gem","aq-ic-sm")+" +"+r.gems);
+  if(r.hints)out.push(icon("hint","aq-ic-sm")+" +"+r.hints);
+  return out.join("  ");}
+function grant(r){store.coins+=r.coins||0;store.gems+=r.gems||0;store.hints+=r.hints||0;save();refreshWallet();}
+function achReady(){return ACH.filter(function(a){return !store.ach[a.id]&&a.val()>=a.goal;});}
+function refreshWallet(){
+  var w=$("aq-wallet");if(w)w.innerHTML=icon("coin","aq-ic-sm")+" "+store.coins+"  "+icon("gem","aq-ic-sm")+" "+store.gems;
+  var line=$("aq-wallet-line");
+  if(line)line.innerHTML=icon("coin","aq-ic-sm")+" "+store.coins+"   "+icon("gem","aq-ic-sm")+" "+store.gems+
+    "   "+icon("hint","aq-ic-sm")+" "+store.hints+"   "+icon("heart","aq-ic-sm")+" "+store.streak+" "+t("dayStreak");
+  var db=$("aq-daily-badge");if(db)db.hidden=store.lastClaim===todayKey();
+  var ab=$("aq-ach-badge");if(ab)ab.hidden=!achReady().length;
+}
+function closeCard(){paused=false;hideOverlay();refreshWallet();}
+function showDaily(){
+  var claimed=store.lastClaim===todayKey();
+  var nextStreak=claimed?store.streak:(store.lastClaim===todayKey(-1)?store.streak+1:1);
+  var cells=DAILY.map(function(r,i){
+    var day=i+1,state=claimed?(day<=((store.streak-1)%7)+1?"done":""):(day<((nextStreak-1)%7)+1?"done":(day===((nextStreak-1)%7)+1?"today":""));
+    return '<div class="aq-day '+state+'"><span>'+t("day")+" "+day+"</span>"+icon(day===7?"chest":"gift","aq-day-ic")+"<small>"+rewardText(r)+"</small></div>";
+  }).join("");
+  paused=true;
+  showOverlay(icon("gift","aq-big-ic")+"<h3>"+t("dailyGift")+"</h3><p>"+icon("heart","aq-ic-sm")+" "+nextStreak+" "+t("dayStreak")+"</p>"+
+    '<div class="aq-days">'+cells+"</div>"+
+    (claimed?"<p>"+t("comeTomorrow")+"</p>":'<button class="aq-btn aq-btn-main" id="aq-claim" type="button">'+t("claim")+"</button>")+
+    '<button class="aq-btn" id="aq-close" type="button">'+t("close")+"</button>");
+  $("aq-close").onclick=closeCard;
+  var cl=$("aq-claim");
+  if(cl)cl.onclick=function(){
+    store.streak=nextStreak;store.lastClaim=todayKey();
+    grant(DAILY[(nextStreak-1)%7]);sfx("unlock");showDaily();
+  };
+}
+function showAch(){
+  paused=true;
+  var rows=ACH.map(function(a){
+    var v=Math.min(a.val(),a.goal),done=!!store.ach[a.id],ready=!done&&a.val()>=a.goal;
+    return '<div class="aq-ach-row">'+icon(a.icon,"aq-ach-ic")+'<div class="aq-ach-main"><strong>'+t(a.key)+'</strong>'+
+      '<span class="aq-bar"><span style="width:'+Math.round(v/a.goal*100)+'%"></span></span><small>'+v+" / "+a.goal+" · "+rewardText(a)+"</small></div>"+
+      (done?'<span class="aq-done">'+t("claimed")+"</span>":
+       ready?'<button class="aq-btn aq-btn-main aq-mini" data-ach="'+a.id+'" type="button">'+t("claim")+"</button>":"")+"</div>";
+  }).join("");
+  showOverlay(icon("trophy","aq-big-ic")+"<h3>"+t("achievements")+'</h3><div class="aq-ach-list">'+rows+"</div>"+
+    '<button class="aq-btn" id="aq-close" type="button">'+t("close")+"</button>");
+  $("aq-close").onclick=closeCard;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-ach]"),function(btn){
+    btn.onclick=function(){var a=ACH.filter(function(x){return x.id===btn.dataset.ach;})[0];
+      if(a&&!store.ach[a.id]){store.ach[a.id]=true;grant(a);sfx("unlock");showAch();}};
+  });
+}
+function showWallet(msg){
+  paused=true;
+  showOverlay(icon("chest","aq-big-ic")+"<h3>"+t("bonusShop")+"</h3>"+
+    "<p>"+icon("coin","aq-ic-sm")+" "+store.coins+"   "+icon("gem","aq-ic-sm")+" "+store.gems+"   "+icon("hint","aq-ic-sm")+" "+store.hints+"</p>"+
+    (msg?"<p>"+msg+"</p>":"")+
+    '<button class="aq-btn aq-btn-main" id="aq-buy-hints" type="button">'+icon("hint")+t("buyHints")+" · 60</button>"+
+    '<button class="aq-btn" id="aq-buy-par" type="button">'+icon("star")+t("parBonus")+" · 15</button>"+
+    '<button class="aq-btn" id="aq-gem-coins" type="button">'+icon("gem")+t("gemCoins")+"</button>"+
+    '<button class="aq-btn" id="aq-close" type="button">'+t("close")+"</button>");
+  $("aq-close").onclick=closeCard;
+  $("aq-buy-hints").onclick=function(){
+    if(store.coins<60){showWallet(t("notEnough"));return;}
+    store.coins-=60;store.hints+=3;save();sfx("unlock");showWallet(t("gotHints"));};
+  $("aq-buy-par").onclick=function(){
+    if(!started||won){showWallet(t("parBonusNote"));return;}
+    if(parBonus>0){showWallet(t("parBonusNote"));return;}
+    if(store.coins<15){showWallet(t("notEnough"));return;}
+    store.coins-=15;parBonus=5;save();sfx("unlock");showWallet(t("parBonusNote"));};
+  $("aq-gem-coins").onclick=function(){
+    if(store.gems<1){showWallet(t("notEnough"));return;}
+    store.gems-=1;store.coins+=40;save();sfx("unlock");showWallet();};
+}
+function challengeLevelForToday(){
+  var seed=parseInt(todayKey().replace(/-/g,""),10);
+  return 1+(seed%Math.max(1,store.unlocked));
+}
+function startChallenge(){
+  audio();started=true;challenge=true;
+  $("aq-splash").hidden=true;$("aq-stage").hidden=false;
+  loadLevel(challengeLevelForToday());startMusic();
+}
+function comebackCheck(){
+  var today=todayKey();
+  if(store.lastSeen&&store.lastSeen<todayKey(-2)){
+    grant({coins:50,hints:1});
+  }
+  store.lastSeen=today;save();
+}
 
 /* --- audio: original WebAudio music + effects (distinct per world scale) --- */
 var AC=null,musicTimer=null,step=0;
@@ -244,7 +360,7 @@ function sfx(name){
 
 function asset(name){if(window.AQUANOVA_ASSETS&&window.AQUANOVA_ASSETS[name])return window.AQUANOVA_ASSETS[name];return (CFG.assetBase||"assets/")+name;}
 function loadLevel(level){
-  board=generate(level);moves=0;hints=3;hintUsed=false;undoStack=[];won=false;paused=false;celebrating=false;if(winTimer){clearTimeout(winTimer);winTimer=null;}var wb=$('aq-winbar');if(wb)wb.hidden=true;root.classList.remove('aq-celebrating');
+  board=generate(level);moves=0;hintUsed=false;parBonus=0;undoStack=[];won=false;paused=false;celebrating=false;if(winTimer){clearTimeout(winTimer);winTimer=null;}var wb=$('aq-winbar');if(wb)wb.hidden=true;root.classList.remove('aq-celebrating');
   store.level=level;save();
   var world=WORLDS[board.world];
   $("aq-stage").style.backgroundImage="linear-gradient(rgba(6,24,36,.55),rgba(6,24,36,.72)),url('"+asset(world.bg)+"')";
@@ -284,7 +400,7 @@ function render(){
   });
   $("aq-flow").innerHTML='<img class="aq-ic aq-ic-sm" src="'+asset("source-body.webp")+'" alt=""> '+Math.round(flow.wet/flow.total*100)+"%";
   $("aq-moves").textContent=t("moves")+" "+moves;
-  $("aq-hints").textContent="("+hints+")";
+  $("aq-hints").textContent="("+store.hints+")";refreshWallet();
   $("aq-sound").innerHTML=icon(store.muted?"sound-off":"sound-on");
   return flow;
 }
@@ -299,14 +415,33 @@ function rotate(i){
 }
 function win(){
   won=true;sfx("win");
-  var stars=moves<=board.par+2?3:(moves<=board.par*1.5+4?2:1);
+  var parEff=board.par+parBonus;
+  var stars=moves<=parEff+2?3:(moves<=parEff*1.5+4?2:1);
   if(hintUsed)stars=Math.min(stars,2);
+  var firstWin=!store.stars[board.level];
   store.stars[board.level]=Math.max(store.stars[board.level]||0,stars);
+  store.wins++;if(stars===3)store.perfect++;
+  var winReward={coins:10+stars*5+(firstWin?10:0)};
+  if(board.level%30===0&&firstWin)winReward.gems=3;
+  var challengeReward=null;
+  if(challenge&&store.dailyDone!==todayKey()&&moves<=board.par+2){
+    store.dailyDone=todayKey();store.dailyWins++;challengeReward={coins:30,gems:1};
+  }
+  challenge=false;
+  var chestReward=null;
+  if(store.wins%5===0){chestReward={coins:40+(store.wins%3)*15,hints:1};if(store.wins%15===0)chestReward.gems=2;store.chests++;}
+  grant(winReward);
+  if(challengeReward)grant(challengeReward);
+  if(chestReward)grant(chestReward);
   store.unlocked=Math.min(maxLevel,Math.max(store.unlocked,board.level+1));save();
   var last=board.level>=maxLevel;
   var starRow="";for(var si=0;si<3;si++)starRow+=icon("star","aq-star"+(si<stars?"":" aq-star-off"));
   var html='<div class="aq-stars">'+starRow+"</div>"+
-    "<h3>"+t("wellDone")+"</h3><p>"+t("moves")+": "+moves+" · "+t("par")+": "+board.par+"</p>";
+    "<h3>"+t("wellDone")+"</h3><p>"+t("moves")+": "+moves+" · "+t("par")+": "+board.par+"</p>"+
+    '<p class="aq-reward">'+rewardText(winReward)+"</p>"+
+    (challengeReward?'<p class="aq-reward">'+icon("calendar","aq-ic-sm")+" "+t("dailyChallenge")+" "+rewardText(challengeReward)+"</p>":"")+
+    (chestReward?'<p class="aq-reward">'+icon("chest","aq-ic-sm")+" "+t("bonusChest")+" "+rewardText(chestReward)+"</p>":"")+
+    (achReady().length?'<p class="aq-reward">'+icon("trophy","aq-ic-sm")+" "+t("achReady")+"</p>":"");
   if(last&&!owner){
     html+="<p>"+t("previewEnd")+"</p>"+
       '<a class="aq-btn aq-btn-main" href="#editions">'+t("seeEditions")+"</a>"+
@@ -356,8 +491,13 @@ function pauseGame(){
   $("aq-resume").onclick=function(){paused=false;hideOverlay();};
   $("aq-p-restart").onclick=function(){paused=false;loadLevel(board.level);};
 }
+$("aq-daily").onclick=function(){audio();showDaily();};
+$("aq-ach").onclick=function(){audio();showAch();};
+$("aq-challenge").onclick=startChallenge;
+$("aq-wallet").onclick=function(){showWallet();};
+refreshWallet();
 $("aq-play").onclick=function(){
-  audio();started=true;
+  audio();started=true;challenge=false;comebackCheck();
   $("aq-splash").hidden=true;$("aq-stage").hidden=false;
   store.level=Math.min(Math.max(1,store.level),store.unlocked);loadLevel(store.level);startMusic();
 };
@@ -378,7 +518,7 @@ $("aq-undo").onclick=function(){
 };
 $("aq-restart").onclick=function(){if(started)loadLevel(board.level);};
 $("aq-hint").onclick=function(){
-  if(paused||won||hints<=0)return;
+  if(paused||won)return;if(store.hints<=0){showWallet(t("notEnough"));return;}
   var wrong=board.tiles.map(function(tile,i){return i;}).filter(function(i){
     var tile=board.tiles[i];
     if(tile.locked)return false;
@@ -392,7 +532,7 @@ $("aq-hint").onclick=function(){
       return nx>=0&&ny>=0&&nx<board.cols&&ny<board.rows&&flowNow.seen[ny*board.cols+nx];});
   });
   var i=(frontier.length?frontier:wrong)[0];undoStack.push({i:i,rotation:board.tiles[i].rotation,moves:moves});
-  board.tiles[i].rotation=board.tiles[i].solution;hints--;hintUsed=true;sfx("flow");
+  board.tiles[i].rotation=board.tiles[i].solution;store.hints--;save();hintUsed=true;sfx("flow");
   var cell=$("aq-board").children[i];cell.classList.add("hinted");
   setTimeout(function(){cell.classList.remove("hinted");},1800);
   var flow=render();if(flow.solved)win();
