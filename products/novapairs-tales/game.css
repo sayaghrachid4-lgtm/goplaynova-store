@@ -1,0 +1,274 @@
+/* AquaNova Flow — premium product identity (distinct from the free portal) */
+#novapairs-game{position:relative;--accent:#ffb703;--accent2:#14b8c4;max-width:560px;margin:0 auto;border-radius:26px;overflow:hidden;background:#071c29;color:#f2f8fb;box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,183,3,.25);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#novapairs-game:fullscreen{max-width:none;width:100%;height:100%;border-radius:0;overflow:hidden}
+#novapairs-game *{box-sizing:border-box}
+.aq-splash{position:relative}
+.aq-splash-img{display:block;width:100%;height:auto!important;min-height:180px;aspect-ratio:16/9;object-fit:cover;object-position:center;position:relative;z-index:0}
+.aq-splash-card{position:relative;z-index:1;margin:-26px 14px 14px;text-align:center;background:#0a2436;border:1px solid rgba(255,183,3,.4);border-radius:20px;padding:18px 16px 14px}
+.aq-title{margin:0;font-size:clamp(28px,8vw,40px);letter-spacing:.5px;color:#fff}
+.aq-tag{margin:2px 0 0;color:var(--accent);font-weight:700;letter-spacing:3px;text-transform:uppercase;font-size:13px}
+.aq-pub{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 0;color:#eaf6fb;font-size:14px;font-weight:700}
+.aq-pub-logo{width:40px;height:40px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45))}
+.aq-edition-note{margin:10px 0 0;color:#b9d6e0;font-size:13px}
+.aq-btn{display:inline-block;border:1px solid rgba(255,255,255,.25);background:rgba(14,42,58,.9);color:#f2f8fb;font-weight:700;font-size:15px;padding:12px 18px;border-radius:999px;cursor:pointer;text-decoration:none;text-align:center}
+.aq-btn:active{transform:scale(.97)}
+.aq-btn-main{background:linear-gradient(180deg,#ffd35c,var(--accent));color:#231600;border-color:#ffe29a;box-shadow:0 8px 22px rgba(255,183,3,.35)}
+.aq-splash-card .aq-btn-main{margin-top:14px;font-size:19px;padding:14px 42px}
+.aq-stage{position:relative;background-size:cover;background-position:center;padding:10px 10px 14px;min-height:560px;display:flex;flex-direction:column}
+#novapairs-game:fullscreen .aq-stage{height:100%;min-height:0}
+.aq-top{display:flex;align-items:center;gap:8px}
+.aq-icon{flex:0 0 44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:#071c29;color:#fff;font-size:19px;cursor:pointer}
+.aq-capsule{background:#071c29;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 13px;font-weight:700;font-size:14px;white-space:nowrap}
+.aq-level{flex:1;text-align:center;font-size:16px}
+.aq-stats{display:flex;gap:8px;justify-content:center;margin:9px 0;flex-wrap:wrap}
+.aq-board-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.aq-board{direction:ltr;display:grid;gap:0;width:min(100%,460px);max-height:100%}
+#novapairs-game:fullscreen .aq-board{width:min(96vw,calc((100dvh - 205px)*var(--board-ratio,0.8)),520px)}
+.aq-cell{position:relative;overflow:visible;border:0;padding:0;background:transparent;cursor:pointer;border-radius:16%;aspect-ratio:1;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.aq-cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.aq-plate{opacity:1;inset:-3%!important;width:106%!important;height:106%!important;filter:saturate(.85) brightness(.92)}
+.aq-pipe{inset:-2.5%!important;width:105%!important;height:105%!important;transition:transform .18s ease,filter .25s ease;filter:saturate(.82) brightness(.92) hue-rotate(var(--hue,0deg))}
+.aq-cell.wet .aq-pipe{filter:saturate(1.25) brightness(1.12) hue-rotate(var(--hue,0deg)) drop-shadow(0 0 7px rgba(64,200,255,.95))}
+.aq-cell.wet .aq-plate{filter:saturate(1.1) brightness(1.05) drop-shadow(0 0 6px rgba(64,200,255,.55))}
+.aq-body{inset:15%!important;width:70%!important;height:70%!important;transition:filter .25s ease;filter:saturate(.9) brightness(.96) hue-rotate(var(--hue,0deg))}
+.aq-cell.wet .aq-body{filter:saturate(1.2) brightness(1.1) hue-rotate(var(--hue,0deg)) drop-shadow(0 0 7px rgba(64,200,255,.95))}
+.aq-valve{width:42%!important;height:42%!important;inset:auto!important;right:2%;bottom:2%;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.aq-cell.hinted{outline:4px solid var(--accent);outline-offset:-4px;border-radius:16%;animation:aqHintPulse .45s ease-in-out 4 alternate;z-index:3}
+@keyframes aqHintPulse{from{box-shadow:0 0 0 0 rgba(255,183,3,.0)}to{box-shadow:0 0 22px 6px rgba(255,183,3,.95)}}
+.aq-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:11px}
+.aq-controls .aq-btn{padding:12px 4px;font-size:clamp(11px,3.5vw,14px);min-width:0;white-space:nowrap;gap:5px}.aq-controls .aq-ic{width:20px;height:20px;flex:0 0 auto}
+.aq-overlay{position:absolute;inset:0;background:#04121b;display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}
+.aq-overlay[hidden]{display:none}
+.aq-card{background:linear-gradient(180deg,#10344a,#0a2436);border:1px solid rgba(255,183,3,.45);border-radius:22px;padding:24px 20px;text-align:center;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.aq-card h3{margin:6px 0;font-size:25px;color:#fff}
+.aq-card p{color:#cfe6ee}
+.aq-card .aq-btn{display:block;width:100%;margin-top:10px}
+.aq-stars{font-size:40px;color:var(--accent);letter-spacing:6px;line-height:1}
+.aq-stars-off{color:rgba(255,255,255,.25)}
+@media (max-width:380px){.aq-controls{gap:5px}.aq-controls .aq-btn{gap:3px;padding:11px 2px}.aq-controls .aq-ic{width:17px;height:17px}.aq-capsule{font-size:13px;padding:6px 10px}.aq-icon{flex-basis:40px;height:40px}}
+/* Cartoon PNG icons + button plates (live text on top, never baked) */
+.aq-btn{position:relative;isolation:isolate;background:transparent;border:0;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.55);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s ease}
+.aq-btn::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--btn-img,url(assets/btn-teal.webp)) center/100% 100% no-repeat;filter:drop-shadow(0 5px 8px rgba(0,0,0,.4))}
+.aq-btn-main{background:transparent;color:#fff}
+.aq-btn-main::before{background-image:var(--btn-img,url(assets/btn-emerald.webp));filter:brightness(1.14) saturate(1.12) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.aq-btn:active{transform:scale(.93)}
+.aq-icon{background:transparent;border:0;padding:0;display:flex;align-items:center;justify-content:center;transition:transform .12s ease}
+.aq-icon:active{transform:scale(.88)}
+.aq-ic{width:26px;height:26px;object-fit:contain;pointer-events:none;filter:hue-rotate(var(--ui-hue,0deg)) drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.aq-icon .aq-ic{width:44px;height:44px}
+.aq-ic-lg{width:34px;height:34px}
+.aq-ic-sm{width:20px;height:20px;vertical-align:-4px}
+[dir="rtl"] .aq-back-ic{transform:scaleX(-1)}
+.aq-stars{display:flex;justify-content:center;gap:8px}
+.aq-star{width:56px;height:56px}
+.aq-star-off{filter:grayscale(1) brightness(.55)}
+.aq-card .aq-btn{display:flex;width:100%}
+#novapairs-game [hidden]{display:none!important}
+.aq-board{width:min(100%,440px,calc((100dvh - 285px)*var(--board-ratio,0.75)))}
+.aq-subtitle{margin:4px 0 0;color:#fff;font-weight:700;font-size:17px}
+/* Compact mode: very small screens / watches where the browser allows */
+@media (max-width:300px){
+ .aq-stage{padding:6px 6px 8px;min-height:0}
+ .aq-icon{flex-basis:34px;height:34px}.aq-icon .aq-ic{width:34px;height:34px}
+ .aq-capsule{font-size:11px;padding:4px 8px}.aq-level{font-size:13px}
+ #aq-world{display:none}
+ .aq-stats{margin:6px 0}.aq-controls{gap:5px;margin-top:7px}
+ .aq-controls .aq-btn{font-size:11px;padding:9px 2px}.aq-controls .aq-ic{width:18px;height:18px}
+ .aq-splash-card{inset:auto 8px 8px 8px;padding:12px 10px}
+ .aq-title{font-size:24px}.aq-edition-note{display:none}
+}
+@media (min-width:760px){#novapairs-game{max-width:620px}.aq-board{width:min(100%,500px,calc((100dvh - 285px)*var(--board-ratio,0.75)))}}
+.aq-board{width:min(100%,440px,max(148px,calc((100dvh - 285px)*var(--board-ratio,0.75))))}
+@media (max-width:300px){
+ .aq-controls .aq-btn{font-size:10px;padding:8px 0;min-width:0;gap:3px}
+ .aq-controls .aq-ic{width:14px;height:14px}
+ .aq-top{gap:4px}.aq-level{font-size:12px}
+}
+
+/* Win celebration: solved board stays FULLY visible ~3s; the win bar
+   sits in normal flow below the board (controls swap out for it), so it
+   never covers any part of the board (Rachid, 2026-12-16 night) */
+.aq-winbar{position:static;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;margin-top:11px;min-height:52px;max-width:100%;background:#0a2436;border:1px solid rgba(255,183,3,.55);border-radius:18px;padding:8px 10px;box-shadow:0 12px 30px rgba(0,0,0,.45);animation:aqWinIn .35s ease}
+#novapairs-game.aq-celebrating .aq-controls{display:none}
+.aq-winbar strong{color:#fff;font-size:16px;white-space:nowrap}
+.aq-winbar .aq-btn{padding:9px 14px;font-size:15px;white-space:nowrap;min-width:0;max-width:100%}.aq-winbar .aq-btn .aq-ic{width:22px;height:22px}
+.aq-winbar-stars{display:flex;gap:3px}.aq-winbar-stars .aq-star{width:26px;height:26px}
+@keyframes aqWinIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+#novapairs-game.aq-celebrating .aq-cell.wet .aq-pipe{animation:aqFlowPulse .8s ease-in-out infinite alternate}
+#novapairs-game.aq-celebrating .aq-cell.wet .aq-body{animation:aqFlowPulse .8s ease-in-out infinite alternate}
+@keyframes aqFlowPulse{from{filter:saturate(1.25) brightness(1.1) drop-shadow(0 0 5px rgba(64,200,255,.8))}to{filter:saturate(1.45) brightness(1.3) drop-shadow(0 0 14px rgba(64,220,255,1))}}
+@media (max-width:430px){.aq-winbar{gap:6px 8px;padding:8px}.aq-winbar strong{font-size:14px}.aq-winbar .aq-btn{padding:8px 11px;font-size:14px}.aq-winbar-stars .aq-star{width:21px;height:21px}}
+
+/* Retention: daily gift, streak, wallet, achievements, challenge */
+.aq-ret-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.aq-ret{position:relative;background:#0d2f45;border:1px solid rgba(255,183,3,.45);color:#fff;border-radius:16px;padding:9px 4px;font-weight:700;font-size:12.5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.aq-ret .aq-ic{width:38px;height:38px}
+.aq-ret:active{transform:scale(.95)}
+.aq-badge{position:absolute;top:-6px;inset-inline-end:-6px;background:#e63946;color:#fff;border-radius:999px;width:20px;height:20px;line-height:20px;font-size:13px;font-weight:900}
+.aq-wallet-line{margin:10px 0 0;color:#ffe9a8;font-weight:700;font-size:14px}
+.aq-wallet{cursor:pointer;color:#ffe9a8;font-family:inherit}
+.aq-big-ic{width:84px;height:84px}
+.aq-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0}
+.aq-day{background:#0d2f45;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:7px 2px;font-size:11px;color:#cfe6ee;display:flex;flex-direction:column;align-items:center;gap:3px}
+.aq-day .aq-day-ic{width:30px;height:30px}
+.aq-day.today{border-color:#ffb703;box-shadow:0 0 12px rgba(255,183,3,.6);color:#fff}
+.aq-day.done{opacity:.55}
+.aq-day small{font-size:10px;line-height:1.3}
+.aq-ach-list{display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:46dvh;overflow:auto;text-align:start}
+.aq-ach-row{display:flex;align-items:center;gap:10px;background:#0d2f45;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:8px 10px}
+.aq-ach-ic{width:40px;height:40px;flex:0 0 40px}
+.aq-ach-main{flex:1;display:flex;flex-direction:column;gap:3px;color:#fff;font-size:14px}
+.aq-ach-main small{color:#b9d6e0}
+.aq-bar{display:block;height:8px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+.aq-bar>span{display:block;height:100%;background:linear-gradient(90deg,#14b8c4,#ffb703);border-radius:99px}
+.aq-mini{padding:8px 14px!important;font-size:13px}
+.aq-done{color:#7ee2a8;font-weight:800;font-size:13px}
+.aq-reward{color:#ffe9a8;font-weight:800}
+@media(max-width:380px){.aq-ret{font-size:11px}.aq-days{grid-template-columns:repeat(4,1fr)}}
+#novapairs-game .aq-title{color:#fff}
+
+/* NovaPairs Tales — clean play screen (Rachid): board is the hero,
+   largest possible; HUD/buttons compact; explanation before the level
+   (intro card) and via a small help tap that auto-disappears; coach
+   guidance is a tiny overlay pill that never shrinks the board. */
+.aq-stage{isolation:isolate;padding:8px 8px 10px;min-height:min(100dvh,800px)}
+.aq-stage::before,.aq-overlay::before{content:"";position:absolute;inset:0;z-index:-2;
+ background-image:var(--world-bg);background-size:cover;background-position:center;
+ filter:hue-rotate(var(--world-hue,0deg)) saturate(1.1)}
+.aq-stage::after,.aq-overlay::after{content:"";position:absolute;inset:0;z-index:-1;
+ background:linear-gradient(rgba(8,24,38,.45),rgba(8,24,38,.68))}
+.aq-overlay{isolation:isolate}
+.aq-card{position:relative;z-index:1}
+.aq-btn::before{background-image:var(--btn-img,url(assets/btn-world1.webp)),linear-gradient(180deg,#1d7a52,#0f4d33);
+ filter:hue-rotate(var(--btn-hue,0deg)) drop-shadow(0 5px 8px rgba(0,0,0,.4))}
+.aq-btn-main::before{filter:hue-rotate(var(--btn-hue,0deg)) brightness(1.14) saturate(1.12) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.aq-splash{background:linear-gradient(180deg,#0d3550,#071c29)}
+/* compact top + stats so the board dominates */
+.aq-top{gap:5px}
+.aq-icon{flex:0 0 38px;height:38px}
+.aq-icon .aq-ic{width:38px;height:38px}
+.aq-level{font-size:15px;padding:6px 8px}
+.aq-stats{gap:5px;margin:7px 0;flex-wrap:nowrap;align-items:center;justify-content:center;overflow:hidden}
+#aq-time{display:none}
+#novapairs-game.ns-timed #aq-time{display:block}
+.aq-stats .aq-capsule{font-size:12.5px;padding:6px 10px}
+.ns-target{flex:0 0 auto;width:46px;height:46px;border-radius:12px;overflow:hidden;
+ border:2px solid #ffb703;box-shadow:0 4px 12px rgba(0,0,0,.5);background:#0a2436;
+ display:flex;align-items:center;justify-content:center}
+.ns-target img{width:100%;height:100%;object-fit:cover;display:block}
+.ns-target-lock{width:26px;height:26px}
+.aq-board-wrap{position:relative;padding:0}
+#aq-board.np-board{position:relative;display:grid;direction:ltr;margin:auto;
+ grid-template-columns:repeat(var(--cols),1fr);gap:1.6%;padding:1.6%;
+ width:min(100%,560px,calc((100dvh - 215px) * var(--cols) / var(--rows)));
+ background:rgba(5,18,30,.72);border-radius:18px;
+ box-shadow:inset 0 0 0 2px rgba(255,183,3,.35),0 18px 44px rgba(0,0,0,.55);
+ transition:transform .5s ease}
+#novapairs-game:fullscreen #aq-board.np-board{
+ width:min(97vw,640px,calc((100dvh - 195px) * var(--cols) / var(--rows)))}
+.np-card{position:relative;border:0;background:transparent;padding:0;cursor:pointer;
+ aspect-ratio:1;perspective:600px;-webkit-tap-highlight-color:transparent;
+ touch-action:manipulation;min-width:0}
+.np-inner{position:absolute;inset:0;display:block;transform-style:preserve-3d;
+ transition:transform .38s ease}
+.np-card.np-open .np-inner{transform:rotateY(180deg)}
+.np-back,.np-face{position:absolute;inset:0;border-radius:11%;display:block;
+ backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;
+ box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45),0 3px 7px rgba(0,0,0,.5)}
+.np-back{background-size:cover;background-position:center}
+.np-face{transform:rotateY(180deg);background:#fff8ec}
+.np-face img{width:100%;height:100%;object-fit:cover;display:block}
+.np-card.np-mirror .np-face img{transform:scaleX(-1)}
+.np-card.np-matched .np-face{box-shadow:inset 0 0 0 3px #2ee6a8,0 0 12px rgba(46,230,168,.8)}
+.np-card.np-golden .np-back,.np-card.np-golden .np-face{box-shadow:inset 0 0 0 3.5px #ffd34d,0 0 16px rgba(255,200,40,.95)}
+.np-card.np-frozen .np-back{filter:brightness(1.25) saturate(.45) hue-rotate(35deg);
+ box-shadow:inset 0 0 0 3px #a5f3fc,inset 0 0 22px rgba(165,243,252,.95),0 0 12px rgba(103,232,249,.8)}
+.np-card.np-locked .np-back{filter:brightness(.72) saturate(.7)}
+.np-card.np-key .np-back{box-shadow:inset 0 0 0 3px #ffe29a,0 0 16px rgba(255,183,3,.95)}
+.np-card.np-fog .np-back{filter:blur(1.2px) brightness(.85) saturate(.6)}
+.np-card.np-dim{opacity:.55}
+.np-card.np-coach{z-index:6}
+.np-card.np-coach .np-back{animation:nsCoach .45s ease-in-out infinite alternate;
+ box-shadow:inset 0 0 0 4px #ffb703,0 0 24px rgba(255,183,3,1)}
+.np-card.np-hinted .np-back{box-shadow:inset 0 0 0 4px #2ee6a8,0 0 20px rgba(46,230,168,1)}
+.np-badge{position:absolute;top:3%;right:4%;z-index:4;pointer-events:none;
+ background:rgba(20,16,40,.82);border:1.5px solid #ffe29a;border-radius:50%;
+ padding:2px;display:inline-flex;box-shadow:0 2px 6px rgba(0,0,0,.55)}
+.np-badge:empty{display:none}
+.np-card.np-shake .np-inner{animation:nsShake .3s ease}
+.ns-cell{position:absolute;border-radius:12%;
+ background:radial-gradient(circle at 50% 42%,rgba(20,50,74,.9),rgba(6,20,34,.95));
+ box-shadow:inset 0 3px 10px rgba(0,0,0,.75),inset 0 0 0 1px rgba(255,255,255,.07)}
+ cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+ transition:transform .18s ease}
+.ns-face{position:absolute;inset:1.2%;border-radius:11%;display:block;
+ box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45),inset 0 -6px 12px rgba(0,0,0,.28),
+  0 3px 7px rgba(0,0,0,.5);transition:filter .2s ease,box-shadow .2s ease}
+.ns-num{position:absolute;top:5%;inset-inline-start:7%;z-index:3;pointer-events:none;
+ background:rgba(6,20,34,.78);color:#fff;font-weight:900;line-height:1;
+ font-size:clamp(11px,3.4vw,17px);padding:3px 7px;border-radius:999px;
+ border:1.5px solid rgba(255,255,255,.65);text-shadow:0 1px 2px #000}
+ font-size:clamp(22px,7vw,40px);padding:6px 14px;background:rgba(6,20,34,.85)}
+ inset 0 -6px 12px rgba(0,0,0,.22),0 0 12px rgba(46,230,168,.75)}
+ box-shadow:inset 0 0 0 4px #ffb703,0 0 24px rgba(255,183,3,1)}
+@keyframes nsCoach{from{filter:brightness(1.05)}to{filter:brightness(1.3)}}
+ width:0;height:0;border:11px solid transparent}
+ inset 0 0 26px rgba(165,243,252,.9),0 0 14px rgba(103,232,249,.8)}
+ background:rgba(20,16,40,.82);border:1.5px solid #ffe29a;border-radius:50%;
+ padding:2px;display:inline-flex;box-shadow:0 2px 6px rgba(0,0,0,.55)}
+@keyframes nsShake{25%{transform:translateX(-5%)}55%{transform:translateX(5%)}80%{transform:translateX(-3%)}}
+/* tiny overlay pill (coach / guide / toast) over the board top */
+.ns-pill{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:8;
+ max-width:94%;text-align:center;pointer-events:none;
+ background:rgba(6,20,34,.92);color:#ffe9a8;font-weight:800;
+ font-size:clamp(11.5px,3.3vw,14px);line-height:1.25;
+ padding:6px 12px;border-radius:999px;border:1.5px solid #ffb703;
+ box-shadow:0 8px 24px rgba(0,0,0,.55)}
+/* four compact bottom buttons; French/Arabic labels never clip */
+.aq-controls4{grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-top:9px}
+.aq-controls4 .aq-btn{flex-direction:column;gap:2px;padding:7px 2px;
+ font-size:clamp(9.5px,3.05vw,13.5px);line-height:1.12;white-space:normal;
+ letter-spacing:-.02em;overflow:hidden;min-width:0;min-height:50px}
+.aq-controls4 .aq-ic{width:21px;height:21px}
+.aq-btn-off{opacity:.45;filter:grayscale(.6)}
+.aq-jump{display:flex;gap:.5rem;justify-content:center;margin-top:.6rem}
+.aq-jump input{width:6rem;font-size:1rem;padding:.5rem;border-radius:.6rem;border:2px solid var(--accent)}
+/* intro card BEFORE the level + help card (auto-disappears) */
+.ns-intro,.ns-help{position:absolute;inset:0;z-index:9;display:flex;
+ align-items:center;justify-content:center;padding:16px;
+ background:rgba(4,14,24,.72);backdrop-filter:blur(3px)}
+.ns-intro[hidden],.ns-help[hidden]{display:none!important}
+.ns-intro-card{background:linear-gradient(180deg,#10344a,#0a2436);
+ border:1.5px solid rgba(255,183,3,.55);border-radius:22px;
+ padding:16px 16px 14px;text-align:center;max-width:360px;width:100%;
+ box-shadow:0 24px 60px rgba(0,0,0,.6);max-height:92%;overflow:auto}
+.ns-intro-pic{width:min(58vw,220px);aspect-ratio:1;object-fit:cover;
+ border-radius:16px;border:2.5px solid #ffb703;display:block;margin:0 auto;
+ box-shadow:0 12px 32px rgba(0,0,0,.55)}
+.ns-intro-nopic{display:flex;align-items:center;justify-content:center;
+ background:#0d2f45}
+.ns-intro-world{margin:10px 0 6px;color:#ffe9a8;font-weight:800;font-size:15px}
+.ns-intro-desc{margin:10px 0 0;color:#eef6fb;font-size:15.5px;line-height:1.45}
+.ns-intro-special{margin:8px 0 0;color:#bfe3f2;font-size:14px;line-height:1.4}
+.ns-intro-start{display:flex;width:100%;margin-top:14px;padding:14px;
+ font-size:19px;justify-content:center}
+.aq-mode-badge{display:inline-block;border:1px solid rgba(255,255,255,.35);
+ background:#0d3550;color:#ffe9a8;font-weight:900;font-size:.86rem;
+ padding:.36rem .9rem;border-radius:999px}
+.aq-mode-exclusive{background:linear-gradient(180deg,#7b2ff7,#4a148c);color:#fff;
+ border-color:#e0aaff;box-shadow:0 0 .7rem rgba(160,80,255,.65)}
+@media(max-width:380px){
+ .aq-stats{gap:4px}.aq-stats .aq-capsule{font-size:11.5px;padding:5px 8px}
+ .ns-target{width:40px;height:40px}
+ #aq-board.np-board{width:min(100%,calc((100dvh - 200px) * var(--cols) / var(--rows)))}}
+@media(max-width:300px){
+ .aq-stats .aq-capsule{font-size:10.5px;padding:4px 6px}
+ #aq-time{display:none}.ns-target{width:34px;height:34px}
+ .aq-controls4 .aq-btn{font-size:9.5px;padding:6px 1px;min-height:46px}}
+
+.ns-help-btn{font-size:21px;font-weight:900;color:#ffe9a8;
+ background:rgba(6,20,34,.85);border:1.5px solid rgba(255,183,3,.6);
+ border-radius:50%;flex-basis:36px;height:36px}
+.np-card.np-hinted{z-index:7}
+.ns-pulse{animation:nsPulse .45s ease-in-out 4 alternate}
+@keyframes nsPulse{from{transform:scale(1)}to{transform:scale(1.1)}}
