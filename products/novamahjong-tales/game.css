@@ -140,10 +140,14 @@
  filter:hue-rotate(var(--btn-hue,0deg)) drop-shadow(0 5px 8px rgba(0,0,0,.4))}
 .aq-btn-main::before{filter:hue-rotate(var(--btn-hue,0deg)) brightness(1.14) saturate(1.12) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 .aq-splash{background:linear-gradient(180deg,#123c2e,#0a241c)}
+/* board sits a touch higher + larger so it reads centred on the
+   phone screen, not centred only in the space under the tall HUD
+   (Rachid phone review 2026-12-17) */
+.aq-board-wrap{padding-bottom:clamp(16px,5.5dvh,52px)}
 #aq-board{position:relative;display:block;direction:ltr;margin:auto;
- width:min(100%,470px,max(210px,calc((100dvh - 315px)*var(--board-ratio,0.85))))}
+ width:min(100%,470px,max(210px,calc((100dvh - 298px)*var(--board-ratio,0.85))))}
 #novamahjong-game:fullscreen #aq-board{
- width:min(97vw,560px,calc((100dvh - 250px)*var(--board-ratio,0.85)))}
+ width:min(97vw,560px,calc((100dvh - 232px)*var(--board-ratio,0.85)))}
 .mj-tile{position:absolute;border:0;background:transparent;padding:0;cursor:pointer;
  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .mj-body{position:absolute;inset:1.5% 3%;display:flex;align-items:center;justify-content:center;
