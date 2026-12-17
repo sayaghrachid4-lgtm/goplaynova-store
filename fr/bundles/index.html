@@ -195,7 +195,7 @@ html[data-theme=light] .hero img{box-shadow:0 18px 44px rgba(30,50,120,.22)}
 <section class="hero"><p><span class="launchbadge">🚀 Offre de lancement — 6 premiers mois</span></p>
 <h1>📦 Bundles de jeux</h1><p><b>Plus de jeux, une seule édition, une remise claire</b></p><p>Choisissez une seule édition — standard, étendue ou ultime ; les jeux ne sont jamais mélangés dans un bundle. Prenez notre bundle prêt tel quel, ou personnalisez-le et remplacez tous les jeux par votre choix, n’importe quel nombre dès 10 jeux. La remise s’applique automatiquement au total réel de vos jeux.</p></section>
 <section class="nowbox"><h2>🎮 Jeux à prévisualiser maintenant (4)</h2><p class="note">Voici les jeux déjà dans la boutique — prévisualisez-les ci-dessous. Le choix des jeux du bundle s’active automatiquement quand la boutique atteint 10 jeux.</p>
-<div class="nowstrip"><a href="/fr/products/aquanova-flow/#preview"><img src="/assets/products/aquanova-flow-thumb.webp" width="256" height="256" alt="AquaNova Flow" loading="lazy">AquaNova Flow<br>▶ Aperçu</a><a href="/fr/products/gemlink-gardens/#preview"><img src="/assets/products/gemlink-gardens-thumb.webp" width="256" height="256" alt="GemLink Gardens" loading="lazy">GemLink Gardens<br>▶ Aperçu</a><a href="/fr/products/novasort-alchemy/#preview"><img src="/assets/products/novasort-alchemy-thumb.webp" width="256" height="256" alt="NovaSort Alchemy" loading="lazy">NovaSort Alchemy<br>▶ Aperçu</a><a href="/fr/products/novamahjong-tales/#preview"><img src="/assets/products/novamahjong-tales-thumb.webp" width="256" height="256" alt="NovaMahjong Tales" loading="lazy">NovaMahjong Tales<br>▶ Aperçu</a></div>
+<div class="nowstrip"><a href="/fr/products/aquanova-flow/#preview" target="_blank" rel="noopener"><img src="/assets/products/aquanova-flow-thumb.webp" width="256" height="256" alt="AquaNova Flow" loading="lazy">AquaNova Flow<br>▶ Aperçu</a><a href="/fr/products/gemlink-gardens/#preview" target="_blank" rel="noopener"><img src="/assets/products/gemlink-gardens-thumb.webp" width="256" height="256" alt="GemLink Gardens" loading="lazy">GemLink Gardens<br>▶ Aperçu</a><a href="/fr/products/novasort-alchemy/#preview" target="_blank" rel="noopener"><img src="/assets/products/novasort-alchemy-thumb.webp" width="256" height="256" alt="NovaSort Alchemy" loading="lazy">NovaSort Alchemy<br>▶ Aperçu</a><a href="/fr/products/novamahjong-tales/#preview" target="_blank" rel="noopener"><img src="/assets/products/novamahjong-tales-thumb.webp" width="256" height="256" alt="NovaMahjong Tales" loading="lazy">NovaMahjong Tales<br>▶ Aperçu</a></div>
 <p style="text-align:center"><a class="bbtn" style="display:inline-block;text-decoration:none" href="#build">👇 Voir la liste des jeux</a></p></section>
 
 <h2>Bundles de jeux</h2>
@@ -211,17 +211,26 @@ html[data-theme=light] .hero img{box-shadow:0 18px 44px rgba(30,50,120,.22)}
 <div class="tools">
 <input id="bsearch" type="search" placeholder="Rechercher un jeu…" aria-label="Rechercher un jeu…">
 <button type="button" class="fchip on" data-f="all">Tout</button>
-<button type="button" class="fchip" data-f="puzzle">Puzzle</button>
-<button type="button" class="fchip" data-f="mahjong">Mahjong</button>
+<button type="button" class="fchip" data-f="puzzle">Puzzle</button><button type="button" class="fchip" data-f="mahjong">Mahjong</button>
 <button type="button" class="fchip" id="bestbtn">✨ Choisissez le meilleur pour moi</button>
 <button type="button" class="fchip" id="clearbtn">Effacer</button>
 </div>
-<section class="glist" id="glist"><div class="gitem" data-slug="aquanova-flow" data-cat="puzzle" data-name="aquanova flow"><img src="/assets/products/aquanova-flow-thumb.webp" width="128" height="128" alt="AquaNova Flow" loading="lazy"><div><a class="gn" href="/fr/products/aquanova-flow/#preview">AquaNova Flow</a><div><a href="/fr/products/aquanova-flow/#preview">▶ Aperçu</a></div><div class="gp" data-price></div></div><label><input type="checkbox" data-pick="aquanova-flow"></label></div><div class="gitem" data-slug="gemlink-gardens" data-cat="puzzle" data-name="gemlink gardens"><img src="/assets/products/gemlink-gardens-thumb.webp" width="128" height="128" alt="GemLink Gardens" loading="lazy"><div><a class="gn" href="/fr/products/gemlink-gardens/#preview">GemLink Gardens</a><div><a href="/fr/products/gemlink-gardens/#preview">▶ Aperçu</a></div><div class="gp" data-price></div></div><label><input type="checkbox" data-pick="gemlink-gardens"></label></div><div class="gitem" data-slug="novasort-alchemy" data-cat="puzzle" data-name="novasort alchemy"><img src="/assets/products/novasort-alchemy-thumb.webp" width="128" height="128" alt="NovaSort Alchemy" loading="lazy"><div><a class="gn" href="/fr/products/novasort-alchemy/#preview">NovaSort Alchemy</a><div><a href="/fr/products/novasort-alchemy/#preview">▶ Aperçu</a></div><div class="gp" data-price></div></div><label><input type="checkbox" data-pick="novasort-alchemy"></label></div><div class="gitem" data-slug="novamahjong-tales" data-cat="mahjong" data-name="novamahjong tales"><img src="/assets/products/novamahjong-tales-thumb.webp" width="128" height="128" alt="NovaMahjong Tales" loading="lazy"><div><a class="gn" href="/fr/products/novamahjong-tales/#preview">NovaMahjong Tales</a><div><a href="/fr/products/novamahjong-tales/#preview">▶ Aperçu</a></div><div class="gp" data-price></div></div><label><input type="checkbox" data-pick="novamahjong-tales"></label></div></section>
+<div class="tools">
+<button type="button" class="fchip" id="sortbtn">Trier : nom</button>
+<button type="button" class="fchip" id="onlysel">Sélectionnés seulement</button>
+<button type="button" class="fchip" id="selall">Tout sélectionner (affichés)</button>
+<span class="note" style="margin:0">Taille de bundle visée:</span>
+<button type="button" class="fchip tchip on" data-target="10">10</button>
+<button type="button" class="fchip tchip" data-target="50">50</button>
+<button type="button" class="fchip tchip" data-target="100">100</button>
+<input id="targetn" type="number" min="10" max="1000" value="10" style="flex:0 1 90px" aria-label="Taille de bundle visée">
+</div>
+<section class="glist" id="glist"><div class="gitem" data-slug="aquanova-flow" data-cat="puzzle" data-name="aquanova flow"><img src="/assets/products/aquanova-flow-thumb.webp" width="128" height="128" alt="AquaNova Flow" loading="lazy"><div><a class="gn" href="/fr/products/aquanova-flow/#preview" target="_blank" rel="noopener">AquaNova Flow</a><div><a href="/fr/products/aquanova-flow/#preview" target="_blank" rel="noopener">▶ Aperçu</a></div><div class="gp" data-price></div></div><label><input type="checkbox" data-pick="aquanova-flow"></label></div><div class="gitem" data-slug="gemlink-gardens" data-cat="puzzle" data-name="gemlink gardens"><img src="/assets/products/gemlink-gardens-thumb.webp" width="128" height="128" alt="GemLink Gardens" loading="lazy"><div><a class="gn" href="/fr/products/gemlink-gardens/#preview" target="_blank" rel="noopener">GemLink Gardens</a><div><a href="/fr/products/gemlink-gardens/#preview" target="_blank" rel="noopener">▶ Aperçu</a></div><div class="gp" data-price></div></div><label><input type="checkbox" data-pick="gemlink-gardens"></label></div><div class="gitem" data-slug="novasort-alchemy" data-cat="puzzle" data-name="novasort alchemy"><img src="/assets/products/novasort-alchemy-thumb.webp" width="128" height="128" alt="NovaSort Alchemy" loading="lazy"><div><a class="gn" href="/fr/products/novasort-alchemy/#preview" target="_blank" rel="noopener">NovaSort Alchemy</a><div><a href="/fr/products/novasort-alchemy/#preview" target="_blank" rel="noopener">▶ Aperçu</a></div><div class="gp" data-price></div></div><label><input type="checkbox" data-pick="novasort-alchemy"></label></div><div class="gitem" data-slug="novamahjong-tales" data-cat="mahjong" data-name="novamahjong tales"><img src="/assets/products/novamahjong-tales-thumb.webp" width="128" height="128" alt="NovaMahjong Tales" loading="lazy"><div><a class="gn" href="/fr/products/novamahjong-tales/#preview" target="_blank" rel="noopener">NovaMahjong Tales</a><div><a href="/fr/products/novamahjong-tales/#preview" target="_blank" rel="noopener">▶ Aperçu</a></div><div class="gp" data-price></div></div><label><input type="checkbox" data-pick="novamahjong-tales"></label></div></section>
 
 <div class="summary" id="summary">
 <p id="selcount" style="font-weight:900;margin:0"></p>
 <div class="progress" aria-hidden="true"><i id="progbar"></i></div>
-<p class="note" id="progmsg" style="margin:0 0 10px"></p>
+<p class="note" id="progmsg" style="margin:0 0 4px"></p><p class="note" id="targetmsg" style="margin:0 0 10px"></p>
 <div class="row">
 <div><div class="lbl">Total original</div><div class="oldprice" id="oldp">$0</div></div>
 <div><div class="lbl">Votre remise</div><span class="savecap" id="savecap">Économisez 0 %</span></div>
@@ -242,17 +251,17 @@ html[data-theme=light] .hero img{box-shadow:0 18px 44px rgba(30,50,120,.22)}
 <article class="card"><p>Ne payez jamais deux fois. Contactez-nous avec votre preuve d’achat et nous vous envoyons un code promo privé de la valeur déjà payée : sur votre bundle, vous ne payez que la différence. Même logique entre éditions : standard → étendue, standard → ultime, étendue → ultime.</p><p>Tout s’affiche avant l’envoi : vos jeux, le total original barré, votre pourcentage de remise et le prix final. Pas d’attente de devis — le prix se calcule devant vous.</p></article>
 </main>
 <section class="related"><h2>Plus de notre boutique</h2><div class="rel-grid"><a class="rel-card" href="/fr/products/aquanova-flow/"><img src="/assets/products/aquanova-flow-thumb.webp" width="120" height="120" alt="AquaNova Flow" loading="lazy"><span><b>AquaNova Flow</b><small>Aperçu & achat</small></span></a><a class="rel-card" href="/fr/products/gemlink-gardens/"><img src="/assets/products/gemlink-gardens-thumb.webp" width="120" height="120" alt="GemLink Gardens" loading="lazy"><span><b>GemLink Gardens</b><small>Aperçu & achat</small></span></a><a class="rel-card" href="/fr/products/novasort-alchemy/"><img src="/assets/products/novasort-alchemy-thumb.webp" width="120" height="120" alt="NovaSort Alchemy" loading="lazy"><span><b>NovaSort Alchemy</b><small>Aperçu & achat</small></span></a><a class="rel-card" href="/fr/products/novamahjong-tales/"><img src="/assets/products/novamahjong-tales-thumb.webp" width="120" height="120" alt="NovaMahjong Tales" loading="lazy"><span><b>NovaMahjong Tales</b><small>Aperçu & achat</small></span></a><a class="rel-card" href="/fr/"><img src="/assets/ui/store-logo.webp?v=9606bd21" width="120" height="120" alt="" loading="lazy"><span><b>Accueil boutique — tous les jeux</b><small>GoPlayNova Store</small></span></a></div><nav class="legal-nav rel-legal" aria-label="Mentions légales & aide"><a href="/fr/custom/">🎯 Commande de jeu sur mesure</a><a href="/fr/privacy/">Politique de confidentialité</a><a href="/fr/terms/">Conditions d'utilisation</a><a href="/fr/refund/">Politique de remboursement</a><a href="/fr/license/">Licence</a><a href="/fr/contact/">Nous contacter</a></nav></section><section class="linkcard"><h2>GoPlayNova</h2><div class="caps"><a class="cap free" rel="noopener" href="https://goplaynova.com/fr/">🎮 Jouer gratuitement sur GoPlayNova</a><a class="cap gum" rel="noopener" href="https://otoukimtdigistore.gumroad.com/">🛒 Gumroad Store</a><a class="cap custom" href="/fr/custom/">🎯 Commande de jeu sur mesure</a><a class="cap bundle" href="/fr/bundles/">📦 Économisez avec les bundles — jusqu’à 15 %</a></div></section><footer class="site-footer"><div class="footer-brand"><img src="/assets/ui/store-logo.webp?v=9606bd21" width="54" height="54" alt="" loading="lazy"><span class="brand-text"><span class="brand-name">GoPlay<span>Nova</span></span><span class="brand-store">Store</span></span></div><p class="legal-title">Mentions légales & aide</p><nav class="legal-nav" aria-label="Mentions légales & aide"><a href="/fr/bundles/">📦 Économisez avec les bundles — jusqu’à 15 %</a><a href="/fr/custom/">🎯 Commande de jeu sur mesure</a><a href="/fr/privacy/">Politique de confidentialité</a><a href="/fr/terms/">Conditions d'utilisation</a><a href="/fr/refund/">Politique de remboursement</a><a href="/fr/license/">Licence</a><a href="/fr/contact/">Nous contacter</a></nav><p class="footer-contact"><a href="mailto:contact@goplaynova.com">contact@goplaynova.com</a> · <a href="https://goplaynova.com/">goplaynova.com</a><br>© 2026 GoPlayNova Store</p><!-- Google Analytics 4 (GoPlayNova property; store subdomain measured separately by hostname) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-JJ5V0YMNY5"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-JJ5V0YMNY5");</script></footer>
-<script>var BND={"games": [{"slug": "aquanova-flow", "name": "AquaNova Flow", "cat": "puzzle", "prices": {"standard": 15, "extended": 50, "ultimate": 91}}, {"slug": "gemlink-gardens", "name": "GemLink Gardens", "cat": "puzzle", "prices": {"standard": 15, "extended": 50, "ultimate": 91}}, {"slug": "novasort-alchemy", "name": "NovaSort Alchemy", "cat": "puzzle", "prices": {"standard": 15, "extended": 50, "ultimate": 91}}, {"slug": "novamahjong-tales", "name": "NovaMahjong Tales", "cat": "mahjong", "prices": {"standard": 15, "extended": 50, "ultimate": 91}}], "unlock": {"standard": 10, "extended": 10, "ultimate": 10}, "tier_discounts": {"standard": 8, "extended": 10, "ultimate": 12}, "custom_over": 100, "custom_pct": 15, "t": {"selected": "{n} jeu(x) sélectionné(s)", "need": "Choisissez encore {n} jeu(x) pour atteindre le minimum de 10", "next_tier": "Ajoutez encore {n} jeu(x) — au-delà de 100 jeux, la remise personnalisée est toujours de {p} %", "top_tier": "Remise maximale atteinte : 15 %", "locked": "S’ouvre automatiquement à {n} jeux dans la boutique (actuellement {c})", "save": "Économisez {p} %", "copied": "Copié ! Collez-le dans un email à contact@goplaynova.com", "sent_msg": "✅ Demande prête ! Votre application email s’est ouverte avec tous les détails — appuyez sur envoyer. Nous préparons votre fichier sous 1 à 7 jours et répondons à votre email. Vérifiez votre email (et les spams).", "req_email": "Veuillez indiquer votre email pour que nous puissions vous répondre.", "per_game": "par jeu", "mail_subject": "Demande de bundle GoPlayNova", "mail_tier": "Édition", "mail_games": "Jeux", "mail_count": "Nombre de jeux", "mail_original": "Total original", "mail_discount": "Remise", "mail_final": "Prix final", "mail_name": "Nom", "mail_email": "Email", "prep": "⏳ Délai de préparation du fichier : 1 à 7 jours après confirmation de votre demande."}, "tiernames": {"standard": "Bundle standard", "extended": "Bundle étendu", "ultimate": "Bundle ultime"}};</script>
+<script>var BND={"games": [{"slug": "aquanova-flow", "name": "AquaNova Flow", "cat": "puzzle", "prices": {"standard": 15, "extended": 50, "ultimate": 91}}, {"slug": "gemlink-gardens", "name": "GemLink Gardens", "cat": "puzzle", "prices": {"standard": 15, "extended": 50, "ultimate": 91}}, {"slug": "novasort-alchemy", "name": "NovaSort Alchemy", "cat": "puzzle", "prices": {"standard": 15, "extended": 50, "ultimate": 91}}, {"slug": "novamahjong-tales", "name": "NovaMahjong Tales", "cat": "mahjong", "prices": {"standard": 15, "extended": 50, "ultimate": 91}}], "unlock": {"standard": 10, "extended": 10, "ultimate": 10}, "tier_discounts": {"standard": 8, "extended": 10, "ultimate": 12}, "custom_over": 100, "custom_pct": 15, "t": {"selected": "{n} jeu(x) sélectionné(s)", "need": "Choisissez encore {n} jeu(x) pour atteindre le minimum de 10", "next_tier": "Ajoutez encore {n} jeu(x) — au-delà de 100 jeux, la remise personnalisée est toujours de {p} %", "top_tier": "Remise maximale atteinte : 15 %", "locked": "S’ouvre automatiquement à {n} jeux dans la boutique (actuellement {c})", "save": "Économisez {p} %", "copied": "Copié ! Collez-le dans un email à contact@goplaynova.com", "sent_msg": "✅ Demande prête ! Votre application email s’est ouverte avec tous les détails — appuyez sur envoyer. Nous préparons votre fichier sous 1 à 7 jours et répondons à votre email. Vérifiez votre email (et les spams).", "req_email": "Veuillez indiquer votre email pour que nous puissions vous répondre.", "per_game": "par jeu", "mail_subject": "Demande de bundle GoPlayNova", "mail_tier": "Édition", "mail_games": "Jeux", "mail_count": "Nombre de jeux", "mail_original": "Total original", "mail_discount": "Remise", "mail_final": "Prix final", "target_msg": "{n} / {t} jeux vers votre objectif", "sort_name": "Trier : nom", "sort_price": "Trier : prix", "mail_name": "Nom", "mail_email": "Email", "prep": "⏳ Délai de préparation du fichier : 1 à 7 jours après confirmation de votre demande."}, "tiernames": {"standard": "Bundle standard", "extended": "Bundle étendu", "ultimate": "Bundle ultime"}};</script>
 <script>(function(){
-var tier='standard',sel={},q=document.getElementById('bsearch'),f='all';
+var tier='standard',sel={},q=document.getElementById('bsearch'),f='all',sortMode='name',onlySel=false,target=10;
 try{var saved=JSON.parse(localStorage.getItem('gpn-bundle')||'null');
-if(saved){tier=saved.tier||tier;(saved.slugs||[]).forEach(function(s){sel[s]=1;});}}catch(e){}
+if(saved){tier=saved.tier||tier;(saved.slugs||[]).forEach(function(s){sel[s]=1;});f=saved.f||f;sortMode=saved.sort||sortMode;onlySel=!!saved.onlySel;target=saved.target||target;q.value=saved.q||'';}}catch(e){}
 var qp=new URLSearchParams(location.search).get('tier');
 if(qp&&BND.unlock[qp])tier=qp;
 function pct(n){return n>BND.custom_over?BND.custom_pct:BND.tier_discounts[tier];}
 function money(x){return '$'+x.toFixed(2);}
 function chosen(){return BND.games.filter(function(g){return sel[g.slug];});}
-function save(){try{localStorage.setItem('gpn-bundle',JSON.stringify({tier:tier,slugs:Object.keys(sel)}));}catch(e){}}
+function save(){try{localStorage.setItem('gpn-bundle',JSON.stringify({tier:tier,slugs:Object.keys(sel),f:f,sort:sortMode,onlySel:onlySel,target:target,q:q.value}));}catch(e){}}
 function norm(x){return (x||'').toLowerCase();}
 function render(){
  document.querySelectorAll('.tierbtn').forEach(function(b){b.classList.toggle('on',b.dataset.tier===tier);});
@@ -261,9 +270,20 @@ function render(){
   el.querySelector('[data-price]').textContent=money(g.prices[tier])+' '+BND.t.per_game;
   var cb=el.querySelector('[data-pick]');cb.checked=!!sel[g.slug];
   el.classList.toggle('sel',!!sel[g.slug]);
-  var ok=(f==='all'||el.dataset.cat===f)&&norm(el.dataset.name).indexOf(norm(q.value).trim())>-1;
+  var ok=(f==='all'||el.dataset.cat===f)&&norm(el.dataset.name).indexOf(norm(q.value).trim())>-1&&(!onlySel||sel[g.slug]);
   el.style.display=ok?'':'none';
  });
+ var gl=document.getElementById('glist');
+ Array.prototype.slice.call(gl.children).sort(function(a,b){
+   var ga=BND.games.filter(function(x){return x.slug===a.dataset.slug;})[0];
+   var gb=BND.games.filter(function(x){return x.slug===b.dataset.slug;})[0];
+   return sortMode==='price'?(ga.prices[tier]-gb.prices[tier]||ga.name.localeCompare(gb.name)):ga.name.localeCompare(gb.name);
+ }).forEach(function(el){gl.appendChild(el);});
+ document.querySelectorAll('.fchip[data-f]').forEach(function(x){x.classList.toggle('on',x.dataset.f===f);});
+ document.querySelectorAll('.tchip').forEach(function(x){x.classList.toggle('on',+x.dataset.target===target);});
+ var tn=document.getElementById('targetn');if(document.activeElement!==tn)tn.value=target;
+ document.getElementById('onlysel').classList.toggle('on',onlySel);
+ document.getElementById('sortbtn').textContent=sortMode==='price'?BND.t.sort_price:BND.t.sort_name;
  var list=chosen(),n=list.length,total=list.reduce(function(s,g){return s+g.prices[tier];},0);
  var p=pct(n),fin=total*(100-p)/100;
  document.getElementById('selcount').textContent=BND.t.selected.replace('{n}',n);
@@ -276,6 +296,7 @@ function render(){
    bar=40+((n-10)/(BND.custom_over+1-10))*60;}
  else{msg=BND.t.top_tier;bar=100;}
  document.getElementById('progmsg').textContent=msg;
+ document.getElementById('targetmsg').textContent=BND.t.target_msg.replace('{n}',n).replace('{t}',target);
  document.getElementById('progbar').style.width=Math.min(100,bar)+'%';
  var unlocked=BND.games.length>=BND.unlock[tier];
  var send=document.getElementById('sendbtn');
@@ -295,11 +316,28 @@ document.querySelectorAll('.fchip[data-f]').forEach(function(b){
  b.addEventListener('click',function(){
   document.querySelectorAll('.fchip[data-f]').forEach(function(x){x.classList.remove('on');});
   b.classList.add('on');f=b.dataset.f;render();});});
+document.getElementById('sortbtn').addEventListener('click',function(){sortMode=sortMode==='name'?'price':'name';render();});
+document.getElementById('onlysel').addEventListener('click',function(){onlySel=!onlySel;render();});
+document.getElementById('selall').addEventListener('click',function(){
+ document.querySelectorAll('.gitem').forEach(function(el){if(el.style.display!=='none')sel[el.dataset.slug]=1;});render();});
+document.querySelectorAll('.tchip').forEach(function(b){b.addEventListener('click',function(){target=+b.dataset.target;render();});});
+document.getElementById('targetn').addEventListener('input',function(){target=Math.max(10,Math.min(1000,+this.value||10));render();});
 document.getElementById('bestbtn').addEventListener('click',function(){
- sel={};BND.games.slice(0,Math.max(10,Math.min(BND.games.length,10)))
+ sel={};BND.games.slice(0,Math.min(BND.games.length,Math.max(10,target)))
   .forEach(function(g){sel[g.slug]=1;});render();});
 document.getElementById('clearbtn').addEventListener('click',function(){sel={};render();});
 function requestText(){
+ var gl=document.getElementById('glist');
+ Array.prototype.slice.call(gl.children).sort(function(a,b){
+   var ga=BND.games.filter(function(x){return x.slug===a.dataset.slug;})[0];
+   var gb=BND.games.filter(function(x){return x.slug===b.dataset.slug;})[0];
+   return sortMode==='price'?(ga.prices[tier]-gb.prices[tier]||ga.name.localeCompare(gb.name)):ga.name.localeCompare(gb.name);
+ }).forEach(function(el){gl.appendChild(el);});
+ document.querySelectorAll('.fchip[data-f]').forEach(function(x){x.classList.toggle('on',x.dataset.f===f);});
+ document.querySelectorAll('.tchip').forEach(function(x){x.classList.toggle('on',+x.dataset.target===target);});
+ var tn=document.getElementById('targetn');if(document.activeElement!==tn)tn.value=target;
+ document.getElementById('onlysel').classList.toggle('on',onlySel);
+ document.getElementById('sortbtn').textContent=sortMode==='price'?BND.t.sort_price:BND.t.sort_name;
  var list=chosen(),n=list.length,total=list.reduce(function(s,g){return s+g.prices[tier];},0);
  var p=pct(n),fin=total*(100-p)/100,t=BND.t;
  return [t.mail_subject,'',t.mail_name+': '+document.getElementById('bname').value,
