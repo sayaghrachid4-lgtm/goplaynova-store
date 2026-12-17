@@ -298,7 +298,7 @@ function sfx(name){
 
 function asset(name){if(window.NOVASORT_ASSETS&&window.NOVASORT_ASSETS[name])return window.NOVASORT_ASSETS[name];return (CFG.assetBase||"assets/")+name;}
 
-var bottles=[],selected=-1,revealed={};
+var bottles=[],selected=-1,revealed={},pouring=false;
 function completedCount(){return bottles.filter(function(b){return b.length===4&&b.every(function(c){return c===b[0];});}).length;}
 function isSolved(){return isSolvedState(bottles);}
 function loadLevel(level){
@@ -315,7 +315,7 @@ function loadLevel(level){
   bottles.forEach(function(bot,i){
     var cell=document.createElement("button");cell.type="button";
     cell.className="ns-bottle";cell.dataset.i=i;cell.setAttribute("aria-label",t("bottle")+" "+(i+1));
-    cell.innerHTML='<span class="ns-liquid"></span><img class="ns-glass" src="'+asset("bottle.webp")+'" alt="" draggable="false"><span class="ns-done"></span>';
+    cell.innerHTML='<span class="ns-liquid"></span><span class="ns-stream"></span><img class="ns-glass" src="'+asset("bottle.webp")+'" alt="" draggable="false"><span class="ns-done"></span>';
     cell.addEventListener("click",function(){tapBottle(i);});
     b.appendChild(cell);
   });
@@ -327,7 +327,7 @@ function render(){
     var cell=cells[i],liq=cell.querySelector(".ns-liquid"),html="";
     for(var k=0;k<4;k++){
       var c=bot[k],hidden=board.mystery&&c!==undefined&&k<bot.length-1&&!revealed[i+"-"+k];
-      html+='<span class="ns-layer" style="background:'+(c===undefined?"transparent":hidden?"linear-gradient(180deg,#4a4365,#332d4d)":ELIXIRS[c].hex)+'">'+(hidden?"?":"")+"</span>";
+      html+='<span class="ns-layer'+(c===undefined?' ns-empty':'')+'" style="background:'+(c===undefined?"transparent":hidden?"linear-gradient(180deg,#4a4365,#332d4d)":"linear-gradient(90deg,rgba(255,255,255,.42),rgba(255,255,255,.05) 30%,rgba(0,0,0,.05) 65%,rgba(0,0,0,.3)),linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 38%,rgba(0,0,0,.2)),"+ELIXIRS[c].hex)+'">'+(hidden?"?":"")+"</span>";
     }
     liq.innerHTML=html;
     cell.classList.toggle("sel",selected===i);
@@ -359,10 +359,10 @@ function doPour(a,b){
   if(isSolved())win();
 }
 function tapBottle(i){
-  if(paused||won||!started||celebrating)return;
+  if(paused||won||!started||celebrating||pouring)return;
   if(selected<0){if(bottles[i].length){selected=i;sfx("tap");render();}return;}
   if(selected===i){selected=-1;render();return;}
-  if(canPour(selected,i)){doPour(selected,i);return;}
+  if(canPour(selected,i)){var a=selected,cells=$("aq-board").children,ra=cells[a].getBoundingClientRect(),rb=cells[i].getBoundingClientRect(),dir=(rb.left+rb.width/2)>=(ra.left+ra.width/2)?"r":"l",tr=topRun(bottles[a]);pouring=true;cells[a].classList.add("pour-"+dir);var st=cells[a].querySelector(".ns-stream");st.style.background=ELIXIRS[tr.color].hex;st.classList.add("show-"+dir);sfx("draw");setTimeout(function(){pouring=false;doPour(a,i);},460);return;}
   sfx("locked");selected=bottles[i].length?i:-1;render();
 }
 function findHintMove(){

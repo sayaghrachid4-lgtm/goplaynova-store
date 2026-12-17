@@ -129,14 +129,20 @@
 
 /* NovaSort Alchemy bottles */
 #aq-board{display:flex;flex-wrap:wrap;justify-content:center;gap:.55rem .4rem;max-width:34rem;margin:auto;padding:.4rem 0}
-.ns-bottle{position:relative;width:4.4rem;height:9rem;background:none;border:0;cursor:pointer;padding:0;transition:transform .18s}
-.ns-bottle.sel{transform:translateY(-.7rem) rotate(-7deg)}
-.ns-liquid{position:absolute;left:13%;right:13%;bottom:5%;height:75%;display:flex;flex-direction:column-reverse;border-radius:0 0 1rem 1rem;overflow:hidden}
-.ns-layer{flex:1;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.6);box-shadow:inset 0 .35rem .5rem rgba(255,255,255,.35),inset 0 -.3rem .4rem rgba(0,0,0,.25)}
-.ns-glass{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 .3rem .35rem rgba(0,0,0,.45))}
+.ns-bottle{position:relative;width:3.5rem;height:9rem;background:none;border:0;cursor:pointer;padding:0;transition:transform .42s ease}
+.ns-bottle.sel{transform:translateY(-.7rem)}
+.ns-bottle.pour-r{transform:translate(.9rem,-1.5rem) rotate(42deg);transform-origin:50% 85%;z-index:5}
+.ns-bottle.pour-l{transform:translate(-.9rem,-1.5rem) rotate(-42deg);transform-origin:50% 85%;z-index:5}
+.ns-stream{position:absolute;top:1%;left:47%;width:.26rem;height:48%;border-radius:99px;opacity:0;pointer-events:none;z-index:4;box-shadow:inset .12rem 0 .18rem rgba(255,255,255,.55)}
+.ns-stream.show-r{opacity:.92;transform:rotate(-48deg);transform-origin:top center}
+.ns-stream.show-l{opacity:.92;transform:rotate(48deg);transform-origin:top center}
+.ns-liquid{position:absolute;left:10%;right:10%;bottom:5.5%;height:61%;display:flex;flex-direction:column-reverse;overflow:hidden;border-radius:38% 38% 18% 18%/7% 7% 4% 4%;clip-path:inset(0 round 38% 38% 18% 18%/7% 7% 4% 4%)}
+.ns-layer{flex:1;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.6);box-shadow:inset .45rem 0 .55rem rgba(255,255,255,.28),inset -.45rem 0 .55rem rgba(0,0,0,.22)}
+.ns-layer.ns-empty{box-shadow:none}
+.ns-glass{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;filter:brightness(1.25) contrast(1.08) drop-shadow(0 .3rem .35rem rgba(0,0,0,.45))}
 .ns-done{position:absolute;top:-.4rem;right:-.2rem;z-index:3}
 .ns-bottle.hinted{animation:nsHint .45s ease-in-out 4}
 @keyframes nsHint{50%{transform:translateY(-.55rem)}}
 .aq-jump{display:flex;gap:.5rem;justify-content:center;margin-top:.6rem}
 .aq-jump input{width:6rem;font-size:1rem;padding:.5rem;border-radius:.6rem;border:2px solid var(--accent)}
-@media(max-width:420px){.ns-bottle{width:3.85rem;height:8rem}}
+@media(max-width:420px){.ns-bottle{width:3.11rem;height:8rem}}
