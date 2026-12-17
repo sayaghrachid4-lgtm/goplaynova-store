@@ -346,7 +346,9 @@ function canPour(a,b){
   if(a===b||!bottles[a].length||bottles[b].length>=4)return false;
   var tr=topRun(bottles[a]);
   if(bottles[a].length===4&&tr.n===4)return false;
-  return !bottles[b].length||bottles[b][bottles[b].length-1]===tr.color;
+  return true; /* pour onto ANY colour while space remains (Rachid 2026-12-17);
+     win still needs every bottle empty or full single-colour, and levels
+     were solvable under the stricter same-colour rule, so they stay solvable */
 }
 function doPour(a,b){
   undoStack.push({bottles:JSON.stringify(bottles),moves:moves,revealed:JSON.stringify(revealed)});
@@ -390,7 +392,8 @@ function findHintMove(){
   for(var a=0;a<bottles.length;a++)for(var b=0;b<bottles.length;b++){
     if(!canPour(a,b))continue;
     var tr=topRun(bottles[a]),score=0;
-    if(bottles[b].length)score+=3;
+    if(bottles[b].length&&bottles[b][bottles[b].length-1]===tr.color)score+=9;
+    else if(bottles[b].length)score-=6;
     if(bottles[b].length+Math.min(tr.n,4-bottles[b].length)===4)score+=5;
     if(tr.n===bottles[a].length&&!bottles[b].length)score-=4;
     if(!best||score>best.score)best={a:a,b:b,score:score};
