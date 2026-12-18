@@ -1,19 +1,25 @@
 /* NovaSort Alchemy — elixir sorting puzzle engine.
    Tap a bottle, tap another: pour the top colour. Sort every elixir
-   into its own bottle. Deterministic cyclic construction, verified
-   solvable 1-1000 by an A* solver under the stricter same-colour rule
-   (src/verify_levels.js); pouring onto any colour is always allowed.
-   Mystery layers (hidden until exposed) from level 61.
-   ULTIMATE EXCLUSIVES (levels 501-1000, Rachid 2026-12-17): chunks of
-   5-10 levels alternate classic core sort with an innovation chunk
-   (250 core / 250 innovation), rotating 8 exclusive modes with real
-   rule changes: pour budget, frost seal, inverted (bottom) pour,
-   single empty bottle, sigil-seeded bottles, drop-by-drop pours,
-   veiled bottles, wheel bottles that rotate. Pouring onto any colour
-   stays allowed in every mode; every level is verified solvable
-   (src/verify_levels.js). Levels 1-500 are unchanged classic sort.
-   Ultimate worlds 18-34 reuse the 17 background/button artworks and
-   music tracks with a distinct hue/palette per world (no new art). */
+   into its own bottle. Pouring onto ANY colour is always allowed
+   while space remains (Rachid 2026-12-17); the win is always
+   reachable: every level 1-1000 is verified solvable by an A*
+   solver under the stricter same-colour rule plus the level's mode
+   restrictions, paths replayed under the shipped any-colour rules
+   (src/verify_levels.js).
+   DIFFICULTY OVERHAUL (Rachid 2026-12-18): hints and guidance exist
+   ONLY in levels 1-10. From level 11: mystery layers (only the top
+   visible from level 91), more colours and 4-segment bottles far
+   earlier, a tight pour budget on every level (solver par + a small
+   slack that shrinks as levels rise), limited undo, and one empty
+   bottle from level 361. Boards use seeded random layer offsets
+   (not the old sequential cycle), so the pattern cannot be read off
+   neighbouring bottles. ULTIMATE EXCLUSIVES (501-1000): chunks of
+   5-10 alternate classic core sort with an innovation chunk
+   (250 core / 250 innovation) rotating 8 exclusive modes, each
+   COMBINED with a secondary seal (frost / sigil / veil / tight
+   measure). Ultimate worlds 18-34 reuse the 17 background/button
+   artworks and music tracks with a distinct hue/palette per world
+   (no new art). Metrics: DESIGN.md. */
 (function () {
 "use strict";
 var ELIXIRS=[
@@ -69,93 +75,167 @@ function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=
 function spec(level){
   if(level===1)return {colors:2,empties:1,layers:2,mystery:0};
   if(level===2)return {colors:3,empties:2,layers:2,mystery:0};
-  var i=(level-1)%30,colors;
-  if(level<=30)colors=3+(i>=15?1:0);
-  else if(level<=60)colors=4+(i>=15?1:0);
-  else if(level<=120)colors=5+(i>=15?1:0);
-  else if(level<=240)colors=6+(i>=15?1:0);
-  else if(level<=360)colors=7+(i>=15?1:0);
-  else if(level<=500)colors=8+(i>=15?1:0);
-  else if(level<=540)return {colors:9,empties:2,layers:3,mystery:2};
-  else if(level<=600)return {colors:10,empties:2,layers:3,mystery:2};
-  else if(level<=630)return {colors:9,empties:2,layers:4,mystery:2};
-  else if(level<=690)return {colors:10,empties:2,layers:4,mystery:2};
-  else if(level<=750)return {colors:11,empties:2,layers:3,mystery:2};
-  else if(level<=840)return {colors:11,empties:2,layers:4,mystery:2};
-  else if(level<=900)return {colors:12,empties:2,layers:3,mystery:2};
-  else return {colors:12,empties:2,layers:4,mystery:2};
-  return {colors:colors,empties:2,layers:level>120?3:2,mystery:level>60?1:0};
+  if(level<=6)return {colors:3,empties:2,layers:2,mystery:0};
+  if(level<=10)return {colors:4,empties:2,layers:2,mystery:0};
+  if(level<=20)return {colors:4,empties:2,layers:3,mystery:1};
+  if(level<=30)return {colors:5,empties:2,layers:3,mystery:1};
+  if(level<=45)return {colors:6,empties:2,layers:3,mystery:1};
+  if(level<=60)return {colors:7,empties:2,layers:3,mystery:1};
+  if(level<=90)return {colors:7,empties:2,layers:4,mystery:1};
+  if(level<=120)return {colors:8,empties:2,layers:4,mystery:2};
+  if(level<=180)return {colors:9,empties:2,layers:4,mystery:2};
+  if(level<=240)return {colors:10,empties:2,layers:4,mystery:2};
+  if(level<=360)return {colors:11,empties:2,layers:4,mystery:2};
+  if(level<=500)return {colors:12,empties:1,layers:4,mystery:2};
+  return {colors:12,empties:1,layers:4,mystery:2};
+}
+/* Solver par per level (strict-rule A* pours; drop levels: the
+   decomposed one-layer count of that solution). Computed offline and
+   re-asserted against the solver by src/verify_levels.js. The pour
+   budget of every level above 10 is par + budgetSlack(). */
+var OPT=[
+3,4,4,4,4,4,5,5,6,5,9,10,9,10,9,9,10,9,9,9,11,11,11,11,11,
+11,11,11,11,11,14,13,13,14,14,15,13,13,13,14,14,14,14,13,14,15,15,15,15,15,
+15,15,15,15,15,15,15,15,15,15,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,
+22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,26,28,25,27,26,25,26,25,26,26,
+25,25,25,25,25,26,26,25,26,25,26,26,25,26,26,26,25,25,25,26,28,30,29,29,28,
+30,28,28,28,30,29,29,28,28,29,28,28,28,29,28,28,30,28,29,28,28,28,28,29,29,
+29,29,30,28,28,28,28,29,29,30,28,28,28,28,28,30,28,28,28,28,28,29,29,29,28,
+28,28,28,28,28,32,32,31,31,34,31,32,31,32,32,31,32,32,34,31,32,32,32,32,32,
+32,31,31,32,31,31,31,32,32,32,32,31,32,33,32,32,32,32,32,32,31,31,31,32,34,
+34,32,31,33,32,31,32,31,34,32,32,31,32,31,31,34,34,34,34,34,34,34,34,34,34,
+34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,
+34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,
+34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,
+34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,
+34,34,34,34,34,34,34,34,34,34,40,39,37,37,37,40,39,40,39,37,37,37,38,37,40,
+37,39,37,37,40,42,40,39,39,42,38,38,37,38,42,37,42,42,40,39,39,39,38,40,37,
+40,37,37,39,37,39,38,37,38,37,38,38,40,39,37,38,39,38,38,38,37,37,40,42,38,
+40,37,42,40,39,40,37,40,42,37,37,38,38,37,39,37,40,39,38,37,38,39,40,39,40,
+37,39,38,40,40,38,40,40,37,37,37,37,40,40,38,37,38,37,39,37,37,37,38,39,37,
+38,37,42,39,38,37,39,37,39,40,39,39,37,39,37,39,39,37,40,38,42,38,37,37,37,
+38,39,37,42,39,42,42,40,37,37,39,39,40,39,39,42,39,37,38,37,40,38,38,37,39,
+37,39,39,40,37,39,40,37,37,37,37,40,42,40,37,37,40,42,37,40,38,37,39,37,38,
+38,38,39,39,37,40,42,39,39,37,38,40,37,37,37,42,37,38,37,38,37,39,40,37,39,
+38,38,68,73,59,71,71,73,72,38,38,40,37,37,37,37,42,37,38,39,40,39,37,37,40,
+38,39,39,40,42,38,37,39,38,40,42,39,37,42,38,39,39,37,37,38,40,39,38,39,42,
+38,39,40,39,39,37,37,39,37,37,40,38,39,39,38,42,37,39,38,40,39,38,37,40,38,
+40,37,37,38,37,37,38,39,38,40,37,40,38,40,38,39,40,37,39,40,42,42,40,38,37,
+37,37,38,40,37,39,37,39,42,37,39,37,37,39,40,39,72,67,70,70,65,40,39,39,37,
+39,39,42,37,37,38,37,38,40,42,38,40,40,40,40,39,42,42,37,39,37,37,42,39,37,
+40,39,37,39,38,38,37,37,38,37,39,37,39,38,37,38,39,42,37,40,37,38,40,40,37,
+37,37,38,40,37,38,37,38,37,37,37,38,42,40,39,38,37,38,40,40,40,37,37,40,38,
+40,37,37,37,39,40,37,37,38,38,38,38,37,40,37,39,38,37,39,38,37,38,39,39,40,
+38,39,40,37,38,38,39,37,39,37,37,68,64,71,73,72,71,77,62,70,40,37,37,38,39,
+39,42,37,39,37,37,40,37,38,39,40,37,38,39,42,37,37,39,38,42,39,39,40,40,37,
+42,40,40,37,39,42,38,38,39,39,38,37,37,40,37,37,38,37,38,39,42,38,39,40,38,
+37,38,37,37,38,42,38,38,40,37,40,37,38,37,38,40,37,42,42,39,39,38,38,40,40,
+38,37,40,37,40,38,40,40,39,37,39,38,38,37,40,40,39,37,37,38,37,39,37,37,38,
+37,40,37,38,38,37,40,40,40,37,40,40,65,60,68,66,70,68,71,37,37,40,37,40,37,
+37,42,38,39,42,37,38,40,37,37,37,37,38,40,40,37,38,38,38,37,40,40,42,38,37,
+40,37,37,37,39,42,39,38,39,37,42,42,42,42,39,39,38,40,42,38,38,42,40,38,37];
+function budgetSlack(level,mode,extra){
+  var s=level<=30?8:level<=60?7:level<=120?6:level<=240?5:
+    level<=360?4:level<=750?3:2;
+  if(mode==="core"&&level>500)s=level<=750?3:2;
+  if(mode!=="core"&&level>500)s=level<=750?2:1;
+  if(mode==="limited"||extra==="limited"||mode==="single")
+    s=Math.min(s,level>750?0:1);
+  if(mode==="wheel")s+=4; /* rotations count as pours */
+  return s;
+}
+function undoLimit(level){
+  return level<=10?Infinity:level<=120?8:level<=500?5:3;
 }
 function generate(level){
   var sp=spec(level),rand=rng(level*2654435761+98765),C=sp.colors;
   var order=[];for(var i=0;i<C;i++)order.push(i);
   for(var s=C-1;s>0;s--){var j=Math.floor(rand()*(s+1)),tmp=order[s];order[s]=order[j];order[j]=tmp;}
   var bottles=[];
-  if(sp.layers===2){
-    var a=1+Math.floor(rand()*3); /* bottom amount, same cycle-wide */
+  if(level<=2){
+    /* preview levels: original gentle construction, unchanged */
+    var a=1+Math.floor(rand()*3);
     for(var b=0;b<C;b++){
       var bot=order[b],top=order[(b+1)%C],arr=[];
       for(var x=0;x<a;x++)arr.push(bot);
       for(var y=0;y<4-a;y++)arr.push(top);
       bottles.push(arr);
     }
-  }else if(sp.layers===4){
-    /* four-segment bottles: 1+1+1+1, every layer a different colour,
-       three of them veiled; each colour still totals exactly 4 */
-    for(var b3=0;b3<C;b3++){
-      var arr3=[];
-      for(var seg3=0;seg3<4;seg3++)arr3.push(order[(b3+seg3)%C]);
-      bottles.push(arr3);
-    }
   }else{
-    var pats=[[1,1,2],[1,2,1],[2,1,1]],pat=pats[Math.floor(rand()*3)];
+    /* Seeded random layer offsets: layer k of bottle b is
+       order[(b+off[k]) % C], offs distinct, so every colour still
+       totals exactly 4 units, but neighbouring bottles no longer
+       reveal the cycle. Verified solvable 1-1000 (verify_levels). */
+    var offs=[0],seen={0:1};
+    while(offs.length<sp.layers){
+      var o=1+Math.floor(rand()*(C-1));
+      if(!seen[o]){seen[o]=1;offs.push(o);}
+    }
+    var pats=sp.layers===2?[[2,2],[1,3],[3,1]]:
+      sp.layers===3?[[1,1,2],[1,2,1],[2,1,1]]:[[1,1,1,1]];
+    var pat=pats[Math.floor(rand()*pats.length)];
     for(var b2=0;b2<C;b2++){
-      var arr2=[],cols=[order[b2],order[(b2+1)%C],order[(b2+2)%C]];
-      for(var seg=0;seg<3;seg++)for(var z=0;z<pat[seg];z++)arr2.push(cols[seg]);
+      var arr2=[];
+      for(var seg=0;seg<sp.layers;seg++)
+        for(var z=0;z<pat[seg];z++)arr2.push(order[(b2+offs[seg])%C]);
       bottles.push(arr2);
     }
   }
   for(var e=0;e<sp.empties;e++)bottles.push([]);
-  /* shuffle bottle positions, keep empties spread */
   for(var s2=bottles.length-1;s2>0;s2--){var j2=Math.floor(rand()*(s2+1)),t2=bottles[s2];bottles[s2]=bottles[j2];bottles[j2]=t2;}
-  /* Ultimate exclusives metadata (501+ only; 1-500 untouched). Bottle
-     layouts above are exactly the classic ones; a mode only removes
-     one empty bottle (single) or marks bottles / adds a rule. */
-  var mode=modeForLevel(level),par=C*sp.layers,empties=sp.empties;
+  /* Ultimate exclusives (501+): a primary mode COMBINED with a
+     secondary seal. Bottle layout stays the classic one; modes only
+     mark bottles / add rules. */
+  var info=chunkInfo(level),mode=info.mode,extra=info.extra;
+  var par=OPT[level-1]||C*sp.layers,empties=sp.empties;
   var meta={budget:0,melt:0,frozen:[],sigils:{},veiled:[],wheel:[]};
   if(mode!=="core"){
-    var mr=rng(level*40503+777),filled=[];
-    bottles.forEach(function(b,i){if(b.length)filled.push(i);});
+    var mr=rng(level*40503+782),filled=[];
+    bottles.forEach(function(bt,i){if(bt.length)filled.push(i);});
     for(var s3=filled.length-1;s3>0;s3--){var j3=Math.floor(mr()*(s3+1)),t3=filled[s3];filled[s3]=filled[j3];filled[j3]=t3;}
-    if(mode==="limited")meta.budget=par-5;
-    else if(mode==="frozen"){meta.frozen=filled.slice(0,3);meta.melt=4;}
-    else if(mode==="single"){bottles.splice(bottles.findIndex(function(b){return !b.length;}),1);empties=1;}
-    else if(mode==="sigil")filled.slice(0,3).forEach(function(i){meta.sigils[i]=bottles[i][0];});
-    else if(mode==="drop")par+=2*C; /* one-layer pours: par covers the decomposed core solution */
-    else if(mode==="veiled")meta.veiled=filled.slice(0,3);
-    else if(mode==="wheel")meta.wheel=filled.slice(0,3);
+    var used=0;
+    function mark(kind,count){
+      var slice=filled.slice(used,used+count);used+=count;
+      if(kind==="frozen"){meta.frozen=slice;meta.melt=3;}
+      else if(kind==="sigil")slice.forEach(function(i){meta.sigils[i]=bottles[i][0];});
+      else if(kind==="veiled")meta.veiled=slice;
+      else if(kind==="wheel")meta.wheel=slice;
+    }
+    if(mode==="frozen")mark(mode,3);
+    else if(mode==="sigil"||mode==="veiled"||mode==="wheel")mark(mode,4);
+    else if(mode==="single"&&empties>1){
+      bottles.splice(bottles.findIndex(function(bt){return !bt.length;}),1);empties=1;}
+    if(extra==="frozen"||extra==="sigil"||extra==="veiled")mark(extra,2);
   }
+  if(level>10)meta.budget=par+budgetSlack(level,mode,extra);
   return {level:level,world:Math.min(33,Math.floor((level-1)/30)),colors:C,
     bottles:bottles,mystery:sp.mystery,layers:sp.layers,empties:empties,
-    par:par,mode:mode,budget:meta.budget,melt:meta.melt,frozen:meta.frozen,
-    sigils:meta.sigils,veiled:meta.veiled,wheel:meta.wheel};
+    par:par,mode:mode,extra:extra,budget:meta.budget,melt:meta.melt,
+    frozen:meta.frozen,sigils:meta.sigils,veiled:meta.veiled,wheel:meta.wheel};
 }
 /* Chunk pattern above 500: 34 pairs, each pair a core chunk and an
    innovation chunk of the same size (5-10), so exactly 250 core and
    250 innovation levels. Innovation modes rotate through 8 exclusives. */
 var CHUNK_SIZES=[5,6,7,8,9,7,6,5,8,9,10,6,7,5,8,9,10,7,6,5,8,9,10,6,7,5,8,9,10,7,6,7,5,10];
 var MODE_ROTATION=["limited","frozen","reverse","single","sigil","drop","veiled","wheel"];
-function modeForLevel(level){
-  if(level<=500)return "core";
+var EXTRA_ROTATION=["veiled","sigil","frozen","limited"];
+function chunkInfo(level){
+  if(level<=500)return {mode:"core",extra:"",start:1};
   var lv=501;
   for(var i=0;i<CHUNK_SIZES.length;i++){
-    if(level<lv+CHUNK_SIZES[i])return "core";
+    if(level<lv+CHUNK_SIZES[i])return {mode:"core",extra:"",start:lv};
     lv+=CHUNK_SIZES[i];
-    if(level<lv+CHUNK_SIZES[i])return MODE_ROTATION[i%MODE_ROTATION.length];
+    if(level<lv+CHUNK_SIZES[i]){
+      var mode=MODE_ROTATION[i%MODE_ROTATION.length];
+      var extra=EXTRA_ROTATION[(i+1)%EXTRA_ROTATION.length];
+      if(extra===mode)extra=EXTRA_ROTATION[(i+2)%EXTRA_ROTATION.length];
+      return {mode:mode,extra:extra,start:lv};
+    }
     lv+=CHUNK_SIZES[i];
   }
-  return "core";
+  return {mode:"core",extra:"",start:lv};
 }
+function modeForLevel(level){return chunkInfo(level).mode;}
 /* Mode names + short explanations, 5 languages (in-engine so every
    host page and package shows them; {n} = budget / melt pours). */
 var MODE_I18N={
@@ -205,7 +285,15 @@ var MODE_I18N={
   es:["Frascos rueda","Exclusivo: toca un frasco rueda marcado y tócalo otra vez para girar sus capas (la del fondo sube a la superficie). Girar cuenta como un vertido."],
   pt:["Frascos roda","Exclusivo: toca num frasco roda marcado e toca-lhe outra vez para girar as camadas (a do fundo sobe à superfície). Girar conta como um despejo."]}
 };
+var GUIDE_I18N={
+ en:"Tap a bottle, then tap another to pour. Sort each colour into one bottle — you may pour onto any colour. Hints help only in the first 10 levels.",
+ ar:"انقر قنينة ثم انقر أخرى للسكب. افرز كل لون في قنينة واحدة، ويمكنك السكب فوق أي لون. التلميحات تساعد في أول 10 مستويات فقط.",
+ fr:"Touche une fiole, puis une autre pour verser. Range chaque couleur dans une fiole — tu peux verser sur n'importe quelle couleur. Les indices n'aident que dans les 10 premiers niveaux.",
+ es:"Toca un frasco y luego otro para verter. Ordena cada color en un frasco: puedes verter sobre cualquier color. Las pistas solo ayudan en los 10 primeros niveles.",
+ pt:"Toca num frasco e depois noutro para despejar. Arruma cada cor num frasco — podes verter sobre qualquer cor. As dicas só ajudam nos 10 primeiros níveis."};
 var MODE_EXTRA={
+ budget:{en:"Pour budget",ar:"ميزانية السكب",fr:"Budget de versements",es:"Presupuesto de vertidos",pt:"Orçamento de despejos"},
+ undoLeft:{en:"undos left",ar:"تراجع متبقٍّ",fr:"annulations restantes",es:"deshacer restantes",pt:"anulações restantes"},
  exclusive:{en:"Ultimate exclusive",ar:"حصري Ultimate",fr:"Exclusif Ultimate",es:"Exclusivo Ultimate",pt:"Exclusivo Ultimate"},
  poursLeft:{en:"pours left",ar:"سكبة متبقية",fr:"versements restants",es:"vertidos restantes",pt:"despejos restantes"},
  meltsIn:{en:"melts in",ar:"يذوب بعد",fr:"fond dans",es:"se derrite en",pt:"derrete em"},
@@ -223,10 +311,10 @@ function modeCanPour(board,bottles,a,b,moves){
   if(a===b||!bottles[a].length||bottles[b].length>=4)return false;
   var tr=pourRun(bottles[a],board.mode);
   if(bottles[a].length===4&&topRun(bottles[a]).n===4)return false;
-  if(board.mode==="limited"&&moves>=board.budget)return false;
-  if(board.mode==="frozen"&&moves<board.melt&&
+  if(board.budget&&moves>=board.budget)return false;
+  if(board.frozen.length&&moves<board.melt&&
      (board.frozen.indexOf(a)>=0||board.frozen.indexOf(b)>=0))return false;
-  if(board.mode==="sigil"&&!bottles[b].length&&board.sigils[b]!==undefined&&
+  if(!bottles[b].length&&board.sigils[b]!==undefined&&
      board.sigils[b]!==tr.color)return false;
   return true;
 }
@@ -246,9 +334,10 @@ function isSolvedState(bottles){
 }
 if(typeof module!=="undefined"&&module.exports){
   module.exports={generate:generate,spec:spec,WORLDS:WORLDS,ELIXIRS:ELIXIRS,topRun:topRun,
-    isSolvedState:isSolvedState,modeForLevel:modeForLevel,CHUNK_SIZES:CHUNK_SIZES,
-    MODE_ROTATION:MODE_ROTATION,MODE_I18N:MODE_I18N,pourRun:pourRun,
-    modeCanPour:modeCanPour,applyPour:applyPour};return;}
+    isSolvedState:isSolvedState,modeForLevel:modeForLevel,chunkInfo:chunkInfo,
+    CHUNK_SIZES:CHUNK_SIZES,MODE_ROTATION:MODE_ROTATION,EXTRA_ROTATION:EXTRA_ROTATION,
+    MODE_I18N:MODE_I18N,pourRun:pourRun,OPT:OPT,budgetSlack:budgetSlack,
+    undoLimit:undoLimit,modeCanPour:modeCanPour,applyPour:applyPour};return;}
 
 /* ---------------- browser game ---------------- */
 var CFG=window.NOVASORT_CONFIG||{};
@@ -264,7 +353,7 @@ function save(){try{localStorage.setItem(CFG.storageKey||"novasort",JSON.stringi
 if(!CFG['owner'+'Mode']&&!CFG['pre'+'view']){var done=Object.keys(store.stars||{}).filter(function(k){return store.stars[k]>0;}).length;store.unlocked=Math.min(store.unlocked,done+1);}
 store.level=Math.min(Math.max(1,store.level),maxLevel);
 if(CFG.preview)store.unlocked=Math.min(Math.max(1,store.unlocked),maxLevel); /* preview: win level 1 to unlock level 2; level 2 is last */
-var board=null,moves=0,hintUsed=false,parBonus=0,challenge=false,undoStack=[],paused=false,started=false,won=false,celebrating=false,winTimer=null,celebrateAt=0,winHtml='',winLast=false;
+var board=null,moves=0,hintUsed=false,undosLeft=Infinity,challenge=false,undoStack=[],paused=false,started=false,won=false,celebrating=false,winTimer=null,celebrateAt=0,winHtml='',winLast=false;
 
 root.style.setProperty("--accent",(CFG.colors||{}).accent||"#ffb703");
 root.style.setProperty("--accent2",(CFG.colors||{}).accent2||"#14b8c4");
@@ -305,7 +394,7 @@ function icon(name,cls){return '<img class="aq-ic '+(cls||"")+'" src="'+asset("i
    the board for the player. */
 function todayKey(off){var d=new Date();d.setDate(d.getDate()+(off||0));
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-var DAILY=[{coins:30},{coins:45},{gems:2},{coins:70,hints:1},{coins:90},{gems:4,hints:1},{coins:150,gems:6,hints:3}];
+var DAILY=[{coins:30},{coins:45},{gems:2},{coins:90},{coins:90},{gems:4,coins:40},{coins:220,gems:6}];
 var ACH=[
  {id:"first",icon:"star",goal:1,coins:25,key:"achFirst",val:function(){return store.wins;}},
  {id:"wins10",icon:"trophy",goal:10,coins:60,key:"achWins10",val:function(){return store.wins;}},
@@ -334,7 +423,8 @@ function refreshWallet(){
   var w=$("aq-wallet");if(w)w.innerHTML=icon("coin","aq-ic-sm")+" "+store.coins+"  "+icon("gem","aq-ic-sm")+" "+store.gems;
   var line=$("aq-wallet-line");
   if(line)line.innerHTML=icon("coin","aq-ic-sm")+" "+store.coins+"   "+icon("gem","aq-ic-sm")+" "+store.gems+
-    "   "+icon("hint","aq-ic-sm")+" "+store.hints+"   "+icon("heart","aq-ic-sm")+" "+store.streak+" "+t("dayStreak");
+    (store.unlocked<=10?"   "+icon("hint","aq-ic-sm")+" "+store.hints:"")+
+    "   "+icon("heart","aq-ic-sm")+" "+store.streak+" "+t("dayStreak");
   var db=$("aq-daily-badge");if(db)db.hidden=store.lastClaim===todayKey();
   var ab=$("aq-ach-badge");if(ab)ab.hidden=!achReady().length;
 }
@@ -380,19 +470,14 @@ function showWallet(msg){
   showOverlay(icon("chest","aq-big-ic")+"<h3>"+t("bonusShop")+"</h3>"+
     "<p>"+icon("coin","aq-ic-sm")+" "+store.coins+"   "+icon("gem","aq-ic-sm")+" "+store.gems+"   "+icon("hint","aq-ic-sm")+" "+store.hints+"</p>"+
     (msg?"<p>"+msg+"</p>":"")+
-    '<button class="aq-btn aq-btn-main" id="aq-buy-hints" type="button">'+icon("hint")+t("buyHints")+" · 60</button>"+
-    '<button class="aq-btn" id="aq-buy-par" type="button">'+icon("star")+t("parBonus")+" · 15</button>"+
+    (store.unlocked<=10?'<button class="aq-btn aq-btn-main" id="aq-buy-hints" type="button">'+icon("hint")+t("buyHints")+" · 60</button>":"")+
     '<button class="aq-btn" id="aq-gem-coins" type="button">'+icon("gem")+t("gemCoins")+"</button>"+
     '<button class="aq-btn" id="aq-close" type="button">'+t("close")+"</button>");
   $("aq-close").onclick=closeCard;
-  $("aq-buy-hints").onclick=function(){
+  var bh=$("aq-buy-hints");
+  if(bh)bh.onclick=function(){
     if(store.coins<60){showWallet(t("notEnough"));return;}
     store.coins-=60;store.hints+=3;save();sfx("unlock");showWallet(t("gotHints"));};
-  $("aq-buy-par").onclick=function(){
-    if(!started||won){showWallet(t("parBonusNote"));return;}
-    if(parBonus>0){showWallet(t("parBonusNote"));return;}
-    if(store.coins<15){showWallet(t("notEnough"));return;}
-    store.coins-=15;parBonus=5;save();sfx("unlock");showWallet(t("parBonusNote"));};
   $("aq-gem-coins").onclick=function(){
     if(store.gems<1){showWallet(t("notEnough"));return;}
     store.gems-=1;store.coins+=40;save();sfx("unlock");showWallet();};
@@ -481,7 +566,7 @@ function completedCount(){return bottles.filter(function(b){return b.length===4&
 function isSolved(){return isSolvedState(bottles);}
 function loadLevel(level){
   board=generate(level);bottles=board.bottles.map(function(b){return b.slice();});
-  moves=0;hintUsed=false;parBonus=0;undoStack=[];won=false;paused=false;celebrating=false;selected=-1;revealed={};unveiled={};
+  moves=0;hintUsed=false;undosLeft=undoLimit(level);undoStack=[];won=false;paused=false;celebrating=false;selected=-1;revealed={};unveiled={};
   if(winTimer){clearTimeout(winTimer);winTimer=null;}var wb=$('aq-winbar');if(wb)wb.hidden=true;root.classList.remove('aq-celebrating');
   store.level=level;save();
   var world=WORLDS[board.world];
@@ -500,12 +585,34 @@ function loadLevel(level){
     cell.addEventListener("click",function(){tapBottle(i);});
     b.appendChild(cell);
   });
-  setupModeBar();hideOverlay();render();
+  setupModeBar();setupGuide();
+  var hintBtn=$("aq-hint");if(hintBtn)hintBtn.hidden=level>10;
+  document.querySelector(".aq-controls").classList.toggle("ns-two",level>10);
+  hideOverlay();render();
 }
 function modeText(){
-  var m=MODE_I18N[board.mode]||MODE_I18N.core;
-  var pair=m[lang]||m.en,n=board.mode==="limited"?board.budget:board.melt;
-  return {name:pair[0],desc:pair[1].replace("{n}",n)};
+  function pairOf(m){
+    var mm=MODE_I18N[m]||MODE_I18N.core,pair=mm[lang]||mm.en;
+    var n=m==="limited"?board.budget:board.melt;
+    return {name:pair[0],desc:pair[1].replace("{n}",n)};
+  }
+  var main=pairOf(board.mode);
+  if(board.extra){
+    var ex=pairOf(board.extra);
+    return {name:main.name+" + "+ex.name,desc:main.desc+" "+ex.desc};
+  }
+  return main;
+}
+function setupGuide(){
+  var bar=document.getElementById("aq-guide");
+  if(!bar){
+    bar=document.createElement("div");bar.id="aq-guide";bar.className="aq-guide";
+    var stats=document.querySelector(".aq-stats");
+    stats.parentNode.insertBefore(bar,stats.nextSibling);
+  }
+  /* guidance exists ONLY in the first 10 levels (Rachid 2026-12-18) */
+  bar.hidden=board.level>10;
+  bar.textContent=GUIDE_I18N[lang]||GUIDE_I18N.en;
 }
 function setupModeBar(){
   var bar=document.getElementById("aq-modebar");
@@ -515,11 +622,13 @@ function setupModeBar(){
     stats.parentNode.insertBefore(bar,stats.nextSibling);
   }
   if(board.level<=500){bar.hidden=true;return;}
+  var firstOfChunk=board.level===chunkInfo(board.level).start;
+  if(board.mode==="core"&&!firstOfChunk){bar.hidden=true;return;}
   bar.hidden=false;
   var mt=modeText();
   bar.innerHTML='<button class="aq-mode-badge'+(board.mode==="core"?"":" aq-mode-exclusive")+
     '" id="aq-mode-badge" type="button">'+mt.name+'</button>'+
-    '<span class="aq-mode-desc">'+mt.desc+'</span>'+
+    (firstOfChunk?'<span class="aq-mode-desc">'+mt.desc+'</span>':"")+
     '<span class="aq-mode-state" id="aq-mode-state"></span>';
   document.getElementById("aq-mode-badge").onclick=function(){
     paused=true;
@@ -555,14 +664,20 @@ function render(){
   });
   var pct=Math.round(completedCount()/board.colors*100);
   $("aq-flow").innerHTML='<img class="aq-ic aq-ic-sm" src="'+asset("icon-gem.webp")+'" alt=""> '+pct+"%";
-  $("aq-moves").textContent=t("moves")+" "+moves+
-    (board.mode==="limited"?" / "+board.budget:"");
+  var guide=document.getElementById("aq-guide");
+  if(guide)guide.hidden=board.level>10||moves>0;
+  $("aq-moves").textContent=t("moves")+" "+moves+(board.budget?" / "+board.budget:"");
+  $("aq-moves").classList.toggle("ns-warn",!!board.budget&&board.budget-moves<=3);
   var ms=document.getElementById("aq-mode-state");
-  if(ms)ms.textContent=board.mode==="limited"?
-      Math.max(0,board.budget-moves)+" "+(MODE_EXTRA.poursLeft[lang]||MODE_EXTRA.poursLeft.en):
-    (board.mode==="frozen"&&moves<board.melt?
+  if(ms)ms.textContent=(board.frozen.length&&moves<board.melt?
       (MODE_EXTRA.meltsIn[lang]||MODE_EXTRA.meltsIn.en)+" "+(board.melt-moves):"");
-  $("aq-hints").textContent="("+store.hints+")";refreshWallet();
+  $("aq-hints").textContent="("+store.hints+")";
+  var ub=$("aq-undo");
+  ub.innerHTML=icon("back","aq-back-ic")+t("undo")+
+    (undosLeft===Infinity?"":" · "+Math.max(0,undosLeft));
+  ub.disabled=undosLeft<=0||!undoStack.length;
+  ub.classList.toggle("ns-off",ub.disabled);
+  refreshWallet();
   $("aq-sound").innerHTML=icon(store.muted?"sound-off":"sound-on");
   return pct;
 }
@@ -585,21 +700,24 @@ function doPour(a,b){
   var done=bottles[b].length===4&&bottles[b].every(function(c){return c===bottles[b][0];});
   sfx(done?"connect":"draw");render();
   if(isSolved()){win();return;}
-  if(board.mode==="limited"&&moves>=board.budget)budgetOut();
+  if(board.budget&&moves>=board.budget)budgetOut();
 }
 function budgetOut(){
   paused=true;sfx("locked");
-  showOverlay("<h3>"+modeText().name+"</h3><p>"+
+  var title=board.level>500?modeText().name:
+    (MODE_EXTRA.budget[lang]||MODE_EXTRA.budget.en);
+  showOverlay("<h3>"+title+"</h3><p>"+
     (MODE_EXTRA.budgetOut[lang]||MODE_EXTRA.budgetOut.en)+"</p>"+
-    '<button class="aq-btn aq-btn-main" id="aq-b-undo" type="button">'+t("undo")+"</button>"+
+    (undosLeft>0?'<button class="aq-btn aq-btn-main" id="aq-b-undo" type="button">'+t("undo")+"</button>":"")+
     '<button class="aq-btn" id="aq-b-restart" type="button">'+t("restart")+"</button>");
-  document.getElementById("aq-b-undo").onclick=function(){
-    paused=false;hideOverlay();undoMove();};
+  var bu=document.getElementById("aq-b-undo");
+  if(bu)bu.onclick=function(){paused=false;hideOverlay();undoMove();};
   document.getElementById("aq-b-restart").onclick=function(){
     paused=false;loadLevel(board.level);};
 }
 function undoMove(){
-  if(!undoStack.length)return;
+  if(!undoStack.length||undosLeft<=0)return;
+  undosLeft--;
   var u=undoStack.pop();bottles=JSON.parse(u.bottles);
   revealed=JSON.parse(u.revealed||"{}");unveiled=JSON.parse(u.unveiled||"{}");
   selected=-1;moves=u.moves;render();
@@ -613,6 +731,7 @@ function tapBottle(i){
       if(board.veiled.indexOf(i)>=0)unveiled[i]=true;
       moves++;selected=-1;sfx("flow");render();
       if(isSolved())win();
+      else if(board.budget&&moves>=board.budget)budgetOut();
       return;
     }
     selected=-1;render();return;
@@ -656,8 +775,8 @@ function findHintMove(){
 
 function win(){
   won=true;sfx("win");
-  var parEff=board.par+parBonus;
-  var stars=moves<=parEff+1?3:(moves<=parEff*2+2?2:1);
+  var stars=moves<=board.par+2?3:
+    ((board.budget?moves<=board.budget:moves<=board.par*2+2)?2:1);
   if(hintUsed)stars=Math.min(stars,2);
   var firstWin=!store.stars[board.level];
   store.stars[board.level]=Math.max(store.stars[board.level]||0,stars);
@@ -665,12 +784,12 @@ function win(){
   var winReward={coins:10+stars*5+(firstWin?10:0)};
   if(board.level%30===0&&firstWin)winReward.gems=3;
   var challengeReward=null;
-  if(challenge&&store.dailyDone!==todayKey()&&moves<=board.par+1){
+  if(challenge&&store.dailyDone!==todayKey()&&moves<=board.par+2){
     store.dailyDone=todayKey();store.dailyWins++;challengeReward={coins:30,gems:1};
   }
   challenge=false;
   var chestReward=null;
-  if(store.wins%5===0){chestReward={coins:40+(store.wins%3)*15,hints:1};if(store.wins%15===0)chestReward.gems=2;store.chests++;}
+  if(store.wins%5===0){chestReward={coins:60+(store.wins%3)*15};if(store.wins%15===0)chestReward.gems=2;store.chests++;}
   grant(winReward);
   if(challengeReward)grant(challengeReward);
   if(chestReward)grant(chestReward);
@@ -764,7 +883,7 @@ $("aq-fs").onclick=function(){
 $("aq-undo").onclick=function(){if(paused||won)return;undoMove();};
 $("aq-restart").onclick=function(){if(started)loadLevel(board.level);};
 $("aq-hint").onclick=function(){
-  if(paused||won)return;if(store.hints<=0){showWallet(t("notEnough"));return;}
+  if(paused||won||!board||board.level>10)return;if(store.hints<=0){showWallet(t("notEnough"));return;}
   var mv=findHintMove();if(!mv)return;
   store.hints--;save();hintUsed=true;sfx("flow");
   var cells=$("aq-board").children;
