@@ -75,15 +75,27 @@ function modeForLevel(level){
   }
   return "core";
 }
-/* Innovation specials, one new mechanic every 30 levels, then
-   rotating combinations of two. Level 1-30 is classic mahjong. */
+/* Difficulty overhaul (Rachid 2026-12-18): help/guidance only in
+   levels 1-10. Hard specials start at 11 and combine early; the
+   matching helpers (golden/harmony/lantern) survive only as a
+   single bonus pair in a few bands, never as a crutch. */
 var SPECIALS=["golden","harmony","chained","veiled","keygate","frozen","lantern","mirror"];
 function specialsForLevel(level){
-  if(level<=30)return [];
-  var block=Math.floor((level-1)/30); /* 1..33 */
-  if(block<=8)return [SPECIALS[block-1]];
-  var a=SPECIALS[(block-9)%8],b=SPECIALS[(block-5)%8];
-  return a===b?[a]:[a,b];
+  if(level<=10)return [];
+  if(level<=20)return ["chained"];
+  if(level<=30)return ["veiled"];
+  if(level<=45)return ["chained","veiled","golden"];
+  if(level<=60)return ["keygate","chained","veiled"];
+  if(level<=75)return ["frozen","veiled","chained"];
+  if(level<=90)return ["mirror","chained","veiled"];
+  if(level<=105)return ["keygate","frozen","veiled","harmony"];
+  if(level<=120)return ["mirror","keygate","chained","veiled"];
+  var HARD=["chained","veiled","keygate","frozen","mirror"];
+  var block=Math.floor((level-121)/30);
+  var n=level<=300?3:4,out=[];
+  for(var i=0;i<n;i++)out.push(HARD[(block+i*2)%5]);
+  if(block%4===3)out.push(block%8===3?"lantern":"golden");
+  return out;
 }
 var LAYOUTS=["pyramid","turtle","fortress","garden","bridge","diamond","cross","twin","river","pagoda"];
 function layoutForLevel(level){
@@ -93,15 +105,18 @@ function layoutForLevel(level){
 function pairsForLevel(level){
   if(level===1)return 6;
   if(level===2)return 8;
-  if(level<=30)return Math.round(10+(level-3)*(8/27));
-  if(level<=120)return Math.round(18+(level-30)*(12/90));
-  if(level<=500)return Math.round(30+(level-120)*(18/380));
-  return Math.round(42+(level-500)*(18/500));
+  if(level<=10)return Math.round(14+(level-3)*(10/7));   /* 14..24 */
+  if(level<=30)return Math.round(26+(level-11)*(10/19));  /* 26..36 */
+  if(level<=120)return Math.round(37+(level-31)*(13/89)); /* 37..50 */
+  if(level<=500)return Math.round(50+(level-121)*(12/379));/* 50..62 */
+  return Math.round(60+(level-501)*(10/499));             /* 60..70 */
 }
 function facesForLevel(level,pairs){
-  /* face variety grows with the board; a face is dealt at most
-     twice as a pair while the 24-face set allows it */
-  return Math.max(6,Math.min(24,Math.ceil(pairs/2)+2));
+  /* After level 10 every one of the 24 faces is in play, so a free
+     tile usually has exactly one mate somewhere on the board and
+     matching groups are scarce. First 10 levels ramp up gently. */
+  if(level<=10)return Math.min(16,6+level);
+  return 24;
 }
 
 /* Mode names + short explanations, 5 languages (in-engine so every
@@ -132,12 +147,12 @@ var MODE_I18N={
   fr:["Familles ordonnées","Exclusif : assortis les familles dans l'ordre — bambou, cercles, glyphes, honneurs, puis recommence. Seule la famille brillante peut être assortie."],
   es:["Palos ordenados","Exclusivo: empareja los palos en orden — bambú, círculos, glifos, honores y repite. Solo se puede emparejar el palo brillante."],
   pt:["Naipes ordenados","Exclusivo: combina os naipes por ordem — bambu, círculos, glifos, honras e repete. Só o naipe brilhante pode ser combinado."]},
- lantern:{en:["Lantern Radius","Exclusive: faces are visible only on free tiles or near a glowing lantern tile. Match lanterns for a bonus hint."],
+ lantern:{en:["Lantern Radius","Exclusive: faces are visible only on free tiles or near a glowing lantern tile. Match lanterns for a coin bonus."],
   ar:["نطاق الفانوس","حصري: الوجوه ظاهرة فقط على القطع الحرة أو قرب قطعة فانوس متوهجة. طابق الفوانيس للحصول على تلميح إضافي."],
   fr:["Rayon de lanterne","Exclusif : les faces ne sont visibles que sur les tuiles libres ou près d'une tuile lanterne brillante. Assortis les lanternes pour un indice bonus."],
   es:["Radio de farol","Exclusivo: las caras solo se ven en fichas libres o cerca de una ficha farol brillante. Empareja faroles para una pista extra."],
   pt:["Raio da lanterna","Exclusivo: as faces só são visíveis em peças livres ou perto de uma peça lanterna brilhante. Combina lanternas para uma dica extra."]},
- storm:{en:["Shuffle Storm","Exclusive: after every 6 pairs, the remaining tiles are re-dealt. The board always stays solvable."],
+ storm:{en:["Shuffle Storm","Exclusive: after every 4 pairs, the remaining tiles are re-dealt. The board always stays solvable."],
   ar:["عاصفة الخلط","حصري: بعد كل 6 أزواج، تُعاد توزيع القطع المتبقية. تبقى اللوحة قابلة للحل دائما."],
   fr:["Tempête de mélange","Exclusif : après chaque série de 6 paires, les tuiles restantes sont redistribuées. Le plateau reste toujours soluble."],
   es:["Tormenta de mezcla","Exclusivo: tras cada 6 parejas, las fichas restantes se reparten de nuevo. El tablero siempre se puede resolver."],
@@ -164,11 +179,11 @@ var SPECIAL_I18N={
   fr:["Tuiles d'harmonie","Les tuiles d'harmonie cerclées s'assortissent avec toute autre tuile d'harmonie, même de face différente."],
   es:["Fichas de armonía","Las fichas de armonía con anillo se emparejan con cualquier otra ficha de armonía, aunque la cara sea distinta."],
   pt:["Peças de harmonia","As peças de harmonia com anel combinam com qualquer outra peça de harmonia, mesmo com face diferente."]},
- chained:{en:["Chained Tiles","A chained tile unlocks after the number of pairs shown on its lock has been removed."],
-  ar:["القطع المسلّلة","تُفتح القطعة المسلّلة بعد إزالة عدد الأزواج المكتوب على قفلها."],
-  fr:["Tuiles enchaînées","Une tuile enchaînée se déverrouille après le nombre de paires indiqué sur son cadenas."],
-  es:["Fichas encadenadas","Una ficha encadenada se desbloquea tras retirar el número de parejas indicado en su candado."],
-  pt:["Peças acorrentadas","Uma peça acorrentada desbloqueia após retirar o número de pares indicado no cadeado."]},
+ chained:{en:["Chained Tiles","A chained tile stays locked until enough pairs have been removed."],
+  ar:["القطع المسلّلة","تبقى القطعة المسلّلة مقفلة حتى تُزال أزواج كافية."],
+  fr:["Tuiles enchaînées","Une tuile enchaînée reste verrouillée jusqu'à ce qu'assez de paires soient retirées."],
+  es:["Fichas encadenadas","Una ficha encadenada permanece bloqueada hasta retirar suficientes parejas."],
+  pt:["Peças acorrentadas","Uma peça acorrentada fica bloqueada até retirar pares suficientes."]},
  veiled:{en:["Veiled Tiles","A veiled tile hides its face until it becomes free."],
   ar:["القطع المحجبة","القطعة المحجبة تخفي وجهها حتى تصبح حرة."],
   fr:["Tuiles voilées","Une tuile voilée cache sa face jusqu'à devenir libre."],
@@ -184,11 +199,11 @@ var SPECIAL_I18N={
   fr:["Tuiles gelées","Une tuile gelée dégèle quand une tuile voisine est retirée."],
   es:["Fichas congeladas","Una ficha congelada se descongela cuando se retira una ficha vecina."],
   pt:["Peças congeladas","Uma peça congelada descongela quando uma peça vizinha é retirada."]},
- lantern:{en:["Lantern Tiles","Matching a glowing lantern pair grants a free hint."],
-  ar:["قطع الفانوس","مطابقة زوج فانوس متوهج تمنح تلميحا مجانيا."],
-  fr:["Tuiles lanternes","Assortir une paire de lanternes brillantes donne un indice gratuit."],
-  es:["Fichas farol","Emparejar un par de faroles brillantes da una pista gratis."],
-  pt:["Peças lanterna","Combinar um par de lanternas brilhantes dá uma dica grátis."]},
+ lantern:{en:["Lantern Tiles","Matching a glowing lantern pair grants a coin bonus."],
+  ar:["قطع الفانوس","مطابقة زوج فانوس متوهج تمنح مكافأة عملات."],
+  fr:["Tuiles lanternes","Assortir une paire de lanternes brillantes donne un bonus de pièces."],
+  es:["Fichas farol","Emparejar un par de faroles brillantes da un bonus de monedas."],
+  pt:["Peças lanterna","Combinar um par de lanternas brilhantes dá um bónus de moedas."]},
  mirror:{en:["Mirror Tiles","A mirror tile matches its mirrored counterpart, not an identical face."],
   ar:["قطع المرآة","قطعة المرآة تطابق نظيرتها المعكوسة، لا وجها متماثلا."],
   fr:["Tuiles miroir","Une tuile miroir s'assortit avec son reflet, pas avec une face identique."],
@@ -212,9 +227,10 @@ var EXTRA_I18N={
  suits:{en:["Bamboo","Circles","Glyphs","Honors"],ar:["الخيزران","الدوائر","الرموز","الشرف"],fr:["Bambou","Cercles","Glyphes","Honneurs"],es:["Bambú","Círculos","Glifos","Honores"],pt:["Bambu","Círculos","Glifos","Honras"]},
  noMoves:{en:"No matching free tiles left. Shuffle the remaining tiles, undo, or restart.",ar:"لم تبقَ قطع حرة متطابقة. اخلط القطع المتبقية أو تراجع أو أعد البدء.",fr:"Plus de tuiles libres assorties. Mélange les tuiles restantes, annule ou recommence.",es:"No quedan fichas libres que coincidan. Mezcla las restantes, deshaz o reinicia.",pt:"Não restam peças livres combináveis. Baralha as restantes, anula ou recomeça."},
  shufflesLeft:{en:"shuffles left",ar:"خلطة متبقية",fr:"mélanges restants",es:"mezclas restantes",pt:"baralhamentos restantes"},
+ noUndo:{en:"No undos left for this level.",ar:"لا تراجعات متبقية في هذا المستوى.",fr:"Plus d'annulations pour ce niveau.",es:"No quedan deshacer en este nivel.",pt:"Não restam anulações neste nível."},
  noShuffle:{en:"No shuffles left for this level.",ar:"لا خلطات متبقية في هذا المستوى.",fr:"Plus de mélanges pour ce niveau.",es:"No quedan mezclas en este nivel.",pt:"Não restam baralhamentos neste nível."},
  goldenBonus:{en:"Golden pair! Coin bonus.",ar:"زوج ذهبي! مكافأة عملات.",fr:"Paire dorée ! Bonus de pièces.",es:"¡Pareja dorada! Bonus de monedas.",pt:"Par dourado! Bónus de moedas."},
- lanternBonus:{en:"Lantern pair! Free hint added.",ar:"زوج فانوس! أُضيف تلميح مجاني.",fr:"Paire de lanternes ! Indice gratuit ajouté.",es:"¡Pareja de faroles! Pista gratis añadida.",pt:"Par de lanternas! Dica grátis adicionada."},
+ lanternBonus:{en:"Lantern pair! Coin bonus.",ar:"زوج فانوس! مكافأة عملات.",fr:"Paire de lanternes ! Bonus de pièces.",es:"¡Pareja de faroles! Bonus de monedas.",pt:"Par de lanternas! Bónus de moedas."},
  stormMsg:{en:"The storm re-deals the remaining tiles!",ar:"العاصفة تعيد توزيع القطع المتبقية!",fr:"La tempête redistribue les tuiles restantes !",es:"¡La tormenta reparte de nuevo las fichas restantes!",pt:"A tempestade redistribui as peças restantes!"},
  budgetOut:{en:"Out of taps! Undo the last move or restart the level.",ar:"نفدت اللمسات! تراجع عن آخر حركة أو أعد بدء المستوى.",fr:"Plus de touches ! Annule le dernier coup ou recommence le niveau.",es:"¡Sin toques! Deshaz el último movimiento o reinicia el nivel.",pt:"Sem toques! Anula a última jogada ou recomeça o nível."},
  comboFail:{en:"Board cleared, but the combo chain target was missed. Undo or restart.",ar:"أُفرغت اللوحة، لكن هدف سلسلة الكومبو لم يتحقق. تراجع أو أعد البدء.",fr:"Plateau vidé, mais l'objectif de chaîne combo est manqué. Annule ou recommence.",es:"Tablero vacío, pero no se alcanzó la cadena combo. Deshaz o reinicia.",pt:"Tabuleiro limpo, mas o objetivo da cadeia combo falhou. Anula ou recomeça."},
@@ -234,7 +250,7 @@ function mask(kind,x,y,z,W,H){
   if(kind==="pagoda"){var ix=Math.ceil(z/2),iy=Math.floor(z/2);
     return x>=ix&&x<W-ix&&y>=iy&&y<H-iy;}
   if(kind==="turtle"){var dx=(x-cx)/(W/2),dy=(y-cy)/(H/2);
-    if(dx*dx+dy*dy<=1-z*0.3)return true;
+    if(dx*dx+dy*dy<=1.12-z*0.24)return true;
     return z===0&&y===Math.round(cy)&&(x===0||x===W-1);}
   if(kind==="fortress"){
     if(z===0)return true;
@@ -246,26 +262,27 @@ function mask(kind,x,y,z,W,H){
     /* corner towers on the inner wall */
     return (x===2||x===W-3)&&(y===2||y===H-3);}
   if(kind==="garden"){
-    if(x<z||x>=W-z||y<z||y>=H-z)return false;
-    if(z===0&&(x===0||x===W-1||y===0||y===H-1))return true;
-    return (x+y)%2===0;}
+    var gi=Math.ceil(z/2);
+    if(x<gi||x>=W-gi||y<gi||y>=H-gi)return false;
+    return true;}
   if(kind==="bridge"){
     var mid=Math.floor(H/2);
-    if(z===0)return x<2||x>=W-2||y===mid||y===mid-1;
-    if(z===1)return x>=1&&x<W-1&&(y===mid||y===mid-1);
-    return x>=z&&x<W-z&&y===mid-1;}
+    if(z===0)return x<3||x>=W-3||(y>=mid-1&&y<=mid+1);
+    if(z===1)return x>=1&&x<W-1&&y>=mid-1&&y<=mid+1;
+    return x>=z&&x<W-z&&y>=mid-1&&y<=mid;}
   if(kind==="diamond")
-    return Math.abs(x-cx)+Math.abs(y-cy)<=Math.min(W,H)/2+0.01-z*0.95;
+    return Math.abs(x-cx)+Math.abs(y-cy)<=Math.min(W,H)/2+1.6-z*0.8;
   if(kind==="cross"){
-    if(x<z||x>=W-z||y<z||y>=H-z)return false;
-    return Math.abs(x-cx)<=1||Math.abs(y-cy)<=1;}
+    var ci=Math.floor(z/2);
+    if(x<ci||x>=W-ci||y<ci||y>=H-ci)return false;
+    return Math.abs(x-cx)<=2.5-z*0.4||Math.abs(y-cy)<=2.5-z*0.4;}
   if(kind==="twin"){
     if(z===0&&y===H-1)return true;
-    var c1=(W-1)/4,c2=3*(W-1)/4;
-    return y>=z&&y<H-z&&(Math.abs(x-c1)<=1.6-z*0.7||Math.abs(x-c2)<=1.6-z*0.7);}
+    var c1=(W-1)/4,c2=3*(W-1)/4,ti=Math.ceil(z/2);
+    return y>=ti&&y<H-ti&&(Math.abs(x-c1)<=2.6-z*0.5||Math.abs(x-c2)<=2.6-z*0.5);}
   if(kind==="river"){
-    var curve=cy+Math.sin(x/(W-1)*Math.PI*1.6)*H*0.22;
-    return Math.abs(y-curve)<=1.6-z*0.55;}
+    var curve=cy+Math.sin(x/(W-1)*Math.PI*1.6)*H*0.2;
+    return Math.abs(y-curve)<=2.8-z*0.45;}
   return true;
 }
 var SHAPE_CACHE={};
@@ -278,7 +295,7 @@ function shapeTiles(kind,W,H,L){
   SHAPE_CACHE[ck]=tiles;
   return tiles;
 }
-function maxShapeTiles(kind){return shapeTiles(kind,9,8,4).length;}
+function maxShapeTiles(kind){return shapeTiles(kind,9,8,5).length;}
 function key3(x,y,z){return x+","+y+","+z;}
 /* Grow/trim a shape to exactly N tiles, keeping mirror symmetry
    where possible and never leaving a floating tile: trimming only
@@ -343,11 +360,13 @@ function buildLayout(level,kind,targetTiles,rand){
      target, phone-readable: at most 9 columns (31px tiles at
      320px), prefer 8-9 columns and a near-square board */
   var best=null;
-  for(var W=5;W<=9;W++)for(var H=4;H<=8;H++)for(var L=1;L<=4;L++){
+  for(var W=5;W<=9;W++)for(var H=4;H<=8;H++)for(var L=1;L<=5;L++){
     var count=shapeTiles(kind,W,H,L).length;
     var score=Math.abs(count-targetTiles)*2+(count<targetTiles*0.55?60:0)
       +Math.max(0,W-8)*6+Math.max(0,7-W)*2
-      +Math.abs(W-H-1)*3+(L<2?10:0);
+      +Math.abs(W-H-1)*3+(L<2?10:0)
+      +(targetTiles>=52&&L<3?45:0)+(targetTiles>=92&&L<4?35:0)
+      +(targetTiles>=72&&W<8?18:0);
     if(!best||score<best.score)best={W:W,H:H,L:L,score:score};
   }
   var tiles=shapeTiles(kind,best.W,best.H,best.L);
@@ -390,19 +409,94 @@ function freeList(tiles,removed){
    attempt strands tiles (caller retries with a fresh layout). */
 function findRemovalSequence(tiles,removed,groupSize,rand,attempts){
   for(var a=0;a<(attempts||60);a++){
-    var rem=removed.slice(),seq=[],left=0;
+    var rem=removed.slice(),seq=[],left=0,freeSince={};
     rem.forEach(function(r){if(!r)left++;});
+    var step=0;
     while(left>0){
       var free=freeList(tiles,rem);
       if(free.length<groupSize)break;
-      shuffleArr(free,rand);
-      var g=free.slice(0,groupSize);
+      free.forEach(function(i){
+        if(freeSince[i]===undefined)freeSince[i]=step;});
+      var scored=free.map(function(i){
+        return {i:i,score:freeSince[i]+rand()*2.5};});
+      scored.sort(function(x,y){return y.score-x.score;});
+      var g=[];
+      while(g.length<groupSize&&scored.length){
+        /* alternate newest-freed and longest-waiting free tile */
+        g.push((g.length%2===0?scored.shift():scored.pop()).i);
+      }
       g.forEach(function(i){rem[i]=true;});
-      seq.push(g);left-=groupSize;
+      seq.push(g);left-=groupSize;step++;
     }
     if(left===0)return seq;
   }
   return null;
+}
+
+/* Face-swap hill climbing: swapping whole group faces keeps the
+   constructed solution legal, so we can minimise cross-group
+   matching pairs among selectable tiles at several points along
+   the solution. This is what makes choices scarce all game, not
+   just at the opening. Golden/harmony/mirror groups never swap;
+   ordered mode swaps only inside the same suit slot. */
+function matchKey(t){
+  if(t.kind==="golden")return "G";
+  if(t.kind==="harmony")return "H";
+  if(t.kind==="mirror")return "M"+(t.face>12?t.face-12:t.face);
+  return "F"+t.face;
+}
+function optimizeFaces(level,tiles,seq,mode,rand){
+  if(level<=10)return;
+  var groups=seq.length,groupOf={};
+  seq.forEach(function(g,gi){g.forEach(function(i){groupOf[i]=gi;});});
+  var swappable=[];
+  seq.forEach(function(g,gi){
+    var k=tiles[g[0]].kind;
+    if(k!=="golden"&&k!=="harmony"&&k!=="mirror")swappable.push(gi);
+  });
+  if(swappable.length<4)return;
+  var probe={level:level,mode:mode,groupSize:seq[0].length,budget:0,
+    tiles:tiles,specials:[]};
+  var checkpoints=[0,0.25,0.5,0.75].map(function(frac){
+    var step=Math.floor(groups*frac),removed=tiles.map(function(){return false;});
+    for(var gi=0;gi<step;gi++)seq[gi].forEach(function(i){removed[i]=true;});
+    var state={removed:removed,moves:step,taps:step*seq[0].length,
+      combo:0,maxCombo:0,mismatches:0};
+    var sel=[];
+    tiles.forEach(function(t,i){if(canSelect(probe,state,i))sel.push(i);});
+    return sel;
+  });
+  function objective(){
+    var total=0;
+    checkpoints.forEach(function(sel){
+      var cnt={},sameGroup=0,seen={};
+      sel.forEach(function(i){
+        var key=matchKey(tiles[i]);
+        cnt[key]=(cnt[key]||0)+1;
+        var gk=groupOf[i];
+        if(seen[gk])sameGroup++;else seen[gk]=true;
+      });
+      for(var k in cnt)total+=cnt[k]*(cnt[k]-1)/2;
+      total-=sameGroup;
+    });
+    return total;
+  }
+  function swapFaces(ga,gb){
+    var fa=tiles[seq[ga][0]].face,fb=tiles[seq[gb][0]].face;
+    seq[ga].forEach(function(i){tiles[i].face=fb;});
+    seq[gb].forEach(function(i){tiles[i].face=fa;});
+  }
+  var best=objective();
+  for(var iter=0;iter<320&&best>0;iter++){
+    var ga=swappable[Math.floor(rand()*swappable.length)];
+    var gb=swappable[Math.floor(rand()*swappable.length)];
+    if(ga===gb)continue;
+    if(mode==="ordered"&&(ga%4)!==(gb%4))continue;
+    if(tiles[seq[ga][0]].face===tiles[seq[gb][0]].face)continue;
+    swapFaces(ga,gb);
+    var val=objective();
+    if(val<best)best=val;else swapFaces(ga,gb);
+  }
 }
 
 /* Hand-built readable tutorials. Level 1: three rows, each row
@@ -439,26 +533,44 @@ function finishBoard(level,tiles,cols,rows,layout,solution){
     cols:cols,rows:rows,layout:layout,tiles:tiles,mode:mode,
     specials:level<=2?[]:(mode==="core"?specialsForLevel(level):[mode]),
     pairs:groups,groupSize:groupSize,
-    par:groups*groupSize,parTime:Math.max(45,groups*8),
-    budget:mode==="budget"?groups*2+Math.max(10,Math.round(groups*0.35)):0,
-    comboTarget:mode==="combo"?Math.min(10,Math.max(6,Math.round(groups/5))):0,
-    shuffles:2,solution:solution};
+    par:groups*groupSize,
+    parTime:Math.max(40,Math.round(groups*(level<=10?8:level<=30?6:
+      level<=120?5:level<=500?4.2:3.6))),
+    budget:mode==="budget"?groups*2+Math.max(4,Math.round(groups*0.12)):0,
+    comboTarget:mode==="combo"?Math.min(18,Math.max(10,Math.round(groups/3.2))):0,
+    shuffles:level<=10?2:(level<=750?1:0),
+    undos:level<=10?99:(level<=120?3:(level<=500?2:1)),
+    solution:solution};
   return board;
 }
 /* Deal faces + specials onto a removal sequence. Group index in the
    sequence = how many groups are already removed when this group is
    taken in the constructed solution, which is exactly what chained
    unlock counts, key-before-gate and frozen neighbours rely on. */
-function dealFaces(level,tiles,seq,mode,specials,rand,state){
+function neighbourListsFor(tiles){
+  return tiles.map(function(t,i){
+    var out=[];
+    tiles.forEach(function(u,j){
+      if(j===i)return;
+      var adj=(u.z===t.z&&Math.abs(u.x-t.x)+Math.abs(u.y-t.y)===1)||
+              (u.x===t.x&&u.y===t.y&&u.z===t.z-1);
+      if(adj)out.push(j);
+    });
+    return out;
+  });
+}
+function dealFaces(level,tiles,seq,mode,specials,rand,state,nbLists){
   var groups=seq.length;
   var facePool=[];
   var F=facesForLevel(level,groups);
   var allFaces=[];for(var f=1;f<=24;f++)allFaces.push(f);
   shuffleArr(allFaces,rand);
   facePool=allFaces.slice(0,F);
-  var deck=[];
-  while(deck.length<groups){shuffleArr(facePool,rand);deck=deck.concat(facePool);}
-  deck=deck.slice(0,groups);
+  var deck=[],steps=[5,7,11,13,17,19,23].filter(function(st){
+    var a=st,b=facePool.length;while(b){var r=a%b;a=b;b=r;}return a===1;});
+  var step=steps.length?steps[Math.floor(rand()*steps.length)]:1;
+  var off=Math.floor(rand()*facePool.length);
+  for(var di=0;di<groups;di++)deck.push(facePool[(off+di*step)%facePool.length]);
   var kindOf={},faceOf={},unlockOf={};
   seq.forEach(function(g,gi){kindOf[gi]="normal";faceOf[gi]=deck[gi];});
   if(mode==="ordered"){
@@ -472,29 +584,28 @@ function dealFaces(level,tiles,seq,mode,specials,rand,state){
     });
     return applyDeal(tiles,seq,kindOf,faceOf,unlockOf,rand);
   }
-  if(mode==="triple"||mode==="fog"||mode==="budget"||mode==="storm"||mode==="combo"){
-    return applyDeal(tiles,seq,kindOf,faceOf,unlockOf,rand);
-  }
   var wanted=[];
-  if(mode==="temple")wanted=[["veiled",Math.max(4,Math.round(groups*0.4))]];
-  else if(mode==="lantern")wanted=[["lantern",2]];
+  function cnt(ratio,lo,hi){return Math.max(lo,Math.min(hi,Math.round(groups*ratio)));}
+  if(mode==="temple")wanted=[["veiled",cnt(0.55,6,30)],["chained",cnt(0.12,3,7)],["keygate",1]];
+  else if(mode==="lantern")wanted=[["lantern",2],["veiled",cnt(0.3,5,16)],["frozen",cnt(0.12,3,7)],["chained",cnt(0.12,3,7)],["keygate",1]];
+  else if(mode==="fog")wanted=[["chained",cnt(0.14,3,8)],["frozen",cnt(0.12,3,7)],["keygate",1]];
+  else if(mode==="budget")wanted=[["chained",cnt(0.14,3,8)],["veiled",cnt(0.28,5,15)],["keygate",1]];
+  else if(mode==="triple")wanted=[["veiled",cnt(0.3,5,14)],["chained",cnt(0.12,3,6)],["frozen",cnt(0.1,2,5)],["keygate",1]];
+  else if(mode==="ordered")wanted=[["chained",cnt(0.14,3,8)],["veiled",cnt(0.24,4,13)],["keygate",1]];
+  else if(mode==="storm")wanted=[["veiled",cnt(0.3,5,16)],["frozen",cnt(0.12,3,7)],["chained",cnt(0.12,3,7)],["keygate",1]];
+  else if(mode==="combo")wanted=[["chained",cnt(0.14,3,8)],["veiled",cnt(0.28,5,15)],["frozen",cnt(0.12,3,7)],["keygate",1]];
   else wanted=specials.map(function(sp){
-    var n=sp==="keygate"?1:Math.max(2,Math.min(6,Math.round(groups*0.13)));
-    if(specials.length>1)n=Math.max(2,Math.round(n*0.7));
+    var n;
+    if(sp==="keygate")n=1;
+    else if(sp==="golden"||sp==="harmony"||sp==="lantern")n=1;
+    else if(sp==="veiled")n=cnt(0.28,4,15);
+    else n=cnt(0.15,3,9);
+    if(specials.length>=4&&sp!=="veiled"&&n>1)n=Math.max(2,Math.round(n*0.8));
     return [sp,n];
   });
   var groupIndexOfTile={};
   seq.forEach(function(g,gi){g.forEach(function(i){groupIndexOfTile[i]=gi;});});
-  var neighbourLists=tiles.map(function(t,i){
-    var out=[];
-    tiles.forEach(function(u,j){
-      if(j===i)return;
-      var adj=(u.z===t.z&&Math.abs(u.x-t.x)+Math.abs(u.y-t.y)===1)||
-              (u.x===t.x&&u.y===t.y&&u.z===t.z-1);
-      if(adj)out.push(j);
-    });
-    return out;
-  });
+  var neighbourLists=nbLists||neighbourListsFor(tiles);
   function neighbours(i){return neighbourLists[i];}
   var used={};
   function pickGroups(count,filter){
@@ -513,17 +624,17 @@ function dealFaces(level,tiles,seq,mode,specials,rand,state){
       var keyPick=pickGroups(1,function(gi){return gi<=2;});
       if(!keyPick.length){ok=false;return;}
       kindOf[keyPick[0]]="key";
-      var gateCount=Math.max(2,Math.min(5,Math.round(groups*0.1)));
+      var gateCount=Math.max(3,Math.min(8,Math.round(groups*0.14)));
       var gates=pickGroups(gateCount,function(gi){return gi>keyPick[0]+1;});
       if(gates.length<2){ok=false;return;}
       gates.forEach(function(gi){kindOf[gi]="gate";});
       return;
     }
     var filter=null;
-    if(sp==="chained")filter=function(gi){return gi>=3;};
+    if(sp==="chained")filter=function(gi){return gi>=4;};
     if(sp==="veiled")filter=function(gi){return gi>=2;};
     if(sp==="frozen")filter=function(gi){
-      if(gi<Math.floor(groups/4))return false;
+      if(gi<3)return false;
       return seq[gi].every(function(i){
         return neighbours(i).some(function(j){
           return groupIndexOfTile[j]!==undefined&&groupIndexOfTile[j]<gi;});
@@ -564,28 +675,37 @@ function generate(level){
   var pairs=pairsForLevel(level);
   var groupSize=mode==="triple"?3:2;
   var kind=layoutForLevel(level);
-  /* sparse shapes (diamond, garden, bridge...) cannot hold the full
-     pair count on a phone-readable 9x8 board without being filled
-     into a blob, so their boards cap near the shape's natural size;
-     dense shapes carry the largest boards */
   var capTiles=Math.ceil(maxShapeTiles(kind)*1.12);
-  var targetTiles=Math.min(pairs*groupSize,capTiles);
+  var targetTiles=Math.min(pairs*groupSize,capTiles,groupSize===3?138:144);
   targetTiles-=targetTiles%groupSize;
   var rand=rng(level*2654435761+424243);
-  for(var attempt=0;attempt<90;attempt++){
-    var lay=buildLayout(level,kind,targetTiles,rand);
-    if(lay.tiles.length!==targetTiles)continue;
-    var tiles=lay.tiles.map(function(t){
-      return {x:t.x,y:t.y,z:t.z,face:1,kind:"normal",unlockAt:0};});
-    var removed=tiles.map(function(){return false;});
-    var seq=findRemovalSequence(tiles,removed,groupSize,rand,40);
-    if(!seq)continue;
-    if(!dealFaces(level,tiles,seq,mode,specials,rand,null))continue;
-    var board=finishBoard(level,tiles,lay.cols,lay.rows,kind,seq);
-    /* a fair start: at least two matching groups are available */
-    var st=initialState(board);
-    if(countAvailableGroups(board,st,2)<2&&attempt<25)continue;
-    return board;
+  var lay=null;
+  for(var lt=0;lt<12&&!lay;lt++){
+    var cand=buildLayout(level,kind,targetTiles,rand);
+    if(cand.tiles.length===targetTiles)lay=cand;
+  }
+  if(lay){
+    /* scarce choices: after the 10 learning levels keep the deal
+       whose opening offers the fewest matching groups (was 6-11),
+       so the player must search and plan instead of tapping any
+       pair. Best-of-N with a hard bound keeps level load fast. */
+    var tries=level<=10?1:(level<=120?8:6),best=null,bestAvail=1e9;
+    var nbLists=neighbourListsFor(lay.tiles);
+    for(var attempt=0;attempt<tries;attempt++){
+      var tiles=lay.tiles.map(function(t){
+        return {x:t.x,y:t.y,z:t.z,face:1,kind:"normal",unlockAt:0};});
+      var removed=tiles.map(function(){return false;});
+      var seq=findRemovalSequence(tiles,removed,groupSize,rand,14);
+      if(!seq)continue;
+      if(!dealFaces(level,tiles,seq,mode,specials,rand,null,nbLists))continue;
+      optimizeFaces(level,tiles,seq,mode,rand);
+      var board=finishBoard(level,tiles,lay.cols,lay.rows,kind,seq);
+      var avail=countAvailableGroups(board,initialState(board),
+        bestAvail===1e9?99:bestAvail);
+      if(avail>=1&&avail<bestAvail){best=board;bestAvail=avail;}
+      if(bestAvail<=(level<=30?3:4))break;
+    }
+    if(best)return best;
   }
   /* Deterministic fallback (should never trigger; verify asserts
      layout variety, so a silent fallback would be caught): a plain
@@ -681,19 +801,25 @@ function findHintGroup(board,state){
 function countAvailableGroups(board,state,cap){
   var free=[],count=0,used={};
   board.tiles.forEach(function(t,i){if(canSelect(board,state,i))free.push(i);});
+  var suit=board.mode==="ordered"?state.moves%4:-1;
   for(var a=0;a<free.length&&count<cap;a++){
     if(used[free[a]])continue;
+    if(suit>=0&&suitOf(board.tiles[free[a]].face)!==suit)continue;
     for(var b=a+1;b<free.length;b++){
       if(used[free[b]])continue;
-      var ids=board.groupSize===2?[free[a],free[b]]:null;
-      if(!ids){
-        for(var c=b+1;c<free.length;c++){
-          if(used[free[c]])continue;
-          if(groupLegal(board,state,[free[a],free[b],free[c]])){
-            ids=[free[a],free[b],free[c]];break;}
+      if(!tilesMatch(board.tiles[free[a]],board.tiles[free[b]]))continue;
+      if(board.groupSize===2){
+        used[free[a]]=true;used[free[b]]=true;count++;break;
+      }
+      var done=false;
+      for(var c=b+1;c<free.length;c++){
+        if(used[free[c]])continue;
+        if(tilesMatch(board.tiles[free[a]],board.tiles[free[c]])){
+          used[free[a]]=true;used[free[b]]=true;used[free[c]]=true;
+          count++;done=true;break;
         }
-      }else if(!groupLegal(board,state,ids))ids=null;
-      if(ids){ids.forEach(function(i){used[i]=true;});count++;break;}
+      }
+      if(done)break;
     }
   }
   return count;
@@ -707,7 +833,7 @@ function faceVisible(board,state,i){
   if(board.mode==="lantern"&&!free){
     var near=board.tiles.some(function(u,j){
       return u.kind==="lantern"&&!state.removed[j]&&
-        Math.abs(u.x-t.x)+Math.abs(u.y-t.y)+Math.abs(u.z-t.z)*2<=2;});
+        Math.abs(u.x-t.x)+Math.abs(u.y-t.y)+Math.abs(u.z-t.z)*2<=1;});
     if(!near)return false;
   }
   return true;
@@ -720,6 +846,7 @@ function redeal(board,state,seed){
   var rand=rng(seed>>>0);
   var tiles=board.tiles.map(function(t){
     return {x:t.x,y:t.y,z:t.z,face:t.face,kind:t.kind,unlockAt:t.unlockAt};});
+  var nbLists=neighbourListsFor(tiles);
   for(var attempt=0;attempt<60;attempt++){
     var seq=findRemovalSequence(tiles,state.removed,board.groupSize,rand,30);
     if(!seq)continue;
@@ -729,7 +856,7 @@ function redeal(board,state,seed){
       specials=specials.filter(function(s){return s!=="keygate";});
     var copy=tiles.map(function(t){
       return {x:t.x,y:t.y,z:t.z,face:t.face,kind:t.kind,unlockAt:t.unlockAt};});
-    if(!dealFaces(board.level,copy,seq,board.mode,specials,rand,state))continue;
+    if(!dealFaces(board.level,copy,seq,board.mode,specials,rand,state,nbLists))continue;
     var probe={level:board.level,mode:board.mode,groupSize:board.groupSize,
       budget:board.budget,tiles:copy,specials:board.specials};
     if(!groupLegal(probe,state,seq[0]))continue;
@@ -766,7 +893,7 @@ function save(){try{localStorage.setItem(CFG.storageKey||"novamahjong",JSON.stri
 if(!CFG['owner'+'Mode']&&!CFG['pre'+'view']){var done=Object.keys(store.stars||{}).filter(function(k){return store.stars[k]>0;}).length;store.unlocked=Math.min(store.unlocked,done+1);}
 store.level=Math.min(Math.max(1,store.level),maxLevel);
 if(CFG.preview)store.unlocked=Math.min(Math.max(1,store.unlocked),maxLevel); /* preview: win level 1 to unlock level 2; level 2 is last */
-var board=null,moves=0,hintUsed=false,parBonus=0,challenge=false,undoStack=[],paused=false,started=false,won=false,celebrating=false,winTimer=null,celebrateAt=0,winHtml='',winLast=false;
+var board=null,moves=0,hintUsed=false,challenge=false,undoStack=[],paused=false,started=false,won=false,celebrating=false,winTimer=null,celebrateAt=0,winHtml='',winLast=false;
 
 root.style.setProperty("--accent",(CFG.colors||{}).accent||"#ffb703");
 root.style.setProperty("--accent2",(CFG.colors||{}).accent2||"#14b8c4");
@@ -808,7 +935,7 @@ function icon(name,cls){return '<img class="aq-ic '+(cls||"")+'" src="'+asset("i
    the board for the player. */
 function todayKey(off){var d=new Date();d.setDate(d.getDate()+(off||0));
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-var DAILY=[{coins:30},{coins:45},{gems:2},{coins:70,hints:1},{coins:90},{gems:4,hints:1},{coins:150,gems:6,hints:3}];
+var DAILY=[{coins:30},{coins:45},{gems:2},{coins:90},{coins:90},{gems:4,coins:40},{coins:180,gems:6}];
 var ACH=[
  {id:"first",icon:"star",goal:1,coins:25,key:"achFirst",val:function(){return store.wins;}},
  {id:"wins10",icon:"trophy",goal:10,coins:60,key:"achWins10",val:function(){return store.wins;}},
@@ -837,7 +964,7 @@ function refreshWallet(){
   var w=$("aq-wallet");if(w)w.innerHTML=icon("coin","aq-ic-sm")+" "+store.coins+"  "+icon("gem","aq-ic-sm")+" "+store.gems;
   var line=$("aq-wallet-line");
   if(line)line.innerHTML=icon("coin","aq-ic-sm")+" "+store.coins+"   "+icon("gem","aq-ic-sm")+" "+store.gems+
-    "   "+icon("hint","aq-ic-sm")+" "+store.hints+"   "+icon("heart","aq-ic-sm")+" "+store.streak+" "+t("dayStreak");
+    "   "+icon("heart","aq-ic-sm")+" "+store.streak+" "+t("dayStreak");
   var db=$("aq-daily-badge");if(db)db.hidden=store.lastClaim===todayKey();
   var ab=$("aq-ach-badge");if(ab)ab.hidden=!achReady().length;
 }
@@ -881,21 +1008,12 @@ function showAch(){
 function showWallet(msg){
   paused=true;
   showOverlay(icon("chest","aq-big-ic")+"<h3>"+t("bonusShop")+"</h3>"+
-    "<p>"+icon("coin","aq-ic-sm")+" "+store.coins+"   "+icon("gem","aq-ic-sm")+" "+store.gems+"   "+icon("hint","aq-ic-sm")+" "+store.hints+"</p>"+
+    "<p>"+icon("coin","aq-ic-sm")+" "+store.coins+"   "+icon("gem","aq-ic-sm")+" "+store.gems+"</p>"+
     (msg?"<p>"+msg+"</p>":"")+
-    '<button class="aq-btn aq-btn-main" id="aq-buy-hints" type="button">'+icon("hint")+t("buyHints")+" · 60</button>"+
-    '<button class="aq-btn" id="aq-buy-par" type="button">'+icon("star")+t("parBonus")+" · 15</button>"+
     '<button class="aq-btn" id="aq-gem-coins" type="button">'+icon("gem")+t("gemCoins")+"</button>"+
     '<button class="aq-btn" id="aq-close" type="button">'+t("close")+"</button>");
   $("aq-close").onclick=closeCard;
-  $("aq-buy-hints").onclick=function(){
-    if(store.coins<60){showWallet(t("notEnough"));return;}
-    store.coins-=60;store.hints+=3;save();sfx("unlock");showWallet(t("gotHints"));};
-  $("aq-buy-par").onclick=function(){
-    if(!started||won){showWallet(t("parBonusNote"));return;}
-    if(parBonus>0){showWallet(t("parBonusNote"));return;}
-    if(store.coins<15){showWallet(t("notEnough"));return;}
-    store.coins-=15;parBonus=5;save();sfx("unlock");showWallet(t("parBonusNote"));};
+  
   $("aq-gem-coins").onclick=function(){
     if(store.gems<1){showWallet(t("notEnough"));return;}
     store.gems-=1;store.coins+=40;save();sfx("unlock");showWallet();};
@@ -912,7 +1030,7 @@ function startChallenge(){
 function comebackCheck(){
   var today=todayKey();
   if(store.lastSeen&&store.lastSeen<todayKey(-2)){
-    grant({coins:50,hints:1});
+    grant({coins:70});
   }
   store.lastSeen=today;save();
 }
@@ -987,7 +1105,8 @@ function sfxTone(name){
 
 function asset(name){if(window.NOVAMAHJONG_ASSETS&&window.NOVAMAHJONG_ASSETS[name])return window.NOVAMAHJONG_ASSETS[name];return (CFG.assetBase||"assets/")+name;}
 
-var state=null,selected=[],shufflesLeft=2,elapsed=0,lastTick=0,
+var state=null,selected=[],shufflesLeft=2,undosLeft=99,undoUsed=0,
+    shuffleUsed=false,elapsed=0,lastTick=0,
     finalGroup=null,bonusClaimed={},toastMsg="";
 root.style.setProperty("--world-bg","url('"+asset(WORLDS[0].bg)+"')");
 root.style.setProperty("--btn-img","url('"+asset(WORLDS[0].btn)+"')");
@@ -999,8 +1118,15 @@ function tileFaceSrc(t){
 }
 function loadLevel(level){
   board=generate(level);state=initialState(board);
-  moves=0;hintUsed=false;parBonus=0;undoStack=[];won=false;paused=false;
-  celebrating=false;selected=[];shufflesLeft=board.shuffles;elapsed=0;
+  moves=0;hintUsed=false;undoStack=[];won=false;paused=false;
+  celebrating=false;selected=[];shufflesLeft=board.shuffles;
+  undosLeft=board.undos;undoUsed=0;shuffleUsed=false;elapsed=0;
+  /* hints and guidance exist only in the first 10 learning levels */
+  var hintBtn=$("aq-hint");
+  if(hintBtn)hintBtn.style.display=level<=10?"":"none";
+  var controls=document.querySelector(".aq-controls");
+  if(controls)controls.className="aq-controls "+
+    (level<=10?"aq-controls4":"aq-controls3");
   finalGroup=null;bonusClaimed={};toastMsg="";
   if(winTimer){clearTimeout(winTimer);winTimer=null;}
   var wb=$('aq-winbar');if(wb)wb.hidden=true;
@@ -1042,15 +1168,24 @@ function modeEntries(){
   /* badge entries: ultimate mode, or the level's special(s), or
      the tutorial/classic explanation */
   if(board.level<=2)return [{name:t(board.level===1?"tutorial1":"tutorial2"),desc:"",tutorial:true}];
+  function firstIntro(isMode,key){
+    for(var l=11;l<board.level;l++){
+      if(isMode?modeForLevel(l)===key:
+        specialsForLevel(l).indexOf(key)>=0)return false;
+    }
+    return true;
+  }
   if(board.mode!=="core"){
     var m=MODE_I18N[board.mode],pair=m[lang]||m.en;
     var n=board.mode==="budget"?board.budget:board.comboTarget;
-    return [{name:pair[0],desc:pair[1].replace("{n}",n),exclusive:true}];
+    return [{name:pair[0],exclusive:true,
+      desc:firstIntro(true,board.mode)?pair[1].replace("{n}",n):""}];
   }
   if(board.specials.length)
     return board.specials.map(function(sp){
       var s=SPECIAL_I18N[sp],pair=s[lang]||s.en;
-      return {name:pair[0],desc:pair[1]};});
+      return {name:pair[0],
+        desc:(board.level<=10||firstIntro(false,sp))?pair[1]:""};});
   if(board.level>500){
     var c=MODE_I18N.core,pair2=c[lang]||c.en;
     return [{name:pair2[0],desc:pair2[1]}];
@@ -1070,7 +1205,8 @@ function setupModeBar(){
   bar.innerHTML=entries.map(function(e,i){
     return '<button class="aq-mode-badge'+(e.exclusive?" aq-mode-exclusive":"")+
       '" data-mode="'+i+'" type="button">'+e.name+'</button>';}).join("")+
-    '<span class="aq-mode-desc">'+entries.map(function(e){return e.desc;}).join(" ")+'</span>'+
+    (entries.some(function(e){return e.desc;})?
+      '<span class="aq-mode-desc">'+entries.map(function(e){return e.desc;}).join(" ")+'</span>':"")+
     '<span class="aq-mode-state" id="aq-mode-state"></span>';
   Array.prototype.forEach.call(bar.querySelectorAll("[data-mode]"),function(btn){
     btn.onclick=function(){
@@ -1097,16 +1233,16 @@ function render(){
     if(gone)return;
     var reason=blockReason(board,state,i);
     var free=isFreeTile(board.tiles,state.removed,i);
-    cell.classList.toggle("mj-free",free&&!reason);
-    cell.classList.toggle("mj-blocked",!!reason);
+    var guided=board.level<=10;
+    cell.classList.toggle("mj-free",guided&&free&&!reason);
+    cell.classList.toggle("mj-blocked",guided&&!!reason);
     cell.classList.toggle("mj-sel",selected.indexOf(i)>=0);
     cell.classList.toggle("mj-golden",tile.kind==="golden");
     cell.classList.toggle("mj-harmony",tile.kind==="harmony");
     cell.classList.toggle("mj-mirror",tile.kind==="mirror");
     cell.classList.toggle("mj-lantern",tile.kind==="lantern");
     cell.classList.toggle("mj-frozen",tile.kind==="frozen"&&reason==="frozen");
-    cell.classList.toggle("mj-suit-glow",
-      board.mode==="ordered"&&free&&suitOf(tile.face)===state.moves%4);
+    cell.classList.toggle("mj-suit-glow",false);
     var visible=faceVisible(board,state,i)||(finalGroup&&finalGroup.indexOf(i)>=0);
     var img=cell.querySelector(".mj-face");
     var glyph=cell.querySelector(".mj-glyph");
@@ -1116,7 +1252,7 @@ function render(){
     var badge=cell.querySelector(".mj-badge"),badgeHtml="";
     if(tile.kind==="chained"&&reason==="chained")
       badgeHtml='<span class="mj-lock">'+icon("lock","mj-badge-ic")+
-        '<b>'+(tile.unlockAt-state.moves)+"</b></span>";
+        (board.level<=10?'<b>'+(tile.unlockAt-state.moves)+"</b>":"")+"</span>";
     else if(tile.kind==="gate"&&reason==="gate")
       badgeHtml='<span class="mj-lock">'+icon("lock","mj-badge-ic")+"</span>";
     else if(tile.kind==="key"&&!state.removed[i])
@@ -1148,18 +1284,24 @@ function render(){
   $("aq-hints").textContent="("+store.hints+")";
   var sh=$("aq-shuffle");
   if(sh)sh.classList.toggle("aq-btn-off",shufflesLeft<=0);
+  var ub=$("aq-undo");
+  if(ub)ub.classList.toggle("aq-btn-off",undosLeft<=0||!undoStack.length);
   refreshWallet();
   $("aq-sound").innerHTML=icon(store.muted?"sound-off":"sound-on");
 }
 function snapshot(){
   undoStack.push({tiles:JSON.stringify(board.tiles),
-    state:JSON.stringify(state),shufflesLeft:shufflesLeft});
+    state:JSON.stringify(state),shufflesLeft:shufflesLeft,
+    shuffleUsed:shuffleUsed});
 }
 function undoMove(){
+  if(undosLeft<=0){toast(t("noUndo"));sfx("locked");return;}
   if(!undoStack.length)return;
+  undosLeft--;undoUsed++;
   var u=undoStack.pop();
   board.tiles=JSON.parse(u.tiles);state=JSON.parse(u.state);
-  shufflesLeft=u.shufflesLeft;selected=[];finalGroup=null;
+  shufflesLeft=u.shufflesLeft;shuffleUsed=!!u.shuffleUsed;
+  selected=[];finalGroup=null;
   moves=state.taps;toastMsg="";render();
 }
 function toast(msg){toastMsg=msg;render();
@@ -1181,13 +1323,14 @@ function tapTile(i){
   if(paused||won||!started||celebrating)return;
   var reason=blockReason(board,state,i);
   if(reason){state.taps++;moves=state.taps;sfx("locked");shake(i);
-    toast(blockedMessage(reason,i));checkBudget();return;}
+    if(board.level<=10)toast(blockedMessage(reason,i));
+    checkBudget();return;}
   var at=selected.indexOf(i);
   if(at>=0){selected.splice(at,1);state.taps++;moves=state.taps;
     sfx("tap");render();checkBudget();return;}
   if(board.mode==="ordered"&&suitOf(board.tiles[i].face)!==state.moves%4){
     state.taps++;moves=state.taps;sfx("locked");shake(i);
-    toast(t("suitMsg"));checkBudget();return;
+    checkBudget();return;
   }
   selected.push(i);state.taps++;moves=state.taps;
   if(selected.length<board.groupSize){sfx("select");render();checkBudget();return;}
@@ -1220,7 +1363,7 @@ function removeGroup(ids){
   if(!bonusClaimed[bonusKey]){
     bonusClaimed[bonusKey]=true;
     if(kinds.indexOf("golden")>=0){grant({coins:4});toast(t("goldenBonus"));}
-    if(kinds.indexOf("lantern")>=0){grant({hints:1});toast(t("lanternBonus"));}
+    if(kinds.indexOf("lantern")>=0){grant({coins:15});toast(t("lanternBonus"));}
   }
   if(remainingCount(state)===0){
     finalGroup=ids.slice();
@@ -1229,7 +1372,7 @@ function removeGroup(ids){
     }
     render();win();return;
   }
-  if(board.mode==="storm"&&state.moves%6===0&&remainingCount(state)>board.groupSize*2){
+  if(board.mode==="storm"&&state.moves%4===0&&remainingCount(state)>board.groupSize*2){
     var re=redeal(board,state,board.level*7919+state.moves*131);
     if(re){board.tiles=re.tiles;sfx("shuffle");toast(t("stormMsg"));}
   }
@@ -1239,25 +1382,26 @@ function removeGroup(ids){
 function failOverlay(msg){
   paused=true;sfx("locked");
   showOverlay("<h3>"+modeEntries()[0].name+"</h3><p>"+msg+"</p>"+
-    '<button class="aq-btn aq-btn-main" id="aq-f-undo" type="button">'+t("undo")+"</button>"+
+    (undosLeft>0&&undoStack.length?
+      '<button class="aq-btn aq-btn-main" id="aq-f-undo" type="button">'+t("undo")+"</button>":"")+
     '<button class="aq-btn" id="aq-f-restart" type="button">'+t("restart")+"</button>");
-  document.getElementById("aq-f-undo").onclick=function(){
-    paused=false;hideOverlay();undoMove();};
+  var fu=document.getElementById("aq-f-undo");
+  if(fu)fu.onclick=function(){paused=false;hideOverlay();undoMove();};
   document.getElementById("aq-f-restart").onclick=function(){
     paused=false;loadLevel(board.level);};
 }
 function noMovesOverlay(){
   if(won||celebrating)return;
   paused=true;
-  showOverlay("<h3>"+t("noMoves").split(".")[0]+".</h3><p>"+t("noMoves")+"<br>"+
-    shufflesLeft+" "+t("shufflesLeft")+"</p>"+
+  showOverlay("<h3>"+t("noMoves").split(".")[0]+".</h3>"+
+    (shufflesLeft>0?"<p>"+shufflesLeft+" "+t("shufflesLeft")+"</p>":"")+
     (shufflesLeft>0?'<button class="aq-btn aq-btn-main" id="aq-n-shuffle" type="button">'+t("shuffle")+"</button>":"")+
-    '<button class="aq-btn" id="aq-n-undo" type="button">'+t("undo")+"</button>"+
+    (undosLeft>0&&undoStack.length?'<button class="aq-btn" id="aq-n-undo" type="button">'+t("undo")+"</button>":"")+
     '<button class="aq-btn" id="aq-n-restart" type="button">'+t("restart")+"</button>");
   var sh=document.getElementById("aq-n-shuffle");
   if(sh)sh.onclick=function(){paused=false;hideOverlay();doShuffle();};
-  document.getElementById("aq-n-undo").onclick=function(){
-    paused=false;hideOverlay();undoMove();};
+  var nu=document.getElementById("aq-n-undo");
+  if(nu)nu.onclick=function(){paused=false;hideOverlay();undoMove();};
   document.getElementById("aq-n-restart").onclick=function(){
     paused=false;loadLevel(board.level);};
 }
@@ -1266,7 +1410,7 @@ function doShuffle(){
   if(shufflesLeft<=0){toast(t("noShuffle"));sfx("locked");return;}
   var re=redeal(board,state,board.level*104729+state.moves*977+shufflesLeft*31);
   if(!re){toast(t("hintNone"));return;}
-  snapshot();board.tiles=re.tiles;shufflesLeft--;selected=[];
+  snapshot();board.tiles=re.tiles;shufflesLeft--;shuffleUsed=true;selected=[];
   sfx("shuffle");render();
 }
 /* timer: runs only while actually playing (pause, overlays, win
@@ -1284,9 +1428,8 @@ setInterval(function(){
 
 function win(){
   won=true;sfx("win");
-  var parEff=board.par+parBonus;
-  var stars=(moves<=parEff+2&&elapsed<=board.parTime)?3:((moves<=parEff*1.3+6&&elapsed<=board.parTime*1.8)?2:1);
-  if(hintUsed)stars=Math.min(stars,2);
+  var stars=(moves<=board.par+(board.level<=30?2:0)&&elapsed<=board.parTime)?3:((moves<=board.par*1.2+6&&elapsed<=board.parTime*1.7)?2:1);
+  if(shuffleUsed)stars=Math.min(stars,1);else if(hintUsed||undoUsed>0)stars=Math.min(stars,2);
   var firstWin=!store.stars[board.level];
   store.stars[board.level]=Math.max(store.stars[board.level]||0,stars);
   store.wins++;if(stars===3)store.perfect++;
@@ -1298,7 +1441,7 @@ function win(){
   }
   challenge=false;
   var chestReward=null;
-  if(store.wins%5===0){chestReward={coins:40+(store.wins%3)*15,hints:1};if(store.wins%15===0)chestReward.gems=2;store.chests++;}
+  if(store.wins%5===0){chestReward={coins:55+(store.wins%3)*15};if(store.wins%15===0)chestReward.gems=2;store.chests++;}
   grant(winReward);
   if(challengeReward)grant(challengeReward);
   if(chestReward)grant(chestReward);
@@ -1394,6 +1537,7 @@ $("aq-restart").onclick=function(){if(started)loadLevel(board.level);};
 $("aq-shuffle").onclick=function(){doShuffle();};
 $("aq-hint").onclick=function(){
   if(paused||won||!started)return;
+  if(board.level>10)return; /* no hints after the learning levels */
   if(board.mode==="temple"){toast(t("hintForbidden"));sfx("locked");return;}
   if(store.hints<=0){showWallet(t("notEnough"));return;}
   var grp=findHintGroup(board,state);
