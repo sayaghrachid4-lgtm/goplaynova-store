@@ -128,43 +128,65 @@ var MODE_I18N={
 };
 function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function spec(level){
+  /* Difficulty overhaul 2026-12-18 (Rachid: too easy, help only first
+     10 levels). Bigger boards and more colours much earlier; walls
+     from level 6; locked cells kept sparse because a pre-filled cell
+     reveals part of the solution, so they are a light constraint,
+     not the difficulty driver. */
   if(level===1)return {cols:4,rows:4,colors:2,walls:0,locked:0,mode:"core"};
   if(level===2)return {cols:5,rows:5,colors:3,walls:0,locked:0,mode:"core"};
   var w=Math.floor((level-1)/30), i=(level-1)%30;
-  if(level>500){
-    /* Ultimate escalation: rectangular boards (orientation alternates
-       per world), an 11th then 12th gem colour, roughly double the
-       walls/locked cells, 11x11 finale. Solution-first generation
-       keeps every board solvable regardless of wall/locked counts. */
-    var cols,rows,colors,walls,locked;
-    if(level<=600){cols=w%2?10:9;rows=w%2?9:10;colors=10;
-      walls=16+Math.floor((level-501)/25);locked=10+Math.floor((level-501)/33);}
-    else if(level<=720){cols=10;rows=10;colors=11;
-      walls=20+Math.floor((level-601)/20);locked=13+Math.floor((level-601)/30);}
-    else if(level<=840){cols=w%2?11:10;rows=w%2?10:11;colors=11+(i>=15?1:0);
-      walls=26+Math.floor((level-721)/20);locked=17+Math.floor((level-721)/30);}
-    else{cols=11;rows=11;colors=12;
-      walls=32+Math.floor((level-841)/20);locked=21+Math.floor((level-841)/40);}
-    if(level===1000){walls=42;locked=24;}
-    var mode=modeFor(level).kind;
-    if(mode==="gates")walls=Math.ceil(walls/2);
-    if(mode==="lantern")walls=Math.max(0,walls-4);
-    return {cols:cols,rows:rows,colors:colors,walls:walls,locked:locked,mode:mode};
-  }
-  var size,colors;
-  if(level<=30){size=5+(i>=15?1:0);colors=3+(i>=10?1:0)+(i>=22?1:0);}
-  else if(level<=60){size=6+(i>=18?1:0);colors=5+(i>=15?1:0);}
-  else if(level<=120){size=7;colors=6+(i>=15?1:0);}
-  else if(level<=240){size=7+(i>=15?1:0);colors=7+(i>=15?1:0);}
-  else if(level<=360){size=8;colors=8+(i>=15?1:0);}
-  else{size=8+(level>440?1:0);colors=9+(i>=15?1:0);}
-  var walls=level<31?0:Math.min(14,2+Math.floor((level-31)/22));
-  var locked=level<121?0:Math.min(10,1+Math.floor((level-121)/45));
-  return {cols:size,rows:size,colors:Math.min(colors,10),walls:walls,locked:locked,mode:"core"};
+  var cols,rows,colors,walls,locked;
+  if(level<=5){cols=5;rows=5;colors=level<=3?3:4;walls=0;locked=0;}
+  else if(level<=10){cols=6;rows=6;colors=level<=7?4:5;walls=level-5;locked=0;}
+  else if(level<=30){cols=7;rows=7;colors=level<=17?5:(level<=24?6:7);
+    walls=3+Math.floor((level-11)/4);locked=0;}
+  else if(level<=60){cols=8;rows=8;colors=level<=45?7:8;
+    walls=8+Math.floor((level-31)/7);locked=level<45?0:2;}
+  else if(level<=120){cols=8;rows=8;colors=level<=90?8:9;
+    walls=12+Math.floor((level-61)/15);locked=2+Math.floor((level-61)/30);}
+  else if(level<=240){cols=9;rows=9;colors=level<=180?9:10;
+    walls=16+Math.floor((level-121)/20);locked=3+Math.floor((level-121)/60);}
+  else if(level<=360){cols=w%2?10:9;rows=w%2?9:10;colors=10;
+    walls=22+Math.floor((level-241)/20);locked=4+Math.floor((level-241)/60);}
+  else if(level<=500){cols=10;rows=10;colors=10;
+    walls=28+Math.floor((level-361)/23);locked=5+Math.floor((level-361)/70);}
+  else if(level<=600){cols=10;rows=10;colors=11;
+    walls=34+Math.floor((level-501)/25);locked=6+Math.floor((level-501)/50);}
+  else if(level<=720){cols=w%2?11:10;rows=w%2?10:11;colors=level<=660?11:12;
+    walls=38+Math.floor((level-601)/20);locked=7+Math.floor((level-601)/60);}
+  else if(level<=840){cols=11;rows=11;colors=12;
+    walls=44+Math.floor((level-721)/20);locked=8+Math.floor((level-721)/60);}
+  else{cols=11;rows=11;colors=12;
+    walls=50+Math.floor((level-841)/20);locked=10+Math.floor((level-841)/80);}
+  if(level===1000){walls=60;locked=12;}
+  var mode=level>500?modeFor(level).kind:"core";
+  if(mode==="gates")walls=Math.ceil(walls/2);
+  if(mode==="lantern")walls=Math.max(0,walls-4);
+  return {cols:cols,rows:rows,colors:colors,walls:walls,locked:locked,mode:mode};
 }
 function generate(level){
+  /* Difficulty: try several seeded candidates and keep the hardest
+     scoring one (endpoints far apart, no adjacent pair, balanced
+     segment lengths). Tutorial levels 1-10 stay single-candidate. */
+  var tries=level<=10?1:(level<=120?18:(level<=500?12:8));
+  var best=null,bestScore=-1e18;
+  for(var ti=0;ti<tries;ti++){
+    var cand=generateOnce(level,ti),score=0;
+    cand.endpoints.forEach(function(ep,ci){
+      var a=ep[0],b=ep[1];
+      var d=Math.abs(a%cand.cols-b%cand.cols)+Math.abs(((a/cand.cols)|0)-((b/cand.cols)|0));
+      score+=d*2+(d===1?-30:(d===2?-10:0));
+      var len=cand.solution[ci].length,avg=cand.cols*cand.rows/cand.colors;
+      score-=Math.abs(len-avg)*0.6;
+    });
+    if(score>bestScore){bestScore=score;best=cand;}
+  }
+  return best;
+}
+function generateOnce(level,salt){
   var sp=spec(level),cols=sp.cols,rows=sp.rows,n=cols*rows;
-  var rand=rng(level*2654435761+12345);
+  var rand=rng(level*2654435761+12345+salt*1013904223);
   /* snake Hamiltonian path, randomized by backbite moves */
   var path=[];
   for(var y=0;y<rows;y++){var xs=[];for(var x=0;x<cols;x++)xs.push(x);
@@ -183,15 +205,20 @@ function generate(level){
     else{path=path.slice(0,pi+1).concat(path.slice(pi+1).reverse());}
     path.forEach(function(c,i){pos[c]=i;});
   }
-  /* cut into colour segments, each length>=3 */
-  var k=sp.colors,cuts=[],remaining=n;
-  for(var s=0;s<k-1;s++){
-    var maxLen=remaining-3*(k-1-s),minLen=3;
-    var len=minLen+Math.floor(rand()*Math.max(1,(maxLen-minLen+1)));
-    if(s===0&&level<=2)len=Math.floor(n/k);
-    cuts.push(len);remaining-=len;
+  /* cut into BALANCED colour segments (2026-12-18 overhaul: the old
+     random cut left 55-65% of segments <=4 cells in later bands, so
+     most pairs were trivial and one giant path filled the rest).
+     Every segment now stays near the average length. */
+  var k=sp.colors,avg=n/k;
+  var lo=level<=10?3:Math.max(4,Math.floor(avg*0.65));
+  var hi=level<=10?n:Math.ceil(avg*1.45);
+  var cuts=[];for(var s=0;s<k;s++)cuts.push(lo);
+  var remaining=n-lo*k,guard=0;
+  while(remaining>0&&guard++<10000){
+    var idx=Math.floor(rand()*k);
+    if(cuts[idx]<hi){cuts[idx]++;remaining--;}
   }
-  cuts.push(remaining);
+  while(remaining>0){cuts[0]++;remaining--;}
   var solution=[],endpoints=[],offset=0;
   cuts.forEach(function(len,ci){
     var seg=path.slice(offset,offset+len);offset+=len;
@@ -212,8 +239,12 @@ function generate(level){
       var a=Math.min(c2,m2),b=Math.max(c2,m2);
       if(!solEdge[a+"-"+b])wallCands.push([a,b]);});}
   var walls={};
+  wallCands.sort(function(e1,e2){
+    function gemW(e){return (gemAt[e[0]]>=0?1:0)+(gemAt[e[1]]>=0?1:0);}
+    return (gemW(e1)+rand()*1.6)-(gemW(e2)+rand()*1.6);
+  });
   for(var wi=0;wi<sp.walls&&wallCands.length;wi++){
-    var wp=wallCands.splice(Math.floor(rand()*wallCands.length),1)[0];
+    var wp=wallCands.splice(Math.floor(rand()*Math.min(wallCands.length,Math.max(6,wallCands.length>>1))),1)[0];
     walls[wp[0]+"-"+wp[1]]=true;
   }
   /* locked cells: pre-filled solution cells (never gems) */
@@ -301,7 +332,7 @@ var store={level:1,unlocked:1,stars:{},muted:false,coins:50,gems:5,hints:5,strea
 try{var saved=JSON.parse(localStorage.getItem(CFG.storageKey||"gemlink")||"null");if(saved)store=Object.assign(store,saved);}catch(e){}
 function save(){try{localStorage.setItem(CFG.storageKey||"gemlink",JSON.stringify(store));}catch(e){}}
 store.level=Math.min(Math.max(1,store.level),maxLevel);
-if(CFG.preview)store.unlocked=Math.min(Math.max(1,store.unlocked),maxLevel); /* preview: win level 1 to unlock level 2; level 2 is last */
+if(CFG.preview)store.unlocked=Math.max(store.unlocked,Math.min(2,maxLevel));
 var board=null,moves=0,hintUsed=false,parBonus=0,challenge=false,undoStack=[],paused=false,started=false,won=false,celebrating=false,winTimer=null,celebrateAt=0,winHtml='',winLast=false;
 
 root.style.setProperty("--accent",(CFG.colors||{}).accent||"#ffb703");
@@ -415,15 +446,15 @@ function showWallet(msg){
   showOverlay(icon("chest","aq-big-ic")+"<h3>"+t("bonusShop")+"</h3>"+
     "<p>"+icon("coin","aq-ic-sm")+" "+store.coins+"   "+icon("gem","aq-ic-sm")+" "+store.gems+"   "+icon("hint","aq-ic-sm")+" "+store.hints+"</p>"+
     (msg?"<p>"+msg+"</p>":"")+
-    '<button class="aq-btn aq-btn-main" id="aq-buy-hints" type="button">'+icon("hint")+t("buyHints")+" · 60</button>"+
-    '<button class="aq-btn" id="aq-buy-par" type="button">'+icon("star")+t("parBonus")+" · 15</button>"+
+    ((board?board.level:store.level)<=10?'<button class="aq-btn aq-btn-main" id="aq-buy-hints" type="button">'+icon("hint")+t("buyHints")+" · 60</button>":"")+
+    ((board?board.level:store.level)<=10?'<button class="aq-btn" id="aq-buy-par" type="button">'+icon("star")+t("parBonus")+" · 15</button>":"")+
     '<button class="aq-btn" id="aq-gem-coins" type="button">'+icon("gem")+t("gemCoins")+"</button>"+
     '<button class="aq-btn" id="aq-close" type="button">'+t("close")+"</button>");
   $("aq-close").onclick=closeCard;
-  $("aq-buy-hints").onclick=function(){
+  var bh=$("aq-buy-hints");if(bh)bh.onclick=function(){
     if(store.coins<60){showWallet(t("notEnough"));return;}
     store.coins-=60;store.hints+=3;save();sfx("unlock");showWallet(t("gotHints"));};
-  $("aq-buy-par").onclick=function(){
+  var bp=$("aq-buy-par");if(bp)bp.onclick=function(){
     if(!started||won){showWallet(t("parBonusNote"));return;}
     if(parBonus>0){showWallet(t("parBonusNote"));return;}
     if(store.coins<15){showWallet(t("notEnough"));return;}
@@ -618,6 +649,9 @@ function loadLevel(level){
     cell.innerHTML=html;
     b.appendChild(cell);
   }
+  var hintBtn=$("aq-hint");if(hintBtn)hintBtn.hidden=level>10;
+  var ctrls=document.querySelector(".aq-controls");
+  if(ctrls)ctrls.classList.toggle("aq-controls-nohint",level>10);
   hideOverlay();render();
 }
 function render(){
@@ -737,8 +771,8 @@ function cellFromEvent(e){
 
 function win(){
   won=true;sfx("win");
-  var parEff=board.par+parBonus;
-  var stars=moves<=parEff+1?3:(moves<=parEff*2+2?2:1);
+  var parEff=board.par+(board.level<=10?parBonus:0);
+  var stars=moves<=parEff?3:(moves<=parEff+Math.ceil(parEff/2)?2:1);
   if(hintUsed)stars=Math.min(stars,2);
   var firstWin=!store.stars[board.level];
   store.stars[board.level]=Math.max(store.stars[board.level]||0,stars);
@@ -746,7 +780,7 @@ function win(){
   var winReward={coins:10+stars*5+(firstWin?10:0)};
   if(board.level%30===0&&firstWin)winReward.gems=3;
   var challengeReward=null;
-  if(challenge&&store.dailyDone!==todayKey()&&moves<=board.par+1){
+  if(challenge&&store.dailyDone!==todayKey()&&moves<=board.par){
     store.dailyDone=todayKey();store.dailyWins++;challengeReward={coins:30,gems:1};
   }
   challenge=false;
@@ -781,7 +815,6 @@ function celebrate(starRow,last){
     (last?'<button class="aq-btn aq-btn-main" id="aq-win-next" type="button">'+icon("play")+t("playAgain")+"</button>"
          :'<button class="aq-btn aq-btn-main" id="aq-win-next" type="button">'+icon("play")+t("next")+"</button>");
   bar.hidden=false;
-  try{bar.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
   $("aq-win-next").onclick=function(){loadLevel(last?1:board.level+1);};
   if(winTimer)clearTimeout(winTimer);
   winTimer=setTimeout(showWinCard,3000);
@@ -791,7 +824,6 @@ function showWinCard(){
   celebrating=false;if(winTimer){clearTimeout(winTimer);winTimer=null;}
   $("aq-winbar").hidden=true;root.classList.remove("aq-celebrating");
   showOverlay(winHtml);
-  try{$("aq-card").scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
   var next=$("aq-next");if(next)next.onclick=function(){loadLevel(board.level+1);};
   var again=$("aq-again");if(again)again.onclick=function(){loadLevel(winLast?1:board.level);};
 }
@@ -845,7 +877,7 @@ $("aq-fs").onclick=function(){
 $("aq-undo").onclick=function(){if(paused||won||!undoStack.length)return;var u=undoStack.pop();paths=JSON.parse(u.paths);moves=u.moves;render();};
 $("aq-restart").onclick=function(){if(started)loadLevel(board.level);};
 $("aq-hint").onclick=function(){
-  if(paused||won)return;if(store.hints<=0){showWallet(t("notEnough"));return;}
+  if(paused||won||board.level>10)return; /* hints: first 10 levels only (Rachid 2026-12-18) */if(store.hints<=0){showWallet(t("notEnough"));return;}
   var ci=-1;if(board.mode==="order"&&board.order){for(var i=0;i<board.order.length;i++)if(!pathComplete(board.order[i])){ci=board.order[i];break;}}else for(var i=0;i<board.colors;i++)if(!pathComplete(i)){ci=i;break;}
   if(ci<0)return;
   undoStack.push({paths:snapshot(),moves:moves});

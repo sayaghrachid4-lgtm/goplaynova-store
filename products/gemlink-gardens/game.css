@@ -180,3 +180,9 @@
  font-size:clamp(13px,4vw,20px);text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none}
 .gl-cell.gl-fog{opacity:.15;filter:grayscale(.75)}
 .gl-cell{transition:opacity .18s ease}
+/* 2026-12-18 audit: capsules never overflow 320-430px in any language;
+   bottom controls become 2 equal buttons once hints end (level>10) */
+.aq-stats{max-width:100%}
+.aq-stats .aq-capsule{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.aq-controls-nohint{grid-template-columns:1fr 1fr}
+.aq-controls .aq-btn{overflow:hidden;text-overflow:ellipsis}
