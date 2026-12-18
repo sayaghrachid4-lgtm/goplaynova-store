@@ -198,7 +198,7 @@ var EXTRA_I18N={
  exclusive:{en:"Ultimate exclusive",ar:"حصري Ultimate",fr:"Exclusif Ultimate",es:"Exclusivo Ultimate",pt:"Exclusivo Ultimate"},
  score:{en:"Score",ar:"النقاط",fr:"Score",es:"Puntos",pt:"Pontos"},
  target:{en:"Target",ar:"الهدف",fr:"Cible",es:"Objetivo",pt:"Alvo"},
- movesLeft:{en:"Moves left",ar:"الحركات المتبقية",fr:"Coups restants",es:"Movimientos",pt:"Jogadas"},
+ movesLeft:{en:"Moves",ar:"الحركات",fr:"Coups",es:"Turnos",pt:"Jogadas"},
  time:{en:"Time",ar:"الوقت",fr:"Temps",es:"Tiempo",pt:"Tempo"},
  gem:{en:"Gem",ar:"جوهرة",fr:"Gemme",es:"Gema",pt:"Gema"},
  shuffle:{en:"Shuffle",ar:"خلط",fr:"Mélanger",es:"Mezclar",pt:"Baralhar"},
