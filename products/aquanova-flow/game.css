@@ -128,3 +128,74 @@
 .aq-reward{color:#ffe9a8;font-weight:800}
 @media(max-width:380px){.aq-ret{font-size:11px}.aq-days{grid-template-columns:repeat(4,1fr)}}
 #aquanova-game .aq-title{color:#fff}
+
+/* Ultimate exclusives (501-1000): mode badge + tile rule overlays */
+.aq-mode{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 9px;margin:0 0 9px;padding:8px 12px;background:linear-gradient(180deg,rgba(10,36,54,.94),rgba(7,28,41,.94));border:1px solid rgba(255,183,3,.55);border-radius:16px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.aq-mode-name{background:linear-gradient(180deg,#ffd35c,var(--accent));color:#231600;font-weight:900;font-size:13.5px;padding:4px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px rgba(255,183,3,.35)}
+.aq-mode-desc{color:#eaf6fb;font-size:13px;font-weight:600;line-height:1.35}
+.aq-mode-status{background:#0d2f45;border:1px solid rgba(255,255,255,.3);color:#ffe9a8;font-weight:800;font-size:12.5px;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.aq-mode-danger{background:#5c1220!important;border-color:#ff8095!important;color:#ffd7de!important}
+#aquanova-game[data-mode]:not([data-mode=""]) .aq-board{width:min(100%,440px,max(148px,calc((100dvh - 350px)*var(--board-ratio,0.75))))}
+#aquanova-game:fullscreen[data-mode]:not([data-mode=""]) .aq-board{width:min(96vw,calc((100dvh - 270px)*var(--board-ratio,0.8)),520px)}
+.aq-oneway{position:absolute;inset:0;margin:auto;width:36%;height:36%;z-index:2;pointer-events:none;background:linear-gradient(180deg,#ffe29a,#ffb703);clip-path:polygon(50% 0,92% 52%,64% 52%,64% 100%,36% 100%,36% 52%,8% 52%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.65));transition:transform .18s ease;opacity:.96}
+.aq-cell.wet .aq-oneway{background:linear-gradient(180deg,#b8f1ff,#22c3ee)}
+.aq-frost{position:absolute;inset:2%;z-index:2;pointer-events:none;border-radius:16%;background:linear-gradient(135deg,rgba(205,242,255,.62),rgba(130,205,255,.28) 55%,rgba(205,242,255,.5));border:2px solid rgba(230,248,255,.95);box-shadow:inset 0 0 14px rgba(190,235,255,.8)}
+.aq-frost-num{position:absolute;top:3%;inset-inline-start:3%;z-index:3;pointer-events:none;min-width:22px;height:22px;line-height:22px;padding:0 4px;text-align:center;background:#0b3d5c;color:#dff4ff;border:2px solid #b8e6ff;border-radius:999px;font-weight:900;font-size:13px;box-shadow:0 3px 7px rgba(0,0,0,.5)}
+.aq-cell.thawed .aq-frost{display:none}
+.aq-cell.thawed .aq-frost-num{background:#0c5c34;border-color:#7ee2a8;color:#e2ffec}
+.aq-leak{position:absolute;inset:4%;z-index:2;pointer-events:none;border-radius:18%;border:3px dashed rgba(255,96,96,.95);box-shadow:inset 0 0 10px rgba(255,96,96,.35)}
+.aq-leak::after{content:"";position:absolute;top:-7px;inset-inline-end:-5px;width:13px;height:13px;background:#38bdf8;border:2px solid #e0f2fe;border-radius:0 50% 50% 50%;transform:rotate(45deg)}
+.aq-cell.sealed .aq-leak{border:3px solid rgba(126,226,168,.95);box-shadow:inset 0 0 10px rgba(126,226,168,.35)}
+.aq-cell.sealed .aq-leak::after{display:none}
+.aq-echo{position:absolute;top:2%;inset-inline-end:2%;z-index:3;pointer-events:none;width:24px;height:24px;line-height:22px;text-align:center;border-radius:50%;border:2px solid #fff;color:#fff;font-size:13px;font-weight:900;box-shadow:0 3px 7px rgba(0,0,0,.55)}
+.aq-echo-0{background:#e63946}.aq-echo-1{background:#7c3aed}.aq-echo-2{background:#f59e0b}
+.aq-echo-3{background:#059669}.aq-echo-4{background:#2563eb}.aq-echo-5{background:#db2777}
+.aq-echo-6{background:#0891b2}.aq-echo-7{background:#65a30d}.aq-echo-8{background:#9333ea}
+.aq-color-ring{position:absolute;inset:3%;z-index:2;pointer-events:none;border-radius:50%}
+.aq-color-0 .aq-color-ring{border:4px solid #38bdf8;box-shadow:0 0 12px rgba(56,189,248,.75),inset 0 0 12px rgba(56,189,248,.4)}
+.aq-color-1 .aq-color-ring{border:4px solid #fb7185;box-shadow:0 0 12px rgba(251,113,133,.75),inset 0 0 12px rgba(251,113,133,.4)}
+.aq-cell.wet-a .aq-pipe{filter:saturate(1.25) brightness(1.12) hue-rotate(var(--hue,0deg)) drop-shadow(0 0 7px rgba(56,189,248,.95))}
+.aq-cell.wet-b .aq-pipe{filter:saturate(1.25) brightness(1.12) hue-rotate(var(--hue,0deg)) drop-shadow(0 0 7px rgba(251,113,133,.95))}
+.aq-cell.wet-a.wet-b .aq-pipe{filter:saturate(1.35) brightness(1.18) hue-rotate(var(--hue,0deg)) drop-shadow(0 0 9px rgba(192,132,252,1))}
+@keyframes aqShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.aq-cell.shake{animation:aqShake .22s ease 2}
+@media (max-width:380px){.aq-mode{padding:7px 9px}.aq-mode-desc{font-size:12px}.aq-mode-name{font-size:12.5px}.aq-echo{width:20px;height:20px;line-height:18px;font-size:11px}.aq-frost-num{min-width:19px;height:19px;line-height:19px;font-size:11.5px}}
+@media (max-width:300px){.aq-mode-desc{display:none}.aq-mode{margin-bottom:6px;padding:6px 8px}}
+
+/* Difficulty overhaul (2026-12-18): hint locked after level 10, leak
+   capsule, compact rule chip, capsule clipping guards 320-430px */
+.aq-hint-locked{opacity:.55;filter:grayscale(.7)}
+.aq-leaks-ok{color:#7ee2a8!important;border-color:rgba(126,226,168,.6)!important}
+.aq-capsule{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.aq-stats{flex-wrap:nowrap}
+#aq-world{flex:1 1 auto;text-align:center}
+#aq-flow,#aq-moves,.aq-wallet{flex:0 0 auto}
+.aq-mode{padding:5px 9px;margin-bottom:7px;flex-wrap:nowrap}
+button.aq-mode-name{border:0;cursor:pointer;font-family:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.aq-mode-status{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.aq-controls .aq-btn{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:430px){
+ .aq-stats{gap:5px}
+ .aq-capsule{font-size:12.5px;padding:6px 8px}
+ .aq-mode{gap:6px;padding:5px 7px}
+ .aq-mode-name{font-size:12px;padding:4px 9px}
+ .aq-mode-status{font-size:11.5px;padding:3px 7px}
+}
+@media (max-width:340px){
+ .aq-capsule{font-size:11.5px;padding:5px 6px}
+ #aq-world{display:none}
+ .aq-controls .aq-btn{font-size:11px}
+}
+@media (max-width:430px){#aq-world{display:none}}
+@media (max-width:360px){
+ .aq-level{font-size:13px;padding:6px 6px}
+ .aq-mode{flex-wrap:wrap}
+ button.aq-mode-name{white-space:normal;text-align:center;line-height:1.25}
+ .aq-mode-status{white-space:normal;text-align:center;line-height:1.25}
+}
+@media (max-width:360px){
+ .aq-top{gap:5px}
+ .aq-icon{flex-basis:38px;height:38px}
+ .aq-icon .aq-ic{width:38px;height:38px}
+ .aq-level{font-size:12px}
+}
