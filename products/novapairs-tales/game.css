@@ -265,6 +265,28 @@
  .aq-stats .aq-capsule{font-size:10.5px;padding:4px 6px}
  #aq-time{display:none}.ns-target{width:34px;height:34px}
  .aq-controls4 .aq-btn{font-size:9.5px;padding:6px 1px;min-height:46px}}
+/* difficulty overhaul: clean capsules + solo restart row + tint */
+.aq-stats .aq-capsule{min-width:0;white-space:nowrap;overflow:hidden;
+ text-overflow:ellipsis}
+.aq-stats .aq-wallet{flex:0 1 auto}
+.np-danger{color:#ffb3ab!important;border-color:rgba(255,90,80,.8)!important}
+.aq-controls4.np-solo{grid-template-columns:minmax(0,220px);
+ justify-content:center}
+.np-card.np-tint .np-face img{filter:saturate(.62) brightness(1.05)
+ contrast(.92)}
+@media(max-width:380px){
+ .aq-top{gap:4px}
+ .aq-top .aq-icon{flex:0 1 34px;height:34px;min-width:30px}
+ .aq-top .aq-icon .aq-ic{width:32px;height:32px}
+ .aq-level{min-width:0;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;font-size:13.5px;padding:6px 6px}}
+
+/* numeric capsules always LTR (RTL bidi reversed 0/8 -> 8/0) */
+#aq-flow,#aq-moves,#aq-time{direction:ltr;unicode-bidi:isolate}
+@media(max-width:380px){
+ .ns-target{width:34px;height:34px;flex:0 0 34px}
+ .aq-stats{gap:3px}.aq-stats .aq-capsule{font-size:11px;padding:5px 6px}
+ .aq-stats .aq-wallet .aq-ic-sm{width:14px;height:14px}}
 
 .ns-help-btn{font-size:21px;font-weight:900;color:#ffe9a8;
  background:rgba(6,20,34,.85);border:1.5px solid rgba(255,183,3,.6);

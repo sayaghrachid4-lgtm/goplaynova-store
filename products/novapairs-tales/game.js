@@ -5,8 +5,9 @@
    open or side-by-side identical; src/verify_levels.js proves all
    1000 levels winnable under each level's exact rules (locked /
    frozen / golden-last / budget included) with a perfect-memory
-   solver. Innovation every 30 levels (12 specials), grid grows
-   3x2 -> 6x6. ULTIMATE EXCLUSIVES (501-1000): exactly 250 classic
+   solver. Difficulty overhaul 2026-12-18: help only in levels 1-10,
+   mistake budget on every level from 11, grid 3x2 -> 6x8, combined
+   specials (fog/frozen/key/shuffle/golden-last/mirror/swift/timed). ULTIMATE EXCLUSIVES (501-1000): exactly 250 classic
    core + 250 exclusive chunks of 5-10, 8 modes with real rule
    changes, named+explained in 5 languages in the intro card.
    Worlds 18-34 reuse the 17 artworks/music under distinct hues
@@ -68,23 +69,67 @@ function modeForLevel(level){
   }
   return "core";
 }
-var SPECIALS=["peek","golden","combo","timed","fog","frozen",
-  "keylock","shuffle","mirror","chain","stars","swift"];
+var SPECIALS=["fog","frozen","keylock","shuffle","goldenlast",
+  "mirror","swift","timed"];
+/* Difficulty overhaul (Rachid 2026-12-18): hints/peek/undo/help only
+   in the first 10 levels; from 11 a tight mistake budget on EVERY
+   level, bigger grids earlier (6x8 from 401), faster flip-back,
+   combined specials, similar category-cluster faces from 121 and a
+   desaturating tint from 401. No peek/chain reveal specials. */
+var COMBOS=[["fog","frozen","shuffle"],["keylock","mirror","swift"],
+  ["goldenlast","fog","timed"],["shuffle","frozen","keylock"],
+  ["mirror","fog","swift"],["timed","goldenlast","frozen"],
+  ["keylock","shuffle","fog"],["swift","mirror","goldenlast"]];
 function specialsForLevel(level){
-  if(level<=30)return [];
-  var block=Math.floor((level-1)/30);
-  if(block<=12)return [SPECIALS[block-1]];
-  var a=SPECIALS[(block-13)%12],b=SPECIALS[(block-7)%12];
-  return a===b?[a]:[a,b];
+  if(level<=10)return [];
+  if(level<=30)return ["fog"];
+  if(level<=60)return ["frozen"];
+  if(level<=90)return ["keylock"];
+  if(level<=120)return ["shuffle"];
+  if(level<=150)return ["goldenlast","fog"];
+  if(level<=180)return ["mirror","frozen"];
+  if(level<=210)return ["swift","keylock"];
+  if(level<=240)return ["timed","shuffle"];
+  if(level<=270)return ["fog","frozen","keylock"];
+  if(level<=300)return ["shuffle","goldenlast","mirror"];
+  if(level<=330)return ["swift","fog","frozen"];
+  if(level<=360)return ["timed","keylock","shuffle"];
+  if(level<=390)return ["mirror","fog","goldenlast"];
+  if(level<=420)return ["frozen","shuffle","swift"];
+  if(level<=450)return ["keylock","fog","timed"];
+  if(level<=480)return ["goldenlast","frozen","shuffle"];
+  if(level<=500)return ["mirror","swift","keylock","fog"];
+  return COMBOS[Math.floor((level-501)/30)%COMBOS.length].slice();
 }
 function gridForLevel(level){
   if(level===1)return {cols:3,rows:2};
-  if(level<=10)return {cols:4,rows:3};
-  if(level<=30)return {cols:4,rows:4};
-  if(level<=90)return {cols:5,rows:4};
-  if(level<=180)return {cols:6,rows:4};
-  if(level<=300)return {cols:6,rows:5};
-  return {cols:6,rows:6};
+  if(level<=5)return {cols:4,rows:3};
+  if(level<=10)return {cols:4,rows:4};
+  if(level<=30)return {cols:5,rows:4};
+  if(level<=60)return {cols:6,rows:4};
+  if(level<=120)return {cols:6,rows:5};
+  if(level<=240)return {cols:6,rows:6};
+  if(level<=400)return {cols:6,rows:7};
+  return {cols:6,rows:8};
+}
+function budgetFor(level,pairs,mode){
+  if(level<=10)return 0;
+  /* ratios vs perfect-memory expectation ~0.59x pairs (MC 8k/band:
+     24 pairs mean 14.2, p80 15, p95 16): late budget sits at/below
+     the perfect-memory mean BEFORE fog/frozen/key/shuffle pressure;
+     deterministic layout means retries teach positions, so a tight
+     budget is hard but always eventually winnable. */
+  var r=level<=30?0.80:level<=60?0.75:level<=120?0.70:
+    level<=240?0.67:level<=400?0.64:level<=500?0.62:
+    mode==="budget"?0.50:mode==="temple"?0.52:mode==="storm"?0.60:
+    mode==="core"?0.60:0.58;
+  return Math.ceil(pairs*r);
+}
+function flipMsFor(level,mode){
+  var ms=level<=10?950:level<=30?800:level<=60?700:level<=120?620:
+    level<=240?540:level<=400?470:level<=500?430:400;
+  if(mode==="temple")ms=Math.round(ms*0.8);
+  return ms;
 }
 var MODE_I18N={
  core:{en:["Classic Pairs","Tap a card — it flips. Tap a second card: the same picture stays open. Match every pair!"],
@@ -97,7 +142,7 @@ var MODE_I18N={
   fr:["Paires clé et verrou","Exclusif : les paires enchaînées restent verrouillées jusqu'à trouver leur paire clé brillante."],
   es:["Parejas llave y candado","Exclusivo: las parejas encadenadas quedan bloqueadas hasta encontrar su pareja llave brillante."],
   pt:["Pares chave e cadeado","Exclusivo: os pares acorrentados ficam bloqueados até encontrares o par chave brilhante."]},
- storm:{en:["Shuffle Storm","Exclusive: after every 3 mistakes, the storm shuffles all closed cards!"],
+ storm:{en:["Shuffle Storm","Exclusive: after every 3 mistakes, the storm shuffles all closed cards — and mistakes still count!"],
   ar:["عاصفة الخلط","حصري: بعد كل 3 أخطاء، تخلط العاصفة كل البطاقات المغلقة!"],
   fr:["Tempête de mélange","Exclusif : après 3 erreurs, la tempête mélange toutes les cartes fermées !"],
   es:["Tormenta mezcladora","Exclusivo: tras 3 errores, la tormenta mezcla todas las cartas cerradas."],
@@ -107,13 +152,13 @@ var MODE_I18N={
   fr:["Paires gelées","Exclusif : les paires glacées sont gelées. Chaque paire trouvée en dégèle une."],
   es:["Parejas congeladas","Exclusivo: las parejas heladas están congeladas. Cada pareja encontrada descongela una."],
   pt:["Pares congelados","Exclusivo: os pares gelados estão congelados. Cada par encontrado descongela um."]},
- fog:{en:["Fog Cards","Exclusive: fog covers the board — wrong cards flip back fast and hints sleep. Remember quickly!"],
-  ar:["بطاقات الضباب","حصري: الضباب يغطي اللوحة — البطاقات الخاطئة تنقلب بسرعة والتلميحات نائمة. تذكّر بسرعة!"],
+ fog:{en:["Fog Cards","Exclusive: fog covers the whole board — wrong cards flip back very fast. Remember quickly!"],
+  ar:["بطاقات الضباب","حصري: الضباب يغطي اللوحة كلها — البطاقات الخاطئة تنقلب بسرعة كبيرة. تذكّر بسرعة!"],
   fr:["Cartes de brouillard","Exclusif : le brouillard couvre le plateau — les erreurs se referment vite et les indices dorment. Mémorise vite !"],
   es:["Cartas de niebla","Exclusivo: la niebla cubre el tablero — los errores se cierran rápido y las pistas duermen. ¡Recuerda rápido!"],
   pt:["Cartas de nevoeiro","Exclusivo: o nevoeiro cobre o tabuleiro — os erros fecham rápido e as dicas dormem. Memoriza depressa!"]},
- budget:{en:["Mistake Budget","Exclusive: match every pair with at most {n} mistakes. Think before you tap!"],
-  ar:["ميزانية الأخطاء","حصري: طابق كل الأزواج بـ{n} أخطاء كحد أقصى. فكّر قبل أن تلمس!"],
+ budget:{en:["Mistake Budget","Exclusive: a brutal budget — at most {n} mistakes for the whole board. Think before you tap!"],
+  ar:["ميزانية الأخطاء","حصري: ميزانية قاسية — {n} أخطاء كحد أقصى للوحة كلها. فكّر قبل أن تلمس!"],
   fr:["Budget d'erreurs","Exclusif : trouve toutes les paires avec {n} erreurs maximum. Réfléchis avant de toucher !"],
   es:["Presupuesto de errores","Exclusivo: encuentra todas las parejas con {n} errores como máximo. ¡Piensa antes de tocar!"],
   pt:["Orçamento de erros","Exclusivo: encontra todos os pares com {n} erros no máximo. Pensa antes de tocar!"]},
@@ -127,73 +172,53 @@ var MODE_I18N={
   fr:["Paire dorée en dernier","Exclusif : la paire dorée refuse de se retourner jusqu'à être la seule restante. Garde-la pour la fin !"],
   es:["Pareja dorada al final","Exclusivo: la pareja dorada se niega a voltearse hasta ser la única que queda. ¡Déjala para el final!"],
   pt:["Par dourado por último","Exclusivo: o par dourado recusa virar até ser o único restante. Deixa-o para o fim!"]},
- temple:{en:["No-Peek Temple","Exclusive: no peeks and no hints in this temple. Your memory alone!"],
-  ar:["معبد بلا نظرات","حصري: لا نظرات ولا تلميحات في هذا المعبد. ذاكرتك وحدها!"],
-  fr:["Temple sans regard","Exclusif : pas d'aperçu ni d'indices dans ce temple. Ta mémoire seule !"],
-  es:["Templo sin vistazos","Exclusivo: sin vistazos ni pistas en este templo. ¡Solo tu memoria!"],
-  pt:["Templo sem espreitadelas","Exclusivo: sem espreitadelas nem dicas neste templo. Só a tua memória!"]}
+ temple:{en:["No-Peek Temple","Exclusive: the temple is faster and tighter — cards flip back sooner, the mistake budget is smaller, and time runs out. Your memory alone!"],
+  ar:["معبد بلا نظرات","حصري: المعبد أسرع وأضيق — البطاقات تنقلب أبكر، وميزانية الأخطاء أصغر، والوقت ينفد. ذاكرتك وحدها!"],
+  fr:["Temple sans regard","Exclusif : le temple est plus rapide et plus strict — retour plus tôt, budget d'erreurs réduit, temps limité. Ta mémoire seule !"],
+  es:["Templo sin vistazos","Exclusivo: el templo es más rápido y estricto — volteo antes, presupuesto menor y tiempo limitado. ¡Solo tu memoria!"],
+  pt:["Templo sem espreitadelas","Exclusivo: o templo é mais rápido e apertado — vira mais cedo, orçamento menor e tempo limitado. Só a tua memória!"]}
 };
 var SPECIAL_I18N={
- peek:{en:["Peek Preview","New: all cards show themselves for a few seconds at the start. Memorize!"],
-  ar:["معاينة خاطفة","جديد: كل البطاقات تظهر لثوانٍ في البداية. احفظ أماكنها!"],
-  fr:["Aperçu éclair","Nouveau : toutes les cartes se montrent quelques secondes au début. Mémorise !"],
-  es:["Vista previa","Nuevo: todas las cartas se muestran unos segundos al empezar. ¡Memoriza!"],
-  pt:["Espreitadela inicial","Novo: todas as cartas mostram-se por segundos no início. Memoriza!"]},
- golden:{en:["Golden Pair","New: one golden pair pays bonus coins when matched."],
-  ar:["الزوج الذهبي","جديد: زوج ذهبي واحد يمنح عملات إضافية عند مطابقته."],
-  fr:["Paire dorée","Nouveau : une paire dorée donne des pièces bonus."],
-  es:["Pareja dorada","Nuevo: una pareja dorada da monedas extra."],
-  pt:["Par dourado","Novo: um par dourado dá moedas bónus."]},
- combo:{en:["Combo Chain","New: match pairs one after another without a mistake to build a coin combo."],
-  ar:["سلسلة الكومبو","جديد: طابق الأزواج تباعا بلا خطأ لبناء كومبو عملات."],
-  fr:["Chaîne combo","Nouveau : enchaîne les paires sans erreur pour un combo de pièces."],
-  es:["Cadena combo","Nuevo: encadena parejas sin error para un combo de monedas."],
-  pt:["Cadeia combo","Novo: encadeia pares sem erro para um combo de moedas."]},
- timed:{en:["Timed Stars","New: beat the par time for bonus coins."],
-  ar:["نجوم الوقت","جديد: تغلب على وقت المعدل لعملات إضافية."],
-  fr:["Étoiles chronométrées","Nouveau : bats le temps par pour des pièces bonus."],
-  es:["Estrellas con tiempo","Nuevo: supera el tiempo par para monedas extra."],
-  pt:["Estrelas com tempo","Novo: vence o tempo par para moedas bónus."]},
- fog:{en:["Fog Cards","New: foggy cards flip back faster after a mistake. Watch closely!"],
-  ar:["بطاقات الضباب","جديد: البطاقات الضبابية تنقلب أسرع بعد الخطأ. راقب جيدا!"],
-  fr:["Cartes de brouillard","Nouveau : les cartes brumeuses se referment plus vite après une erreur. Observe bien !"],
-  es:["Cartas de niebla","Nuevo: las cartas de niebla se cierran más rápido tras un error. ¡Observa bien!"],
-  pt:["Cartas de nevoeiro","Novo: as cartas de nevoeiro fecham mais rápido após um erro. Observa bem!"]},
- frozen:{en:["Frozen Pair","New: one icy pair is frozen until you match another pair."],
-  ar:["الزوج المتجمد","جديد: زوج جليدي واحد متجمد حتى تطابق زوجا آخر."],
-  fr:["Paire gelée","Nouveau : une paire glacée est gelée jusqu'à trouver une autre paire."],
-  es:["Pareja congelada","Nuevo: una pareja helada está congelada hasta encontrar otra pareja."],
-  pt:["Par congelado","Novo: um par gelado está congelado até encontrares outro par."]},
- keylock:{en:["Key & Locked Pair","New: the chained pair opens only after you match the glowing key pair."],
-  ar:["زوج المفتاح والقفل","جديد: الزوج المسلّل ينفتح فقط بعد مطابقة زوج المفتاح المتوهج."],
-  fr:["Paire clé et verrou","Nouveau : la paire enchaînée s'ouvre après la paire clé brillante."],
-  es:["Pareja llave y candado","Nuevo: la pareja encadenada se abre tras la pareja llave brillante."],
-  pt:["Par chave e cadeado","Novo: o par acorrentado abre após o par chave brilhante."]},
- shuffle:{en:["Shuffle Breeze","New: after every 5 mistakes, closed cards shuffle places."],
-  ar:["نسيم الخلط","جديد: بعد كل 5 أخطاء، البطاقات المغلقة تبدّل أماكنها."],
-  fr:["Brise de mélange","Nouveau : après 5 erreurs, les cartes fermées changent de place."],
-  es:["Brisa mezcladora","Nuevo: tras 5 errores, las cartas cerradas cambian de sitio."],
-  pt:["Brisa de baralhar","Novo: após 5 erros, as cartas fechadas trocam de sítio."]},
- mirror:{en:["Mirror Pictures","New: every picture is mirrored. Same picture still matches!"],
-  ar:["الصور المعكوسة","جديد: كل صورة معكوسة كالمرآة. الصورة نفسها تبقى مطابقة!"],
-  fr:["Images miroir","Nouveau : chaque image est en miroir. La même image correspond toujours !"],
-  es:["Imágenes espejo","Nuevo: cada imagen está en espejo. ¡La misma imagen sigue coincidiendo!"],
-  pt:["Imagens espelho","Novo: cada imagem está em espelho. A mesma imagem continua a combinar!"]},
- chain:{en:["Chain Glow","New: every match makes one hidden pair glow for a moment."],
-  ar:["توهج السلسلة","جديد: كل مطابقة تجعل زوجا مخفيا يتوهج لحظة."],
-  fr:["Lueur en chaîne","Nouveau : chaque paire trouvée fait briller une paire cachée un instant."],
-  es:["Brillo en cadena","Nuevo: cada pareja encontrada hace brillar una pareja oculta un momento."],
-  pt:["Brilho em cadeia","Novo: cada par encontrado faz brilhar um par escondido por um momento."]},
- stars:{en:["Star Pairs","New: star pairs pay bonus coins when matched."],
-  ar:["أزواج النجوم","جديد: أزواج النجوم تمنح عملات إضافية عند مطابقتها."],
-  fr:["Paires étoile","Nouveau : les paires étoile donnent des pièces bonus."],
-  es:["Parejas estrella","Nuevo: las parejas estrella dan monedas extra."],
-  pt:["Pares estrela","Novo: os pares estrela dão moedas bónus."]},
- swift:{en:["Swift Flip","New: wrong cards flip back quickly — speed earns bonus coins."],
-  ar:["الانقلاب السريع","جديد: البطاقات الخاطئة تنقلب بسرعة — السرعة تمنح عملات إضافية."],
-  fr:["Retour rapide","Nouveau : les erreurs se referment vite — la vitesse donne des pièces bonus."],
-  es:["Volteo rápido","Nuevo: los errores se cierran rápido — la velocidad da monedas extra."],
-  pt:["Virar rápido","Novo: os erros fecham rápido — a velocidade dá moedas bónus."]}
+ fog:{en:["Fog Cards","Foggy cards flip back much faster after a mistake. Watch closely!"],
+  ar:["بطاقات الضباب","البطاقات الضبابية تنقلب أسرع بكثير بعد الخطأ. راقب جيدا!"],
+  fr:["Cartes de brouillard","Les cartes brumeuses se referment bien plus vite après une erreur. Observe bien !"],
+  es:["Cartas de niebla","Las cartas de niebla se cierran mucho más rápido tras un error. ¡Observa bien!"],
+  pt:["Cartas de nevoeiro","As cartas de nevoeiro fecham muito mais rápido após um erro. Observa bem!"]},
+ frozen:{en:["Frozen Pairs","Icy pairs are frozen solid. Each pair you match thaws one frozen pair."],
+  ar:["الأزواج المتجمدة","الأزواج الجليدية متجمدة تماما. كل زوج تطابقه يذيب زوجا متجمدا."],
+  fr:["Paires gelées","Les paires glacées sont gelées. Chaque paire trouvée en dégèle une."],
+  es:["Parejas congeladas","Las parejas heladas están congeladas. Cada pareja encontrada descongela una."],
+  pt:["Pares congelados","Os pares gelados estão congelados. Cada par encontrado descongela um."]},
+ keylock:{en:["Key & Locked Pairs","Chained pairs open only after you match their glowing key pair."],
+  ar:["أزواج المفتاح والقفل","الأزواج المسلّلة تنفتح فقط بعد مطابقة زوج مفتاحها المتوهج."],
+  fr:["Paires clé et verrou","Les paires enchaînées s'ouvrent après leur paire clé brillante."],
+  es:["Parejas llave y candado","Las parejas encadenadas se abren tras su pareja llave brillante."],
+  pt:["Pares chave e cadeado","Os pares acorrentados abrem após o seu par chave brilhante."]},
+ shuffle:{en:["Shuffle Breeze","After every few mistakes, all closed cards shuffle places."],
+  ar:["نسيم الخلط","بعد كل بضعة أخطاء، كل البطاقات المغلقة تبدّل أماكنها."],
+  fr:["Brise de mélange","Après quelques erreurs, toutes les cartes fermées changent de place."],
+  es:["Brisa mezcladora","Tras unos pocos errores, todas las cartas cerradas cambian de sitio."],
+  pt:["Brisa de baralhar","Após alguns erros, todas as cartas fechadas trocam de sítio."]},
+ goldenlast:{en:["Golden Pair Last","The golden pair refuses to flip until it is the only pair left. Save it for last!"],
+  ar:["الزوج الذهبي أخيرا","الزوج الذهبي يرفض الانقلاب حتى يبقى الزوج الوحيد. اتركه للأخير!"],
+  fr:["Paire dorée en dernier","La paire dorée refuse de se retourner jusqu'à être la seule restante. Garde-la pour la fin !"],
+  es:["Pareja dorada al final","La pareja dorada se niega a voltearse hasta ser la única que queda. ¡Déjala para el final!"],
+  pt:["Par dourado por último","O par dourado recusa virar até ser o único restante. Deixa-o para o fim!"]},
+ mirror:{en:["Mirror Pictures","Every picture is mirrored. Same picture still matches!"],
+  ar:["الصور المعكوسة","كل صورة معكوسة كالمرآة. الصورة نفسها تبقى مطابقة!"],
+  fr:["Images miroir","Chaque image est en miroir. La même image correspond toujours !"],
+  es:["Imágenes espejo","Cada imagen está en espejo. ¡La misma imagen sigue coincidiendo!"],
+  pt:["Imagens espelho","Cada imagem está em espelho. A mesma imagem continua a combinar!"]},
+ swift:{en:["Swift Flip","Wrong cards flip back very quickly — and the clock runs out. Speed and memory!"],
+  ar:["الانقلاب السريع","البطاقات الخاطئة تنقلب بسرعة كبيرة — والوقت ينفد. سرعة وذاكرة!"],
+  fr:["Retour rapide","Les erreurs se referment très vite — et le temps s'écoule. Vitesse et mémoire !"],
+  es:["Volteo rápido","Los errores se cierran muy rápido — y el tiempo se agota. ¡Velocidad y memoria!"],
+  pt:["Virar rápido","Os erros fecham muito rápido — e o tempo acaba. Velocidade e memória!"]},
+ timed:{en:["Timed Stars","Finish before the clock runs out, or the level fails."],
+  ar:["نجوم الوقت","أنهِ قبل نفاد الوقت، وإلا فشل المستوى."],
+  fr:["Étoiles chronométrées","Termine avant la fin du temps, sinon le niveau échoue."],
+  es:["Estrellas con tiempo","Termina antes de que se acabe el tiempo o el nivel falla."],
+  pt:["Estrelas com tempo","Termina antes de o tempo acabar, ou o nível falha."]}
 };
 var EXTRA_I18N={
  exclusive:{en:"Ultimate exclusive",ar:"حصري Ultimate",fr:"Exclusif Ultimate",es:"Exclusivo Ultimate",pt:"Exclusivo Ultimate"},
@@ -243,14 +268,37 @@ var EXTRA_I18N={
   ar:"أخطاء كثيرة! لم تُطابق كل الأزواج بعد.",fr:"Trop d'erreurs ! Toutes les paires ne sont pas encore trouvées.",
   es:"¡Demasiados errores! Aún no están todas las parejas.",pt:"Erros a mais! Ainda não estão todos os pares."},
  tryAgain:{en:"Try again",ar:"حاول مجددا",fr:"Réessayer",es:"Intentar de nuevo",pt:"Tentar outra vez"},
- hintForbidden:{en:"No hints here.",ar:"لا تلميحات هنا.",fr:"Pas d'indices ici.",
-  es:"Sin pistas aquí.",pt:"Sem dicas aqui."},
+ hintForbidden:{en:"Hints only help in the first 10 levels.",ar:"التلميحات تساعد فقط في المستويات العشرة الأولى.",fr:"Les indices n'aident que dans les 10 premiers niveaux.",
+  es:"Las pistas solo ayudan en los 10 primeros niveles.",pt:"As dicas só ajudam nos 10 primeiros níveis."},
  hintNone:{en:"No hint right now.",ar:"لا تلميح الآن.",fr:"Pas d'indice pour le moment.",
   es:"Sin pista por ahora.",pt:"Sem dica por agora."},
- peekForbidden:{en:"No peeks here.",ar:"لا نظرات هنا.",fr:"Pas d'aperçu ici.",
-  es:"Sin vistazos aquí.",pt:"Sem espreitadelas aqui."},
+ peekForbidden:{en:"Peeks only help in the first 10 levels.",ar:"النظرات تساعد فقط في المستويات العشرة الأولى.",fr:"Les aperçus n'aident que dans les 10 premiers niveaux.",
+  es:"Los vistazos solo ayudan en los 10 primeros niveles.",pt:"As espreitadelas só ajudam nos 10 primeiros níveis."},
  noPeek:{en:"No peeks left.",ar:"لا نظرات متبقية.",fr:"Plus de regards.",es:"Sin vistazos restantes.",pt:"Sem espreitadelas."},
  peeksLeft:{en:"Peeks left",ar:"النظرات المتبقية",fr:"Regards restants",es:"Vistas restantes",pt:"Espreitadelas restantes"},
+ budgetLine:{en:"Mistake budget: at most {n} mistakes, or the level fails.",
+  ar:"ميزانية الأخطاء: {n} أخطاء كحد أقصى، وإلا فشل المستوى.",
+  fr:"Budget d'erreurs : {n} erreurs maximum, sinon le niveau échoue.",
+  es:"Presupuesto de errores: {n} errores como máximo o el nivel falla.",
+  pt:"Orçamento de erros: {n} erros no máximo, ou o nível falha."},
+ noHelpLine:{en:"No hints, no peeks, no undo from level 11 — your memory alone.",
+  ar:"لا تلميحات ولا نظرات ولا تراجع من المستوى 11 — ذاكرتك وحدها.",
+  fr:"Pas d'indices, pas d'aperçu, pas d'annulation dès le niveau 11 — ta mémoire seule.",
+  es:"Sin pistas, sin vistazos y sin deshacer desde el nivel 11 — solo tu memoria.",
+  pt:"Sem dicas, sem espreitadelas e sem anular desde o nível 11 — só a tua memória."},
+ timeLine:{en:"Time limit: {n} seconds.",
+  ar:"حد الوقت: {n} ثانية.",fr:"Temps limite : {n} secondes.",
+  es:"Tiempo límite: {n} segundos.",pt:"Tempo limite: {n} segundos."},
+ timeFail:{en:"Time is up! The pairs are not all matched yet.",
+  ar:"انتهى الوقت! لم تُطابق كل الأزواج بعد.",
+  fr:"Temps écoulé ! Toutes les paires ne sont pas encore trouvées.",
+  es:"¡Se acabó el tiempo! Aún no están todas las parejas.",
+  pt:"O tempo acabou! Ainda não estão todos os pares."},
+ undoForbidden:{en:"Undo only helps in the first 10 levels.",
+  ar:"التراجع يساعد فقط في المستويات العشرة الأولى.",
+  fr:"L'annulation n'aide que dans les 10 premiers niveaux.",
+  es:"Deshacer solo ayuda en los 10 primeros niveles.",
+  pt:"Anular só ajuda nos 10 primeiros níveis."},
  notEnough:{en:"Not enough — win levels or claim your daily gift.",
   ar:"لا يكفي — افُز بالمستويات أو استلم هديتك اليومية.",
   fr:"Pas assez — gagne des niveaux ou réclame ton cadeau du jour.",
@@ -262,9 +310,13 @@ function generate(level){
   var g=gridForLevel(level),cols=g.cols,rows=g.rows,pairs=cols*rows/2;
   var mode=modeForLevel(level),specials=specialsForLevel(level);
   var rand=rng((level*2654435761^0x85EBCA6B)>>>0);
-  /* distinct faces per level, rotating through the 36 by world */
+  /* distinct faces per level, rotating through the 36 by world;
+     from 121 consecutive ids = same category rows (animals, treats,
+     symbols...) so faces look alike; from 401 a desaturating tint
+     (board.tint) pulls their colours closer still. */
   var start=((world%17)*5+level)%36,faces=[],i;
-  for(i=0;i<pairs;i++)faces.push(((start+i*7)%36)+1);
+  var step=level>=121?1:7;
+  for(i=0;i<pairs;i++)faces.push(((start+i*step)%36)+1);
   /* layout: each face exactly twice, no identical neighbours */
   var layout=null,guard=0;
   while(!layout&&guard++<300){
@@ -279,30 +331,44 @@ function generate(level){
     if(ok)layout=deck;
   }
   if(!layout)layout=faces.concat(faces.slice().reverse());
+  var goldenLast=specials.indexOf("goldenlast")>=0||mode==="goldenlast";
   var board={level:level,world:world,cols:cols,rows:rows,pairs:pairs,
     mode:mode,specials:specials,faces:faces,layout:layout,
-    goldenFace:0,starFaces:[],frozenFaces:[],lockedFaces:[],keyFaces:[],
-    fogFaces:[],budget:0,par:0,parTime:0};
-  var pick=function(k){return faces[((k%pairs)+pairs)%pairs];};
-  if(specials.indexOf("golden")>=0||mode==="goldenlast")board.goldenFace=pick(0);
-  if(specials.indexOf("stars")>=0)board.starFaces=[pick(1),pick(3),pick(5)]
-    .filter(function(v,ix,a){return a.indexOf(v)===ix;});
-  if(specials.indexOf("frozen")>=0)board.frozenFaces=[pick(2)];
-  if(mode==="frozen")board.frozenFaces=[pick(1),pick(3),pick(5)]
-    .filter(function(v,ix,a){return a.indexOf(v)===ix;});
-  if(specials.indexOf("keylock")>=0){
-    board.keyFaces=[pick(0)===board.goldenFace?pick(1):pick(0)];
-    board.lockedFaces=[pick(4)];
+    goldenFace:0,goldenLast:goldenLast,starFaces:[],frozenFaces:[],
+    lockedFaces:[],keyFaces:[],fogFaces:[],budget:0,par:0,parTime:0,
+    flipMs:flipMsFor(level,mode),timeLimit:0,shuffleEvery:0,
+    helpAllowed:level<=10,tint:level>=401};
+  /* disjoint special faces, allocated in a fixed spread order */
+  var order=[0,5,2,7,3,9,4,11,6,13,8,15,10,17,12,19,14,21,16,23];
+  var used={},oi=0;
+  var take=function(){while(oi<order.length&&used[faces[order[oi]%pairs]])oi++;
+    var f=faces[order[oi++%order.length]%pairs];used[f]=1;return f;};
+  if(goldenLast||level>=31)board.goldenFace=take();
+  var frozenN=specials.indexOf("frozen")>=0?
+    1+(level>=181?1:0)+(level>=361?1:0)+(level>=481?1:0):0;
+  if(mode==="frozen")frozenN=Math.min(5,frozenN+3);
+  for(i=0;i<frozenN;i++)board.frozenFaces.push(take());
+  var keyN=specials.indexOf("keylock")>=0?
+    1+(level>=271?1:0)+(level>=451?1:0):0;
+  if(mode==="keylock")keyN=Math.min(4,keyN+2);
+  for(i=0;i<keyN;i++){board.keyFaces.push(take());board.lockedFaces.push(take());}
+  if(world%3===2&&level>=31){board.starFaces=[take(),take()];}
+  if(specials.indexOf("fog")>=0){
+    var fogN=Math.ceil(pairs*(level<121?0.34:level<301?0.5:0.67));
+    board.fogFaces=faces.filter(function(_,ix){
+      return ix%Math.max(1,Math.round(pairs/fogN))===0;}).slice(0,fogN);
   }
-  if(mode==="keylock"){
-    board.keyFaces=[pick(0),pick(2)];board.lockedFaces=[pick(4),pick(6)];
-  }
-  if(specials.indexOf("fog")>=0)board.fogFaces=faces.filter(function(_,ix){return ix%3===0;});
   if(mode==="fog")board.fogFaces=faces.slice();
-  board.par=Math.round(pairs*1.7)+2;
-  board.parTime=Math.round(pairs*(specials.indexOf("timed")>=0||
-    specials.indexOf("swift")>=0?7:11)+20);
-  if(mode==="budget")board.budget=Math.max(4,Math.round(pairs*0.9));
+  board.shuffleEvery=mode==="storm"?3:
+    specials.indexOf("shuffle")>=0?(level<241?4:3):0;
+  board.budget=budgetFor(level,pairs,mode);
+  board.par=level<=10?pairs+Math.ceil(pairs*0.5):
+    pairs+Math.floor(board.budget*0.55);
+  var secPer=level<=10?12:level<=60?9:level<=240?7.5:6.5;
+  board.parTime=Math.round(pairs*secPer+15);
+  if(specials.indexOf("timed")>=0||specials.indexOf("swift")>=0)
+    board.timeLimit=board.parTime;
+  if(mode==="temple")board.timeLimit=Math.round(pairs*6+10);
   return board;
 }
 /* Perfect-memory solver proof: match pairs in a legal order under
@@ -321,7 +387,7 @@ function solveCheck(board){
       var f=remaining[i];
       if(isLocked(f))continue;
       if(frozen.indexOf(f)>=0&&remaining.length>1)continue;
-      if(board.mode==="goldenlast"&&f===board.goldenFace&&remaining.length>1)continue;
+      if(board.goldenLast&&f===board.goldenFace&&remaining.length>1)continue;
       matched[f]=true;order.push(f);
       remaining.splice(i,1);progressed=true;
       if(frozen.length)frozen.shift();
@@ -352,7 +418,7 @@ try{var saved=JSON.parse(localStorage.getItem(CFG.storageKey||"novapairs")||"nul
 function save(){try{localStorage.setItem(CFG.storageKey||"novapairs",JSON.stringify(store));}catch(e){}}
 if(!CFG['owner'+'Mode']&&!CFG['pre'+'view']){var done=Object.keys(store.stars||{}).filter(function(k){return store.stars[k]>0;}).length;store.unlocked=Math.min(store.unlocked,done+1);}
 store.level=Math.min(Math.max(1,store.level),maxLevel);
-if(CFG.preview)store.unlocked=Math.min(Math.max(1,store.unlocked),maxLevel); /* preview: win level 1 to unlock level 2; level 2 is last */
+if(CFG.preview)store.unlocked=Math.max(store.unlocked,Math.min(2,maxLevel));
 var board=null,moves=0,hintUsed=false,parBonus=0,challenge=false,undoStack=[],paused=false,started=false,won=false,celebrating=false,winTimer=null,celebrateAt=0,winHtml='',winLast=false;
 
 root.style.setProperty("--accent",(CFG.colors||{}).accent||"#ffb703");
@@ -398,7 +464,7 @@ function icon(name,cls){return '<img class="aq-ic '+(cls||"")+'" src="'+asset("i
    the board for the player. */
 function todayKey(off){var d=new Date();d.setDate(d.getDate()+(off||0));
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-var DAILY=[{coins:30},{coins:45},{gems:2},{coins:70,hints:1},{coins:90},{gems:4,hints:1},{coins:150,gems:6,hints:3}];
+var DAILY=[{coins:30},{coins:45},{gems:2},{coins:90},{coins:90},{gems:4,coins:60},{coins:150,gems:6}];
 var ACH=[
  {id:"first",icon:"star",goal:1,coins:25,key:"achFirst",val:function(){return store.wins;}},
  {id:"wins10",icon:"trophy",goal:10,coins:60,key:"achWins10",val:function(){return store.wins;}},
@@ -473,19 +539,9 @@ function showWallet(msg){
   showOverlay(icon("chest","aq-big-ic")+"<h3>"+t("bonusShop")+"</h3>"+
     "<p>"+icon("coin","aq-ic-sm")+" "+store.coins+"   "+icon("gem","aq-ic-sm")+" "+store.gems+"   "+icon("hint","aq-ic-sm")+" "+store.hints+"</p>"+
     (msg?"<p>"+msg+"</p>":"")+
-    '<button class="aq-btn aq-btn-main" id="aq-buy-hints" type="button">'+icon("hint")+t("buyHints")+" · 60</button>"+
-    '<button class="aq-btn" id="aq-buy-par" type="button">'+icon("star")+t("parBonus")+" · 15</button>"+
     '<button class="aq-btn" id="aq-gem-coins" type="button">'+icon("gem")+t("gemCoins")+"</button>"+
     '<button class="aq-btn" id="aq-close" type="button">'+t("close")+"</button>");
   $("aq-close").onclick=closeCard;
-  $("aq-buy-hints").onclick=function(){
-    if(store.coins<60){showWallet(t("notEnough"));return;}
-    store.coins-=60;store.hints+=3;save();sfx("unlock");showWallet(t("gotHints"));};
-  $("aq-buy-par").onclick=function(){
-    if(!started||won){showWallet(t("parBonusNote"));return;}
-    if(parBonus>0){showWallet(t("parBonusNote"));return;}
-    if(store.coins<15){showWallet(t("notEnough"));return;}
-    store.coins-=15;parBonus=5;save();sfx("unlock");showWallet(t("parBonusNote"));};
   $("aq-gem-coins").onclick=function(){
     if(store.gems<1){showWallet(t("notEnough"));return;}
     store.gems-=1;store.coins+=40;save();sfx("unlock");showWallet();};
@@ -502,7 +558,7 @@ function startChallenge(){
 function comebackCheck(){
   var today=todayKey();
   if(store.lastSeen&&store.lastSeen<todayKey(-2)){
-    grant({coins:50,hints:1});
+    grant({coins:80});
   }
   store.lastSeen=today;save();
 }
@@ -522,7 +578,7 @@ var SCALES=[[262,294,330,392,440],[294,330,370,440,494],[262,311,349,392,466],[2
 function musicTick(){
   if(paused||store.muted||!started)return;
   var scale=SCALES[(board?board.world:0)%17];
-  var seq=[0,2,4,3,5,4,2,1,0,2,3,2,4,5,4,2];
+  var seq=[0,2,4,3,4,2,1,0,2,3,2,4,3,2,1,0];
   tone(scale[seq[step%seq.length]],0.9,"triangle",0.045);
   if(step%4===0)tone(scale[0]/2,1.8,"sine",0.05);
   step++;
@@ -580,7 +636,8 @@ function asset(name){if(window.NOVAPAIRS_ASSETS&&window.NOVAPAIRS_ASSETS[name])r
 var state=null,elapsed=0,lastTick=0,toastMsg="",toastTimer=null,
     combo=0,peeksLeft=3,introOpen=false,helpTimer=null,guideShown=false,
     firstPick=-1,lockInput=false,mistakes=0,matchedCount=0,
-    frozenLeft=[],hintGlow=[],peekAll=false,coachPair=0,boardRot=0;
+    frozenLeft=[],hintGlow=[],peekAll=false,coachPair=0,boardRot=0,
+    failed=false;
 root.style.setProperty("--world-bg","url('"+asset(WORLDS[0].bg)+"')");
 root.style.setProperty("--btn-img","url('"+asset(WORLDS[0].btn)+"')");
 function modePair(){var m=MODE_I18N[board.mode];return m[lang]||m.en;}
@@ -601,6 +658,11 @@ function introHtml(){
     (board.mode!=="core"?(EXTRA_I18N.exclusive[lang]||EXTRA_I18N.exclusive.en)+" · ":"")+
     mp[0]+'</span>'+
     '<p class="ns-intro-desc">'+desc+'</p>'+sp+
+    (board.budget?'<p class="ns-intro-special"><b>'+
+      t("budgetLine").replace("{n}",board.budget)+'</b></p>'+
+      '<p class="ns-intro-special">'+t("noHelpLine")+'</p>':"")+
+    (board.timeLimit?'<p class="ns-intro-special"><b>'+
+      t("timeLine").replace("{n}",board.timeLimit)+'</b></p>':"")+
     '<button class="aq-btn aq-btn-main ns-intro-start" id="ns-start" type="button">'+
     icon("play")+t("play")+'</button></div>';
 }
@@ -610,10 +672,10 @@ function showIntro(){
   $("ns-start").onclick=function(){
     ov.hidden=true;introOpen=false;paused=false;lastTick=Date.now();
     sfx("click");render();
-    if(board.specials.indexOf("peek")>=0)doPeekAll(3000,true);
   };
 }
 function showHelp(){
+  if(!board.helpAllowed)return; /* guidance only in levels 1-10 */
   var ov=$("ns-help");
   ov.innerHTML='<div class="ns-help-card">'+introHtml().replace(
     /<button class="aq-btn aq-btn-main ns-intro-start"[\s\S]*?<\/button>/,"")+'</div>';
@@ -626,7 +688,8 @@ function loadLevel(level,skipIntro){
   board=generate(level);
   state={layout:board.layout.slice(),matched:{},open:{}};
   moves=0;hintUsed=false;parBonus=0;undoStack=[];won=false;paused=false;
-  celebrating=false;elapsed=0;combo=0;peeksLeft=3;firstPick=-1;
+  celebrating=false;elapsed=0;combo=0;failed=false;
+  peeksLeft=board.helpAllowed?2:0;firstPick=-1;
   lockInput=false;mistakes=0;matchedCount=0;hintGlow=[];peekAll=false;
   frozenLeft=board.frozenFaces.slice();coachPair=0;boardRot=0;
   toastMsg="";guideShown=level===2;
@@ -647,8 +710,13 @@ function loadLevel(level,skipIntro){
   buildBoardDom();
   updateActionButton();
   render();
+  /* clean screen: hint/peek/undo/help exist only in levels 1-10;
+     from 11 the bottom row is Restart alone. */
+  ["aq-hint","aq-action","aq-undo","aq-help"].forEach(function(id){
+    var el=$(id);if(el)el.style.display=board.helpAllowed?"":"none";});
+  var ctrls=document.querySelector(".aq-controls4");
+  if(ctrls)ctrls.classList.toggle("np-solo",!board.helpAllowed);
   if(!skipIntro)showIntro();
-  else if(board.specials.indexOf("peek")>=0)doPeekAll(3000,true);
 }
 function faceAsset(f){return asset("face"+f+".webp");}
 function buildBoardDom(){
@@ -720,6 +788,7 @@ function render(){
         return !state.matched[lf];}));
     el.classList.toggle("np-fog",board.fogFaces.indexOf(f)>=0&&!open);
     el.classList.toggle("np-mirror",board.specials.indexOf("mirror")>=0);
+    el.classList.toggle("np-tint",!!board.tint);
     el.classList.toggle("np-coach",i===coach);
     el.classList.toggle("np-dim",coach>=0&&i!==coach&&!state.matched[f]);
     el.classList.toggle("np-hinted",hintGlow.indexOf(i)>=0);
@@ -734,12 +803,17 @@ function render(){
       bhtml=icon("hint","ns-badge-ic");
     if(badge.innerHTML!==bhtml)badge.innerHTML=bhtml;
   });
-  $("aq-board").style.transform=boardRot?"rotate("+boardRot+"deg)":"";
-  $("aq-flow").textContent=matchedCount+"/"+board.pairs+" "+t("pairs");
-  if(board.mode==="budget"){
-    $("aq-moves").textContent=t("mistakes")+": "+mistakes+" / "+board.budget;
+  $("aq-board").style.transform=boardRot?
+    "rotate("+boardRot+"deg) scale("+
+    (boardRot%180?Math.min(1,board.cols/board.rows):1)+")":"";
+  $("aq-flow").textContent=matchedCount+"/"+board.pairs;
+  if(board.budget){
+    $("aq-moves").textContent="\u2717"+mistakes+"/"+board.budget;
+    $("aq-moves").classList.toggle("np-danger",
+      mistakes>=board.budget-2);
   }else{
     $("aq-moves").textContent=t("moves")+": "+moves+" · "+t("par")+" "+board.par;
+    $("aq-moves").classList.remove("np-danger");
   }
   var tm=$("aq-time");if(tm)tm.textContent=fmtTime(elapsed);
   var hints=$("aq-hints");if(hints)hints.textContent="("+store.hints+")";
@@ -769,6 +843,7 @@ function snapshot(){
   if(undoStack.length>300)undoStack.shift();
 }
 function undoMove(){
+  if(!board.helpAllowed){toast(t("undoForbidden"));sfx("locked");return;}
   var s=undoStack.pop();if(!s||lockInput)return;
   state.layout=s.layout;state.matched=s.matched;state.open={};
   moves=s.moves;mistakes=s.mistakes;matchedCount=s.matchedCount;
@@ -795,7 +870,7 @@ function tapCard(i){
   if(isLockedFace(f)){toast(t("lockedMsg"));sfx("locked");shake(i);return;}
   if(isFrozenFace(f)&&matchedCount<board.pairs-1){
     toast(t("frozenMsg"));sfx("locked");shake(i);return;}
-  if(board.mode==="goldenlast"&&f===board.goldenFace&&
+  if(board.goldenLast&&f===board.goldenFace&&
      matchedCount<board.pairs-1){
     toast(t("goldenLastMsg"));sfx("locked");shake(i);return;}
   if(firstPick<0)snapshot();
@@ -808,7 +883,7 @@ function tapCard(i){
     sfx("match");
     if(f===board.goldenFace){grant({coins:25});toast(t("goldenMsg")+" +25");}
     else if(board.starFaces.indexOf(f)>=0){grant({coins:10});toast(t("starMsg")+" +10");}
-    else if(board.specials.indexOf("combo")>=0&&combo>=2){
+    else if(combo>=3){
       grant({coins:combo*3});toast(t("comboMsg").replace("{n}",combo)+" +"+(combo*3));}
     else toast(t("matchMsg"));
     if(frozenLeft.length&&matchedCount<board.pairs){
@@ -819,46 +894,25 @@ function tapCard(i){
       setTimeout(function(){toast(t("unlockMsg"));sfx("unlock");},900);
     }
     if(board.mode==="rotate")boardRot=(boardRot+90)%360;
-    if(board.specials.indexOf("chain")>=0&&matchedCount<board.pairs){
-      var hidden=board.faces.filter(function(x){return !state.matched[x];});
-      if(hidden.length){
-        var hf=hidden[Math.floor(Math.random()*hidden.length)];
-        hintGlow=[];state.layout.forEach(function(v,ix){
-          if(v===hf)hintGlow.push(ix);});
-        setTimeout(function(){hintGlow=[];render();},1400);
-      }
-    }
     render();
     if(matchedCount>=board.pairs){
-      if(board.specials.indexOf("timed")>=0&&elapsed<=board.parTime)
+      if(board.timeLimit&&elapsed<=board.timeLimit*0.7)
         grant({coins:20});
-      if(board.specials.indexOf("swift")>=0&&elapsed<=board.parTime)
-        grant({coins:15});
       win();
     }
   }else{
     mistakes++;combo=0;sfx("locked");lockInput=true;render();
     var fast=board.mode==="fog"||board.fogFaces.indexOf(f)>=0||
       board.specials.indexOf("swift")>=0;
+    var flipMs=Math.max(260,Math.round(board.flipMs*(fast?0.65:1)));
     setTimeout(function(){
       state.open[a]=false;state.open[i]=false;lockInput=false;
-      var every=board.mode==="storm"?3:
-        (board.specials.indexOf("shuffle")>=0?5:0);
-      if(every&&mistakes%every===0&&matchedCount<board.pairs)
+      if(board.shuffleEvery&&mistakes%board.shuffleEvery===0&&
+         matchedCount<board.pairs)
         shuffleClosed();
       render();
-      if(board.mode==="budget"&&mistakes>board.budget){
-        paused=true;sfx("locked");
-        showOverlay("<h3>"+t("budgetFail")+"</h3>"+
-          '<button class="aq-btn aq-btn-main" id="ns-retry" type="button">'+
-          t("tryAgain")+"</button>"+
-          '<button class="aq-btn" id="ns-fail-undo" type="button">'+
-          t("undo")+"</button>");
-        $("ns-retry").onclick=function(){hideOverlay();loadLevel(board.level,true);};
-        $("ns-fail-undo").onclick=function(){
-          hideOverlay();paused=false;undoMove();};
-      }
-    },fast?520:920);
+      if(board.budget&&mistakes>board.budget)failLevel("budgetFail");
+    },flipMs);
   }
 }
 function shake(i){
@@ -866,8 +920,16 @@ function shake(i){
   el.classList.remove("np-shake");void el.offsetWidth;
   el.classList.add("np-shake");
 }
+function failLevel(msgKey){
+  if(failed||won)return;failed=true;paused=true;sfx("locked");
+  showOverlay("<h3>"+t(msgKey)+"</h3>"+
+    '<button class="aq-btn aq-btn-main" id="ns-retry" type="button">'+
+    t("tryAgain")+"</button>");
+  $("ns-retry").onclick=function(){
+    hideOverlay();loadLevel(board.level,true);};
+}
 function doPeekAll(ms,free){
-  if(board.mode==="temple"||board.mode==="fog"){
+  if(!board.helpAllowed){
     if(!free){toast(t("peekForbidden"));sfx("locked");}
     return;
   }
@@ -877,22 +939,23 @@ function doPeekAll(ms,free){
 function updateActionButton(){
   var btn=$("aq-action");if(!btn)return;
   btn.innerHTML=icon("hint")+"<span>"+t("peek")+" ("+peeksLeft+")</span>";
-  btn.classList.toggle("aq-btn-off",
-    board.mode==="temple"||board.mode==="fog");
+  btn.classList.toggle("aq-btn-off",!board.helpAllowed);
 }
 function doAction(){
   if(paused||won||celebrating||introOpen||lockInput)return;
-  if(board.mode==="temple"||board.mode==="fog"){
+  if(!board.helpAllowed){
     toast(t("peekForbidden"));sfx("locked");return;}
   if(peeksLeft<=0){toast(t("noPeek"));sfx("locked");return;}
-  peeksLeft--;updateActionButton();doPeekAll(1400);
+  peeksLeft--;updateActionButton();doPeekAll(1200);
 }
 setInterval(function(){
   var now=Date.now();
   if(started&&!paused&&!won&&!celebrating&&board&&!introOpen&&
      !$("aq-stage").hidden&&document.visibilityState==="visible"){
     if(lastTick)elapsed+=(now-lastTick)/1000;
-    var el=$("aq-time");if(el)el.textContent=fmtTime(elapsed);
+    var el=$("aq-time");if(el)el.textContent=board.timeLimit?
+      fmtTime(Math.max(0,board.timeLimit-elapsed)):fmtTime(elapsed);
+    if(board.timeLimit&&elapsed>board.timeLimit)failLevel("timeFail");
   }
   lastTick=now;
 },500);
@@ -913,7 +976,7 @@ function win(){
   }
   challenge=false;
   var chestReward=null;
-  if(store.wins%5===0){chestReward={coins:40+(store.wins%3)*15,hints:1};if(store.wins%15===0)chestReward.gems=2;store.chests++;}
+  if(store.wins%5===0){chestReward={coins:65+(store.wins%3)*15};if(store.wins%15===0)chestReward.gems=2;store.chests++;}
   grant(winReward);
   if(challengeReward)grant(challengeReward);
   if(chestReward)grant(chestReward);
@@ -943,7 +1006,6 @@ function celebrate(starRow,last){
     (last?'<button class="aq-btn aq-btn-main" id="aq-win-next" type="button">'+icon("play")+t("playAgain")+"</button>"
          :'<button class="aq-btn aq-btn-main" id="aq-win-next" type="button">'+icon("play")+t("next")+"</button>");
   bar.hidden=false;
-  try{bar.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
   $("aq-win-next").onclick=function(){loadLevel(last?1:board.level+1);};
   if(winTimer)clearTimeout(winTimer);
   winTimer=setTimeout(showWinCard,3000);
@@ -953,7 +1015,6 @@ function showWinCard(){
   celebrating=false;if(winTimer){clearTimeout(winTimer);winTimer=null;}
   $("aq-winbar").hidden=true;root.classList.remove("aq-celebrating");
   showOverlay(winHtml);
-  try{$("aq-card").scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
   var next=$("aq-next");if(next)next.onclick=function(){loadLevel(board.level+1);};
   var again=$("aq-again");if(again)again.onclick=function(){loadLevel(winLast?1:board.level);};
 }
@@ -1004,16 +1065,16 @@ $("aq-fs").onclick=function(){
   if(document.fullscreenElement)document.exitFullscreen();
   else if(root.requestFullscreen)root.requestFullscreen().catch(function(){});
 };
-$("aq-undo").onclick=function(){if(paused||won)return;undoMove();};
+$("aq-undo").onclick=function(){if(won)return;undoMove();};
 $("aq-restart").onclick=function(){if(started)loadLevel(board.level,true);};
 $("aq-action").onclick=function(){doAction();};
 $("aq-help").onclick=function(){if(board)showHelp();};
 $("aq-hint").onclick=function(){
   if(paused||won||!started||introOpen||lockInput)return;
-  if(board.mode==="temple"||board.mode==="fog"){toast(t("hintForbidden"));sfx("locked");return;}
+  if(!board.helpAllowed){toast(t("hintForbidden"));sfx("locked");return;}
   var hidden=board.faces.filter(function(f){return !state.matched[f]&&
     !isLockedFace(f)&&!isFrozenFace(f)&&
-    !(board.mode==="goldenlast"&&f===board.goldenFace&&matchedCount<board.pairs-1);});
+    !(board.goldenLast&&f===board.goldenFace&&matchedCount<board.pairs-1);});
   if(!hidden.length){toast(t("hintNone"));sfx("locked");return;}
   if(store.hints<=0){showWallet(t("notEnough"));return;}
   store.hints--;save();hintUsed=true;sfx("hint");
