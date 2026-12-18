@@ -76,14 +76,29 @@ function specialsForLevel(level){
   var a=SPECIALS[(block-13)%12],b=SPECIALS[(block-7)%12];
   return a===b?[a]:[a,b];
 }
+/* Difficulty overhaul (Rachid 2026-12-18: too easy, too much help;
+   hints/guidance only in the first 10 levels, then stop-and-think,
+   a month or more of play). Colours arrive much earlier (the 6 gem
+   pictures cap colours at 6), neighbour-colour bias is lower so
+   groups are smaller, frozen/locked blockers start at 41/121 and
+   thicken, targets sit at 88-97% of greedy-solver pace and the move
+   budget is solver par +1..3 (was desired+4, ~7 spare). From 301 a
+   big-pop requirement (groups of 5+) must also be met. Every level
+   is still solver-provable with at least 1 spare move. */
 function gridForLevel(level){
   if(level===1)return {cols:5,rows:6,colors:3};
-  if(level<=10)return {cols:6,rows:7,colors:3};
-  if(level<=30)return {cols:6,rows:8,colors:4};
-  if(level<=90)return {cols:7,rows:8,colors:4};
-  if(level<=180)return {cols:7,rows:9,colors:5};
-  if(level<=300)return {cols:8,rows:9,colors:5};
+  if(level<=10)return {cols:6,rows:7,colors:4};
+  if(level<=30)return {cols:6,rows:8,colors:5};
+  if(level<=60)return {cols:7,rows:8,colors:5};
+  if(level<=120)return {cols:7,rows:8,colors:6};
+  if(level<=180)return {cols:7,rows:9,colors:6};
+  if(level<=300)return {cols:8,rows:9,colors:6};
   return {cols:8,rows:10,colors:6};
+}
+function bigReqForLevel(level){
+  if(level>=751)return 3;
+  if(level>=301)return 2;
+  return 0;
 }
 var MODE_I18N={
  core:{en:["Classic Pop","Tap a group of 2 or more same-colour gems — they pop! Gems above fall down. Reach the target score before your moves run out."],
@@ -271,6 +286,24 @@ var EXTRA_I18N={
  noShuffle:{en:"No shuffles left.",ar:"لا خلط متبقٍّ.",
   fr:"Plus de mélanges.",es:"Sin mezclas restantes.",
   pt:"Sem baralhos restantes."},
+ comboReq:{en:"Also pop {n} big groups of 5 or more gems (◆). Small pops alone will not win!",
+  ar:"فرقع أيضا {n} مجموعات كبيرة من 5 جواهر أو أكثر (◆). الفرقعات الصغيرة وحدها لا تكفي للفوز!",
+  fr:"Fais aussi éclater {n} grands groupes de 5 gemmes ou plus (◆). Les petits pops seuls ne suffisent pas !",
+  es:"Explota también {n} grupos grandes de 5 o más gemas (◆). ¡Los pops pequeños solos no bastan!",
+  pt:"Rebenta também {n} grupos grandes de 5 ou mais gemas (◆). Pops pequenos sozinhos não chegam!"},
+ bigLeft:{en:"Big groups still needed: {n}",ar:"المجموعات الكبيرة المتبقية: {n}",
+  fr:"Grands groupes restants : {n}",es:"Grupos grandes restantes: {n}",
+  pt:"Grupos grandes restantes: {n}"},
+ hintAfter10:{en:"Hints only help in the first 10 levels. Trust your eyes!",
+  ar:"التلميحات تساعد فقط في المستويات العشرة الأولى. ثق بعينيك!",
+  fr:"Les indices n'aident que dans les 10 premiers niveaux. Fais confiance à tes yeux !",
+  es:"Las pistas solo ayudan en los 10 primeros niveles. ¡Confía en tus ojos!",
+  pt:"As dicas só ajudam nos 10 primeiros níveis. Confia nos teus olhos!"},
+ undoAfter10:{en:"Undo only helps in the first 10 levels.",
+  ar:"التراجع يساعد فقط في المستويات العشرة الأولى.",
+  fr:"L'annulation n'aide que dans les 10 premiers niveaux.",
+  es:"Deshacer solo ayuda en los 10 primeros niveles.",
+  pt:"Anular só ajuda nos 10 primeiros níveis."},
  notEnough:{en:"Not enough — win levels or claim your daily gift.",
   ar:"لا يكفي — افُز بالمستويات أو استلم هديتك اليومية.",
   fr:"Pas assez — gagne des niveaux ou réclame ton cadeau du jour.",
@@ -396,7 +429,7 @@ function finishPop(st,board,popped,kind,countMove){
   var ev={kind:kind,popped:popped.slice(),points:0,golden:0,stars:0,
     thawed:0,unlocked:0,chain:false,shuffled:false,rotated:false};
   var n=popped.length;
-  var pts=kind==="bomb"?n*15:5*n*(n+2);
+  var pts=kind==="bomb"?n*15:5*n*n;
   var goldenHere=0;
   popped.forEach(function(ix){
     var c=st.grid[ix];
@@ -407,6 +440,8 @@ function finishPop(st,board,popped,kind,countMove){
     if(n>=4){st.combo=(st.combo||0)+1;if(st.combo>=2)pts+=st.combo*40;}
     else st.combo=0;
   }
+  if(countMove&&(kind==="group"||kind==="chain")&&n>=5)
+    st.bigPops=(st.bigPops||0)+1;
   ev.points=pts;ev.golden=goldenHere;
   st.score+=pts;st.goldenGot=(st.goldenGot||0)+goldenHere;
   if(countMove)st.movesUsed++;
@@ -453,6 +488,7 @@ function finishPop(st,board,popped,kind,countMove){
 function isWon(st,board){
   if(st.score<board.target)return false;
   if(board.mode==="harvest"&&st.goldenGot<board.goldenTotal)return false;
+  if(board.bigReq&&(st.bigPops||0)<board.bigReq)return false;
   return true;
 }
 /* Greedy solver: always tap the move with best immediate value
@@ -472,7 +508,8 @@ function pickBest(st,board){
     else if(cell.sp===2)val=500;
     else{
       var n=cand.g.length;
-      val=5*n*(n+2);
+      val=5*n*n;
+      if(board.bigReq&&(st.bigPops||0)<board.bigReq&&n>=5)val+=1500;
       cand.g.forEach(function(ix){
         if(st.grid[ix].gd)val+=board.mode==="harvest"?4000:120;
         neighbours(ix,st.cols,st.rows).forEach(function(nb){
@@ -489,7 +526,7 @@ function pickBest(st,board){
 }
 function solve(board,maxMoves){
   var st={grid:cloneGrid(board.grid),cols:board.cols,rows:board.rows,
-    score:0,movesUsed:0,goldenGot:0,starsGot:0,combo:0,
+    score:0,movesUsed:0,goldenGot:0,starsGot:0,combo:0,bigPops:0,
     rngState:board.rngState,gravityDown:true};
   var moves=[];
   while(!isWon(st,board)&&st.movesUsed<maxMoves){
@@ -500,25 +537,27 @@ function solve(board,maxMoves){
   }
   if(!isWon(st,board))return null;
   return {moves:moves,score:st.score,movesUsed:st.movesUsed,
-    goldenGot:st.goldenGot,starsGot:st.starsGot};
+    goldenGot:st.goldenGot,starsGot:st.starsGot,bigPops:st.bigPops||0};
 }
 function buildBoard(level,attempt){
   var world=Math.floor((level-1)/30);
   var g=gridForLevel(level),cols=g.cols,rows=g.rows;
   var mode=modeForLevel(level),specials=specialsForLevel(level);
   var rand=rng(((level*2654435761)^0x85EBCA6B^(attempt*40503))>>>0);
-  var bias=level===1?0.5:Math.max(0.22,0.38-level*0.00015);
+  var bias=level===1?0.5:(level<=10?0.32:(level<=30?0.27:
+    (level<=120?0.23:(level<=500?0.20:0.17))));
   var grid=[];
   for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){
     var c;
     var r=rand();
     if(x>0&&r<bias)c=grid[y*cols+x-1].c;
-    else if(y>0&&r<bias+0.18)c=grid[(y-1)*cols+x].c;
+    else if(y>0&&r<bias+0.12)c=grid[(y-1)*cols+x].c;
     else c=Math.floor(rand()*g.colors);
     grid.push({c:c,sp:0,fz:false,lk:false,gd:false});
   }
   var board={level:level,world:world,cols:cols,rows:rows,colors:g.colors,
     mode:mode,specials:specials,grid:grid,target:0,moves:0,par:0,
+    bigReq:bigReqForLevel(level),
     parTime:0,goldenTotal:0,rngState:((level*1103515245+12345+attempt*97)>>>0)|0};
   var pickCells=function(k){
     var idx=grid.map(function(_,i){return i;});
@@ -537,11 +576,16 @@ function buildBoard(level,attempt){
     place(level>300?2:1,function(c){c.sp=2;c.c=-1;});
   if(specials.indexOf("stars")>=0)
     place(3,function(c){c.sp=3;c.c=-1;});
-  var frozenN=mode==="deepfreeze"?Math.round(cols*rows*0.16):
-    (specials.indexOf("frozen")>=0?Math.round(cols*rows*0.08):0);
+  var frozenBase=level>=501?0.11:(level>=301?0.09:(level>=121?0.07:
+    (level>=41?0.05:0)));
+  var frozenN=mode==="deepfreeze"?Math.round(cols*rows*0.18):
+    Math.round(cols*rows*(frozenBase+
+      (specials.indexOf("frozen")>=0?0.04:0)));
   if(frozenN)place(frozenN,function(c){c.fz=true;});
-  var lockedN=mode==="vault"?Math.round(cols*rows*0.14):
-    (specials.indexOf("locked")>=0?Math.round(cols*rows*0.07):0);
+  var lockedBase=level>=501?0.08:(level>=301?0.06:(level>=121?0.04:0));
+  var lockedN=mode==="vault"?Math.round(cols*rows*0.16):
+    Math.round(cols*rows*(lockedBase+
+      (specials.indexOf("locked")>=0?0.04:0)));
   if(lockedN)place(lockedN,function(c){c.lk=true;});
   var goldenN=mode==="harvest"?5:
     (specials.indexOf("golden")>=0?Math.round(cols*rows*0.07):0);
@@ -554,37 +598,41 @@ function generate(level){
     var pat=[0,0,1,1,2, 0,1,1,2,2, 1,1,2,2,0,
              2,2,0,0,1, 2,0,0,1,1, 0,0,1,2,2];
     b1.grid=pat.map(function(c){return {c:c,sp:0,fz:false,lk:false,gd:false};});
-    b1.target=650;b1.moves=7;b1.par=4;b1.parTime=70;
+    b1.target=420;b1.moves=7;b1.par=5;b1.parTime=70;
     return b1;
   }
   for(var attempt=0;attempt<60;attempt++){
     var board=buildBoard(level,attempt);
     /* probe run with a huge target to measure solver pace */
-    var desired=level===1?4:10+Math.min(6,Math.floor(level/150));
+    var desired=level<=10?10:(level<=30?13:(level<=120?14:
+      (level<=300?16:(level<=500?17:18))));
     var probe=board.mode==="harvest"?null:probeRun(board,desired);
     if(board.mode==="harvest"){
       board.target=1;
       var hs=solve(board,30);
       if(!hs)continue; /* retry seed until golden harvest is provable */
       board.par=hs.movesUsed;
-      board.moves=hs.movesUsed+Math.max(3,Math.round(hs.movesUsed*0.4));
-      board.target=Math.max(200,Math.round(hs.score*0.7/10)*10);
+      board.moves=hs.movesUsed+2;
+      board.target=Math.max(200,Math.round(hs.score*0.85/10)*10);
       board.parTime=hs.movesUsed*9+30;
       var check=solve(board,board.moves);
       if(check&&check.movesUsed<=board.moves)return board;
       continue;
     }
     if(!probe||probe.score<300)continue;
-    var frac=level===1?0.55:(level===2?0.45:(level<=30?0.7:(level<=120?0.8:0.88)));
-    if(board.mode==="budget")frac=0.97;
-    if(board.mode==="temple")frac=0.93;
+    var frac=level===2?0.55:(level<=10?0.78:(level<=30?0.92:
+      (level<=120?0.95:(level<=500?0.97:0.98))));
+    if(board.mode==="budget")frac=0.99;
+    if(board.mode==="temple")frac=0.985;
     board.target=Math.max(150,Math.round(probe.score*frac/10)*10);
     /* exact par: solver moves to reach this target */
     var exact=solve(board,40);
-    if(!exact)continue;
+    if(!exact||exact.movesUsed>desired+3)continue;
+    /* reject lumpy boards the solver finishes far under pace */
+    if(level>10&&exact.movesUsed<desired-4)continue;
     board.par=exact.movesUsed;
-    board.moves=board.mode==="budget"?
-      exact.movesUsed+1:Math.max(desired+4,exact.movesUsed+3);
+    var spare=level<=10?3:1;
+    board.moves=exact.movesUsed+spare;
     board.parTime=exact.movesUsed*9+30;
     var verify=solve(board,board.moves);
     if(verify&&verify.movesUsed<=board.moves&&board.target>0)return board;
@@ -593,10 +641,10 @@ function generate(level){
 }
 function probeRun(board,maxMoves){
   var st={grid:cloneGrid(board.grid),cols:board.cols,rows:board.rows,
-    score:0,movesUsed:0,goldenGot:0,starsGot:0,combo:0,
+    score:0,movesUsed:0,goldenGot:0,starsGot:0,combo:0,bigPops:0,
     rngState:board.rngState,gravityDown:true};
   var fake={mode:board.mode,specials:board.specials,colors:board.colors,
-    target:Number.MAX_SAFE_INTEGER,goldenTotal:0};
+    target:Number.MAX_SAFE_INTEGER,goldenTotal:0,bigReq:0};
   var moves=[];
   while(st.movesUsed<maxMoves){
     var best=pickBest(st,fake);
@@ -610,7 +658,8 @@ function solveCheck(board){return solve(board,board.moves);}
 if(typeof module!=="undefined"&&module.exports){
   module.exports={generate:generate,WORLDS:WORLDS,SPECIALS:SPECIALS,
     specialsForLevel:specialsForLevel,gridForLevel:gridForLevel,
-    modeForLevel:modeForLevel,CHUNK_SIZES:CHUNK_SIZES,
+    modeForLevel:modeForLevel,bigReqForLevel:bigReqForLevel,
+    CHUNK_SIZES:CHUNK_SIZES,
     MODE_ROTATION:MODE_ROTATION,MODE_I18N:MODE_I18N,
     SPECIAL_I18N:SPECIAL_I18N,EXTRA_I18N:EXTRA_I18N,
     solveCheck:solveCheck,applyTap:applyTap,groupAt:groupAt,
@@ -762,8 +811,8 @@ function showWallet(msg){
   $("aq-buy-par").onclick=function(){
     if(!started||won){showWallet(t("parBonusNote"));return;}
     if(parBonus>0){showWallet(t("parBonusNote"));return;}
-    if(store.coins<15){showWallet(t("notEnough"));return;}
-    store.coins-=15;parBonus=5;save();sfx("unlock");showWallet(t("parBonusNote"));};
+    if(store.coins<40){showWallet(t("notEnough"));return;}
+    store.coins-=40;parBonus=2;save();sfx("unlock");showWallet(t("parBonusNote"));};
   $("aq-gem-coins").onclick=function(){
     if(store.gems<1){showWallet(t("notEnough"));return;}
     store.gems-=1;store.coins+=40;save();sfx("unlock");showWallet();};
@@ -862,8 +911,34 @@ root.style.setProperty("--world-bg","url('"+asset(WORLDS[0].bg)+"')");
 root.style.setProperty("--btn-img","url('"+asset(WORLDS[0].btn)+"')");
 function modePair(){var m=MODE_I18N[board.mode];return m[lang]||m.en;}
 function specialPairs(){
-  return board.specials.map(function(sp){
+  var out=board.specials.map(function(sp){
     var s=SPECIAL_I18N[sp];return s[lang]||s.en;});
+  /* blockers arrive before their named special: explain them too */
+  if(board.grid.some(function(c){return c&&c.fz;})&&
+     board.specials.indexOf("frozen")<0){
+    var f=SPECIAL_I18N.frozen;out.push(f[lang]||f.en);}
+  if(board.grid.some(function(c){return c&&c.lk;})&&
+     board.specials.indexOf("locked")<0){
+    var l=SPECIAL_I18N.locked;out.push(l[lang]||l.en);}
+  if(board.bigReq)out.push(["◆ "+board.bigReq,
+    t("comboReq").replace("{n}",board.bigReq)]);
+  return out;
+}
+/* Guidance gate (Rachid 2026-12-18): hints/coach/guide/help only in
+   the first 10 levels. After that the intro card appears only when a
+   genuinely new rule first arrives (new special, first frozen/locked
+   blockers, big-pop requirement, first exclusive mode) — rules, not
+   help — and never repeats. */
+function introWorthShowing(level){
+  if(level<=10)return true;
+  if(level===41||level===121||level===301||level===751)return true;
+  if(level%30===1&&level<=361)return true;
+  if(board.mode!=="core"){
+    for(var lv=501;lv<level;lv++)
+      if(modeForLevel(lv)===board.mode)return false;
+    return true;
+  }
+  return false;
 }
 function introHtml(){
   var world=WORLDS[board.world],mp=modePair();
@@ -891,6 +966,7 @@ function showIntro(){
   };
 }
 function showHelp(){
+  if(board.level>10)return; /* guidance gate: first 10 levels only */
   var ov=$("ns-help");
   ov.innerHTML='<div class="ns-help-card">'+introHtml().replace(
     /<button class="aq-btn aq-btn-main ns-intro-start"[\s\S]*?<\/button>/,"")+'</div>';
@@ -903,10 +979,11 @@ function loadLevel(level,skipIntro){
   hideOverlay();
   board=generate(level);
   state={grid:cloneGrid(board.grid),cols:board.cols,rows:board.rows,
-    score:0,movesUsed:0,goldenGot:0,starsGot:0,combo:0,
+    score:0,movesUsed:0,goldenGot:0,starsGot:0,combo:0,bigPops:0,
     rngState:board.rngState,gravityDown:true};
   moves=0;hintUsed=false;parBonus=0;undoStack=[];won=false;paused=false;
-  celebrating=false;elapsed=0;shufflesLeft=3;lockInput=false;
+  celebrating=false;elapsed=0;lockInput=false;
+  shufflesLeft=level<=10?3:1; /* help thins out after level 10 */
   hintGlow=[];coachMoves=0;lastPop=[];toastMsg="";
   guideShown=level===2;
   if(winTimer){clearTimeout(winTimer);winTimer=null;}
@@ -924,8 +1001,13 @@ function loadLevel(level,skipIntro){
     root.style.setProperty("--btn-img","url('"+asset(btnName)+"')");
   buildBoardDom();
   updateActionButton();
+  var hb=$("aq-help");if(hb)hb.style.display=level<=10?"":"none";
+  var hintBtn=$("aq-hint");
+  if(hintBtn)hintBtn.classList.toggle("aq-btn-off",level>10);
+  var undoBtn=$("aq-undo");
+  if(undoBtn)undoBtn.classList.toggle("aq-btn-off",level>10);
   render();
-  if(!skipIntro)showIntro();
+  if(!skipIntro&&introWorthShowing(level))showIntro();
 }
 function gemAsset(cell){
   if(cell.sp===1)return asset("gem7.webp");
@@ -997,6 +1079,8 @@ function render(){
     if(badge.innerHTML!==bhtml)badge.innerHTML=bhtml;
   });
   $("aq-flow").textContent=t("score")+" "+state.score+" / "+board.target+
+    (board.bigReq?" ◆"+Math.min(state.bigPops||0,board.bigReq)+
+      "/"+board.bigReq:"")+
     (board.mode==="harvest"?" · "+t("goldenLeft").replace("{n}",
       Math.max(0,board.goldenTotal-state.goldenGot)):"");
   $("aq-moves").textContent=t("movesLeft")+": "+Math.max(0,movesLeft());
@@ -1021,6 +1105,7 @@ function snapshot(){
   undoStack.push({grid:cloneGrid(state.grid),cols:state.cols,
     rows:state.rows,score:state.score,movesUsed:state.movesUsed,
     goldenGot:state.goldenGot,starsGot:state.starsGot,combo:state.combo,
+    bigPops:state.bigPops||0,
     rngState:state.rngState,gravityDown:state.gravityDown,
     coachMoves:coachMoves});
   if(undoStack.length>300)undoStack.shift();
@@ -1029,7 +1114,8 @@ function undoMove(){
   var s=undoStack.pop();if(!s||lockInput)return;
   state={grid:s.grid,cols:s.cols,rows:s.rows,score:s.score,
     movesUsed:s.movesUsed,goldenGot:s.goldenGot,starsGot:s.starsGot,
-    combo:s.combo,rngState:s.rngState,gravityDown:s.gravityDown};
+    combo:s.combo,bigPops:s.bigPops||0,
+    rngState:s.rngState,gravityDown:s.gravityDown};
   coachMoves=s.coachMoves;moves=state.movesUsed;hintGlow=[];
   buildBoardDom();sfx("click");render();
 }
@@ -1085,12 +1171,16 @@ function tapGem(i){
       paused=true;sfx("locked");
       showOverlay("<h3>"+t("noMoves")+"</h3>"+
         "<p>"+t("score")+" "+state.score+" / "+board.target+"</p>"+
+        (board.bigReq&&(state.bigPops||0)<board.bigReq?
+          "<p>◆ "+t("bigLeft").replace("{n}",
+            board.bigReq-(state.bigPops||0))+"</p>":"")+
         '<button class="aq-btn aq-btn-main" id="ns-retry" type="button">'+
         t("tryAgain")+"</button>"+
-        '<button class="aq-btn" id="ns-fail-undo" type="button">'+
-        t("undo")+"</button>");
+        (board.level<=10?'<button class="aq-btn" id="ns-fail-undo" type="button">'+
+        t("undo")+"</button>":"")); /* undo gated <=10, incl. fail card */
       $("ns-retry").onclick=function(){hideOverlay();loadLevel(board.level,true);};
-      $("ns-fail-undo").onclick=function(){
+      var fu=$("ns-fail-undo");
+      if(fu)fu.onclick=function(){
         hideOverlay();paused=false;undoMove();};
     }
   },230);
@@ -1240,12 +1330,13 @@ $("aq-fs").onclick=function(){
   if(document.fullscreenElement)document.exitFullscreen();
   else if(root.requestFullscreen)root.requestFullscreen().catch(function(){});
 };
-$("aq-undo").onclick=function(){if(paused||won)return;undoMove();};
+$("aq-undo").onclick=function(){if(paused||won)return;if(board&&board.level>10){toast(t("undoAfter10"));sfx("locked");return;}undoMove();};
 $("aq-restart").onclick=function(){if(started)loadLevel(board.level,true);};
 $("aq-action").onclick=function(){doAction();};
 $("aq-help").onclick=function(){if(board)showHelp();};
 $("aq-hint").onclick=function(){
   if(paused||won||!started||introOpen||lockInput)return;
+  if(board.level>10){toast(t("hintAfter10"));sfx("locked");return;}
   if(board.mode==="temple"||board.mode==="fog"){toast(t("hintForbidden"));sfx("locked");return;}
   var gs=allGroups(state.grid,state.cols,state.rows);
   if(!gs.length){toast(t("hintNone"));sfx("locked");return;}
