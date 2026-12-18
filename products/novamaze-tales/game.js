@@ -1,5 +1,5 @@
-/* NovaMaze Tales — tap-to-walk maze engine. Tap any corridor cell
-   and the glowing orb walks there. Collect every star, then reach
+/* NovaMaze Tales — step-by-step maze engine. The player
+   chooses every step (tap the next cell or swipe); no auto-routing. Collect every star, then reach
    the exit gate. Deterministic; pure logic shared by browser and
    verify_levels.js (solver replay, all 1000 levels). Innovation
    every 30 (12 specials); Ultimate 501-1000: 250 core + 250
@@ -60,7 +60,7 @@ function modeForLevel(level){
     if(level<lv+CHUNK_SIZES[i])return MODE_ROTATION[i%MODE_ROTATION.length];
     lv+=CHUNK_SIZES[i];}
   return "core";}
-var SPECIALS=["key","portal","ice","fog","oneway","golden","ordered","swift","coins","traps","twin","compass"];
+var SPECIALS=["key","portal","ice","fog","oneway","golden","ordered","swift","coins","traps","twin","guardian"];
 function specialsForLevel(level){
   if(level<=30)return [];
   var block=Math.floor((level-1)/30);
@@ -69,13 +69,14 @@ function specialsForLevel(level){
   return a===b?[a]:[a,b];}
 function gridForLevel(level){
   if(level<=10)return {cols:7,rows:9,stars:level===1?1:2};
-  if(level<=30)return {cols:9,rows:11,stars:2};
-  if(level<=90)return {cols:9,rows:11,stars:3};
-  if(level<=180)return {cols:9,rows:13,stars:3};
-  if(level<=300)return {cols:11,rows:13,stars:4};
-  return {cols:11,rows:13,stars:5};}
+  if(level<=30)return {cols:9,rows:11,stars:3};
+  if(level<=90)return {cols:9,rows:13,stars:3};
+  if(level<=180)return {cols:11,rows:13,stars:4};
+  if(level<=300)return {cols:11,rows:15,stars:4};
+  if(level<=500)return {cols:13,rows:15,stars:5};
+  return {cols:13,rows:17,stars:5};}
 var MODE_I18N={
- core:L(["Classic Maze","Tap any corridor and the glowing orb walks there. Collect every star, then reach the exit gate!"],["المتاهة الكلاسيكية","المس أي ممر وتمشي الكرة المضيئة إليه. اجمع كل النجوم، ثم صل إلى باب الخروج!"],["Labyrinthe classique","Touche un couloir et l'orbe lumineux y marche. Ramasse toutes les étoiles, puis atteins la sortie !"],["Laberinto clásico","Toca un pasillo y el orbe luminoso camina hasta allí. Recoge todas las estrellas y llega a la salida."],["Labirinto clássico","Toca num corredor e o orbe luminoso caminha até lá. Apanha todas as estrelas e chega à saída."]),
+ core:L(["Classic Maze","Move step by step: tap the next cell or swipe. No auto-routing — choose your path, dodge traps, collect every star, then reach the exit before steps run out!"],["المتاهة الكلاسيكية","تحرك خطوة بخطوة: المس الخلية التالية أو مرّر بإصبعك. لا توجيه تلقائي — اختر طريقك بنفسك، تجنب الفخاخ، اجمع كل النجوم، ثم صل إلى الخروج قبل انتهاء الخطوات!"],["Labyrinthe classique","Avance pas à pas : touche la cellule suivante ou glisse. Aucun guidage automatique — choisis ton chemin, évite les pièges, ramasse les étoiles et sors avant la fin des pas !"],["Laberinto clásico","Avanza paso a paso: toca la celda siguiente o desliza. Sin ruta automática: elige tu camino, evita trampas, recoge las estrellas y sal antes de quedarte sin pasos."],["Labirinto clássico","Avança passo a passo: toca na célula seguinte ou desliza. Sem rota automática — escolhe o caminho, evita armadilhas, apanha as estrelas e sai antes de acabarem os passos!"]),
  keytemple:L(["Key Temple","Exclusive: two locked gates block the maze. Find each key first, then its gate opens!"],["معبد المفاتيح","حصري: بابان مقفلان يسدان المتاهة. اعثر على كل مفتاح أولا، ثم يفتح بابه!"],["Temple des clés","Exclusif : deux portes verrouillées bloquent le labyrinthe. Trouve chaque clé d'abord !"],["Templo de llaves","Exclusivo: dos puertas bloquean el laberinto. Encuentra cada llave primero."],["Templo das chaves","Exclusivo: duas portas bloqueiam o labirinto. Encontra cada chave primeiro."]),
  portal:L(["Portal Maze","Exclusive: step into a swirling portal and you appear at its twin portal!"],["متاهة البوابات","حصري: ادخل بوابة دوّارة فتظهر عند بوابتها التوأم!"],["Labyrinthe portail","Exclusif : entre dans un portail tourbillonnant et apparais à son jumeau !"],["Laberinto portal","Exclusivo: entra en un portal y aparece en su gemelo."],["Labirinto portal","Exclusivo: entra num portal e aparece no seu gémeo."]),
  ice:L(["Ice Slide Maze","Exclusive: ice corridors are slippery — the orb slides until the ice ends!"],["متاهة الانزلاق الجليدي","حصري: الممرات الجليدية زلقة — تنزلق الكرة حتى ينتهي الجليد!"],["Labyrinthe glacé","Exclusif : les couloirs de glace font glisser l'orbe jusqu'à la fin de la glace !"],["Laberinto helado","Exclusivo: los pasillos de hielo hacen deslizar el orbe."],["Labirinto gelado","Exclusivo: os corredores de gelo fazem o orbe deslizar."]),
@@ -83,7 +84,7 @@ var MODE_I18N={
  budget:L(["Step Budget","Exclusive: finish the maze in very few steps. Every walk must count!"],["ميزانية الخطوات","حصري: أنهِ المتاهة بخطوات قليلة جدا. كل مشية مهمة!"],["Budget de pas","Exclusif : termine le labyrinthe en très peu de pas !"],["Presupuesto de pasos","Exclusivo: termina el laberinto en muy pocos pasos."],["Orçamento de passos","Exclusivo: termina o labirinto em muito poucos passos."]),
  ordered:L(["Ordered Stars","Exclusive: collect the numbered stars in order — 1, then 2, then 3!"],["النجوم المرتّبة","حصري: اجمع النجوم المرقّمة بالترتيب — 1 ثم 2 ثم 3!"],["Étoiles ordonnées","Exclusif : ramasse les étoiles numérotées dans l'ordre — 1, 2, 3 !"],["Estrellas ordenadas","Exclusivo: recoge las estrellas numeradas en orden: 1, 2, 3."],["Estrelas ordenadas","Exclusivo: apanha as estrelas numeradas por ordem: 1, 2, 3."]),
  harvest:L(["Golden Harvest","Exclusive: collect every golden star too before the exit gate opens!"],["الحصاد الذهبي","حصري: اجمع كل النجوم الذهبية أيضا قبل أن يفتح باب الخروج!"],["Récolte dorée","Exclusif : ramasse aussi toutes les étoiles dorées avant la sortie !"],["Cosecha dorada","Exclusivo: recoge también todas las estrellas doradas."],["Colheita dourada","Exclusivo: apanha também todas as estrelas douradas."]),
- temple:L(["Silent Temple","Exclusive: no hints and no guide path here. Trust your eyes!"],["المعبد الصامت","حصري: لا تلميحات ولا طريق إرشادي هنا. ثق بعينيك!"],["Temple silencieux","Exclusif : ni indices ni chemin guide ici. Fais confiance à tes yeux !"],["Templo silencioso","Exclusivo: sin pistas ni camino guía. Confía en tus ojos."],["Templo silencioso","Exclusivo: sem dicas nem caminho guia. Confia nos teus olhos."])
+ temple:L(["Guardian Temple","Exclusive: a red guardian patrols the maze and no hints work. If it catches you, you return to the start and lose 8 steps!"],["معبد الحارس","حصري: حارس أحمر يجول في المتاهة ولا تلميحات. إن أمسك بك عدت إلى البداية وخسرت 8 خطوات!"],["Temple du gardien","Exclusif : un gardien rouge patrouille, sans indices. S'il t'attrape, retour au départ et -8 pas !"],["Templo del guardián","Exclusivo: un guardián rojo patrulla, sin pistas. Si te atrapa, vuelves al inicio y pierdes 8 pasos."],["Templo do guardião","Exclusivo: um guardião vermelho patrulha, sem dicas. Se te apanhar, voltas ao início e perdes 8 passos."])
 };
 var SPECIAL_I18N={
  key:L(["Key & Gate","A locked gate blocks a corridor. Pick up the key and the gate opens."],["مفتاح وباب","باب مقفل يسد ممرا. خذ المفتاح فيفتح الباب."],["Clé et porte","Une porte verrouillée bloque un couloir. Prends la clé et elle s'ouvre."],["Llave y puerta","Una puerta bloquea un pasillo. Recoge la llave y se abre."],["Chave e porta","Uma porta bloqueia um corredor. Apanha a chave e ela abre."]),
@@ -95,9 +96,9 @@ var SPECIAL_I18N={
  ordered:L(["Ordered Stars","Collect stars in number order."],["نجوم مرتبة","اجمع النجوم بترتيب الأرقام."],["Étoiles ordonnées","Ramasse les étoiles dans l'ordre des numéros."],["Estrellas ordenadas","Recoge las estrellas en orden."],["Estrelas ordenadas","Apanha as estrelas por ordem."]),
  swift:L(["Swift Maze","Finish quickly for a coin bonus."],["متاهة سريعة","أنهِ بسرعة لمكافأة عملات."],["Labyrinthe rapide","Termine vite pour un bonus de pièces."],["Laberinto rápido","Termina rápido para un bonus."],["Labirinto rápido","Termina depressa para um bónus."]),
  coins:L(["Coin Trail","Coins in corridors give bonus points."],["درب العملات","العملات في الممرات تعطي نقاطا إضافية."],["Piste de pièces","Les pièces donnent des points bonus."],["Sendero de monedas","Las monedas dan puntos extra."],["Trilho de moedas","As moedas dão pontos extra."]),
- traps:L(["Trap Cells","Dark trap cells are dangerous — the orb walks around them."],["خلايا فخ","خلايا الفخ المظلمة خطيرة — الكرة تدور حولها."],["Cellules pièges","Les pièges sombres sont dangereux — l'orbe les contourne."],["Celdas trampa","Las trampas son peligrosas: el orbe las rodea."],["Células armadilha","As armadilhas são perigosas: o orbe contorna-as."]),
+ traps:L(["Trap Cells","Dark traps cost 6 extra steps if you step on one. Walk around them!"],["خلايا فخ","الفخاخ المظلمة تكلفك 6 خطوات إضافية إن دست عليها. دُر حولها!"],["Cellules pièges","Les pièges sombres coûtent 6 pas de plus. Contourne-les !"],["Celdas trampa","Las trampas oscuras cuestan 6 pasos extra. ¡Rodéalas!"],["Células armadilha","As armadilhas escuras custam 6 passos extra. Contorna-as!"]),
  twin:L(["Twin Gates","Two keys, two gates."],["بابان توأمان","مفتاحان وبابان."],["Portes jumelles","Deux clés, deux portes."],["Puertas gemelas","Dos llaves, dos puertas."],["Portas gémeas","Duas chaves, duas portas."]),
- compass:L(["Magic Compass","You get extra guide paths in this level."],["بوصلة سحرية","تحصل على طرق إرشادية إضافية في هذا المستوى."],["Boussole magique","Tu as des chemins guides en plus."],["Brújula mágica","Tienes caminos guía extra."],["Bússola mágica","Tens caminhos guia extra."])
+ guardian:L(["Maze Guardian","A red guardian patrols. If it catches you: back to start, -8 steps."],["حارس المتاهة","حارس أحمر يجول. إن أمسك بك: عدت للبداية وخسرت 8 خطوات."],["Gardien du labyrinthe","Un gardien rouge patrouille. S'il t'attrape : retour au départ, -8 pas."],["Guardián del laberinto","Un guardián rojo patrulla. Si te atrapa: al inicio, -8 pasos."],["Guardião do labirinto","Um guardião vermelho patrulha. Se te apanhar: ao início, -8 passos."])
 };
 var EXTRA_I18N={
  exclusive:L("Ultimate exclusive","حصري Ultimate","Exclusif Ultimate","Exclusivo Ultimate","Exclusivo Ultimate"),
@@ -105,11 +106,16 @@ var EXTRA_I18N={
  target:L("Stars","النجوم","Étoiles","Estrellas","Estrelas"),
  movesLeft:L("Steps","الخطوات","Pas","Pasos","Passos"),
  time:L("Time","الوقت","Temps","Tiempo","Tempo"),
- coach1:L("Tap the glowing star — the orb walks there!","المس النجمة المتوهجة — الكرة تمشي إليها!","Touche l'étoile brillante !","Toca la estrella brillante.","Toca na estrela brilhante!"),
- coach2:L("Now tap the glowing exit gate!","الآن المس باب الخروج المتوهج!","Maintenant touche la sortie !","Ahora toca la salida.","Agora toca na saída!"),
- guide2:L("Tap a corridor: the orb walks there. Collect stars, then the exit.","المس ممرا: الكرة تمشي إليه. اجمع النجوم ثم الخروج.","Touche un couloir : l'orbe y marche.","Toca un pasillo: el orbe camina.","Toca num corredor: o orbe caminha."),
+ coach1:L("Tap the glowing next cell — step by step to the star!","المس الخلية المتوهجة التالية — خطوة بخطوة نحو النجمة!","Touche la cellule brillante, pas à pas !","Toca la celda brillante, paso a paso.","Toca na célula brilhante, passo a passo!"),
+ coach2:L("Now step by step to the exit gate!","الآن خطوة بخطوة إلى باب الخروج!","Maintenant, pas à pas vers la sortie !","Ahora, paso a paso a la salida.","Agora, passo a passo até à saída!"),
+ guide2:L("Tap the next cell or swipe to move. You choose the path — collect stars, then exit.","المس الخلية التالية أو مرّر للتحرك. أنت تختار الطريق — اجمع النجوم ثم اخرج.","Touche la cellule suivante ou glisse. Tu choisis le chemin.","Toca la celda siguiente o desliza. Tú eliges el camino.","Toca na célula seguinte ou desliza. Tu escolhes o caminho."),
  coachWrong:L("Tap the glowing target!","المس الهدف المتوهج!","Touche la cible brillante !","Toca el objetivo brillante.","Toca no alvo brilhante!"),
- wallMsg:L("That is a wall — tap a corridor.","هذا جدار — المس ممرا.","C'est un mur — touche un couloir.","Eso es una pared.","Isso é uma parede."),
+ wallMsg:L("That is a wall — step into a corridor.","هذا جدار — ادخل ممرا.","C'est un mur — entre dans un couloir.","Eso es una pared.","Isso é uma parede."),
+ farMsg:L("Too far! Tap a cell next to the orb, or swipe.","بعيد! المس خلية بجوار الكرة أو مرّر بإصبعك.","Trop loin ! Touche une cellule voisine ou glisse.","¡Lejos! Toca una celda vecina o desliza.","Longe! Toca numa célula vizinha ou desliza."),
+ trapMsg:L("Trap! -6 steps","فخ! -6 خطوات","Piège ! -6 pas","¡Trampa! -6 pasos","Armadilha! -6 passos"),
+ guardianMsg:L("Caught! Back to start, -8 steps","أمسك بك الحارس! عدت للبداية، -8 خطوات","Attrapé ! Retour au départ, -8 pas","¡Atrapado! Al inicio, -8 pasos","Apanhado! Ao início, -8 passos"),
+ timeOut:L("Time is up!","انتهى الوقت!","Temps écoulé !","¡Se acabó el tiempo!","Acabou o tempo!"),
+ noUndo:L("No undos left.","لا تراجع متبقٍّ.","Plus d'annulations.","Sin deshacer.","Sem anulações."),
  exitLocked:L("Collect every star first!","اجمع كل النجوم أولا!","Ramasse d'abord toutes les étoiles !","Recoge primero todas las estrellas.","Apanha primeiro todas as estrelas!"),
  gateLocked:L("Locked! Find the key first.","مقفل! اعثر على المفتاح أولا.","Verrouillé ! Trouve la clé.","¡Bloqueado! Busca la llave.","Bloqueado! Encontra a chave."),
  starMsg:L("Star collected!","جمعت نجمة!","Étoile ramassée !","¡Estrella recogida!","Estrela apanhada!"),
@@ -122,7 +128,7 @@ var EXTRA_I18N={
  shuffle:L("Guide","إرشاد","Guide","Guía","Guia"),
  shuffleForbidden:L("No guide in this temple.","لا إرشاد في هذا المعبد.","Pas de guide ici.","Sin guía aquí.","Sem guia aqui."),
  noShuffle:L("No guides left.","لا إرشاد متبقٍّ.","Plus de guides.","Sin guías.","Sem guias."),
- shuffleMsg:L("Follow the glowing path!","اتبع الطريق المتوهج!","Suis le chemin brillant !","Sigue el camino brillante.","Segue o caminho brilhante!"),
+ shuffleMsg:L("Next 3 steps glow — the rest is yours!","الخطوات الثلاث التالية متوهجة — والباقي عليك!","Les 3 prochains pas brillent — le reste est à toi !","Los próximos 3 pasos brillan: ¡el resto es tuyo!","Os próximos 3 passos brilham — o resto é contigo!"),
  hintForbidden:L("Hints sleep here.","التلميحات نائمة هنا.","Les indices dorment ici.","Las pistas duermen aquí.","As dicas dormem aqui."),
  hintNone:L("No hint needed.","لا حاجة لتلميح.","Pas d'indice nécessaire.","Sin pista necesaria.","Sem dica necessária."),
  cell:L("Corridor","ممر","Couloir","Pasillo","Corredor")};
@@ -137,19 +143,22 @@ function newState(board){
   return {pos:board.start,starsGot:0,starFlags:board.stars.map(function(){return false;}),
     keys:{},goldenGot:0,goldenFlags:(board.golden||[]).map(function(){return false;}),
     coinsGot:0,coinFlags:(board.coins||[]).map(function(){return false;}),
-    score:0,movesUsed:0,rngState:board.rngState||1};}
+    score:0,movesUsed:0,turns:0,rngState:board.rngState||1};}
 function cloneState(s){
   return {pos:s.pos,starsGot:s.starsGot,starFlags:s.starFlags.slice(),
     keys:Object.assign({},s.keys),goldenGot:s.goldenGot,goldenFlags:s.goldenFlags.slice(),
     coinsGot:s.coinsGot,coinFlags:s.coinFlags.slice(),score:s.score,
-    movesUsed:s.movesUsed,rngState:s.rngState};}
+    movesUsed:s.movesUsed,turns:s.turns||0,rngState:s.rngState};}
 function gateAt(board,i){for(var k=0;k<board.gates.length;k++)if(board.gates[k].i===i)return board.gates[k];return null;}
+function guardianPos(board,turns){
+  var p=board.patrol||[];if(p.length<2)return -1;
+  var period=2*(p.length-1),t=((turns%period)+period)%period;
+  return t<p.length?p[t]:p[period-t];}
 function starsDone(state,board){return state.starsGot>=board.stars.length;}
 function goldenDone(state,board){return board.mode!=="harvest"||state.goldenGot>=(board.golden||[]).length;}
 function isWon(state,board){return state.pos===board.exit&&starsDone(state,board)&&goldenDone(state,board);}
 function passable(board,state,i,dir){
   if(i<0||i>=board.walls.length||board.walls[i])return false;
-  if(board.traps.indexOf(i)>=0)return false;
   var g=gateAt(board,i);
   if(g&&!state.keys[g.color])return false;
   if(i===board.exit&&!(starsDone(state,board)&&goldenDone(state,board)))return false;
@@ -188,37 +197,62 @@ function collectAt(board,state,i,ev){
     if(s===i&&!state.coinFlags[k]){state.coinFlags[k]=true;state.coinsGot++;state.score+=20;ev.coins++;}});
   board.keys.forEach(function(kk){
     if(kk.i===i&&!state.keys[kk.color]){state.keys[kk.color]=true;state.score+=50;ev.keys++;}});}
-function findPath(board,state,dest){
-  if(dest===state.pos)return {path:[],cells:[]};
-  var seen={};seen[state.pos+"|0|0|0"]=1;
-  var queue=[{pos:state.pos,cells:[],sim:cloneState(state)}];
-  while(queue.length){
-    var node=queue.shift();
-    for(var d=0;d<4;d++){
-      var s2=cloneState(node.sim),ev={stars:0,golden:0,coins:0,keys:0};
-      var tr=transition(board,s2,node.pos,d,function(c){collectAt(board,s2,c,ev);});
-      if(!tr)continue;
-      s2.pos=tr.pos;
-      var cells=node.cells.concat(tr.cells);
-      if(tr.pos===dest||cells.indexOf(dest)>=0)return {cells:cells};
-      var key=tr.pos+"|"+s2.starsGot+"|"+Object.keys(s2.keys).length+"|"+s2.goldenGot;
-      if(seen[key])continue;seen[key]=1;
-      queue.push({pos:tr.pos,cells:cells,sim:s2});
-    }
-  }
-  return null;}
-function applyTap(state,board,dest){
-  if(dest===state.pos||board.walls[dest])return null;
-  var found=findPath(board,state,dest);
-  if(!found||!found.cells.length)return null;
-  var ev={stars:0,golden:0,coins:0,keys:0,portal:false,path:found.cells,points:0};
-  found.cells.forEach(function(c){
-    collectAt(board,state,c,ev);
-    if(board.portals.indexOf(c)>=0)ev.portal=true;});
-  state.pos=found.cells[found.cells.length-1];
-  state.movesUsed+=found.cells.length;
+function applyStep(state,board,dir){
+  var prev=state.pos,ev={stars:0,golden:0,coins:0,keys:0,portal:false,trap:false,guardian:false,path:[],points:0};
+  var tr=transition(board,state,prev,dir,function(c){collectAt(board,state,c,ev);});
+  if(!tr)return null;
+  ev.path=tr.cells;ev.portal=tr.cells.some(function(c){return board.portals.indexOf(c)>=0;});
+  var cost=tr.cells.length;
+  tr.cells.forEach(function(c){if(board.traps.indexOf(c)>=0){cost+=6;ev.trap=true;}});
+  state.pos=tr.pos;state.turns=(state.turns||0)+1;
+  var gNow=guardianPos(board,state.turns),gPrev=guardianPos(board,state.turns-1);
+  if(gNow>=0&&(state.pos===gNow||(prev===gNow&&state.pos===gPrev))){
+    ev.guardian=true;cost+=8;state.pos=board.start;ev.path=tr.cells.concat([board.start]);}
+  state.movesUsed+=cost;ev.cost=cost;
   ev.points=ev.stars*100+ev.golden*250+ev.coins*20+ev.keys*50;
   return ev;}
+function applyTap(state,board,dest){
+  var a=xy(board.cols,state.pos),b=xy(board.cols,dest);
+  for(var d=0;d<4;d++)if(a[0]+DIRS[d][0]===b[0]&&a[1]+DIRS[d][1]===b[1])
+    return applyStep(state,board,d);
+  return null;}
+function stateKey(board,s){
+  var km=0;board.keys.forEach(function(k){if(s.keys[k.color])km|=1<<k.color;});
+  var gm=0;(board.golden||[]).forEach(function(g,i){if(s.goldenFlags[i])gm|=1<<i;});
+  var sm=isOrdered(board)?s.starsGot:s.starFlags.reduce(function(a,f,i){return a+(f?1<<i:0);},0);
+  var period=(board.patrol&&board.patrol.length>1)?2*(board.patrol.length-1):1;
+  return s.pos+"|"+sm+"|"+km+"|"+gm+"|"+((s.turns||0)%period);}
+/* Dijkstra over exact rules: optimal step cost incl. trap/guardian
+   penalties, ice slides, portals, keys, ordered/golden objectives. */
+function solveTo(board,state,isGoal){
+  var heap=[{cost:0,s:cloneState(state),dirs:[],cells:[]}];
+  var seen={};seen[stateKey(board,state)]=0;
+  function push(n){heap.push(n);var i=heap.length-1;
+    while(i>0){var p=(i-1)>>1;if(heap[p].cost<=heap[i].cost)break;
+      var t=heap[p];heap[p]=heap[i];heap[i]=t;i=p;}}
+  function pop(){var top=heap[0],last=heap.pop();
+    if(heap.length){heap[0]=last;var i=0;
+      for(;;){var l=2*i+1,r=l+1,m=i;
+        if(l<heap.length&&heap[l].cost<heap[m].cost)m=l;
+        if(r<heap.length&&heap[r].cost<heap[m].cost)m=r;
+        if(m===i)break;var t=heap[m];heap[m]=heap[i];heap[i]=t;i=m;}}
+    return top;}
+  var guard=0;
+  while(heap.length&&guard++<400000){
+    var node=pop();
+    if(isGoal(node.s))return {dirs:node.dirs,cells:node.cells,cost:node.cost,state:node.s};
+    if(seen[stateKey(board,node.s)]<node.cost)continue;
+    for(var d=0;d<4;d++){
+      var s2=cloneState(node.s),ev=applyStep(s2,board,d);
+      if(!ev)continue;
+      var c2=node.cost+ev.cost,k=stateKey(board,s2);
+      if(seen[k]!==undefined&&seen[k]<=c2)continue;
+      seen[k]=c2;
+      push({cost:c2,s:s2,dirs:node.dirs.concat([d]),cells:node.cells.concat(ev.path)});}}
+  return null;}
+function findPath(board,state,dest){
+  var r=solveTo(board,state,function(s){return s.pos===dest;});
+  return r?{cells:r.cells,dirs:r.dirs,cost:r.cost}:null;}
 function objectives(board,state){
   var list=[];
   if(isOrdered(board)){
@@ -226,24 +260,19 @@ function objectives(board,state){
   }else board.stars.forEach(function(s,k){if(!state.starFlags[k])list.push(s);});
   if(board.mode==="harvest")(board.golden||[]).forEach(function(s,k){if(!state.goldenFlags[k])list.push(s);});
   return list;}
+function hintPath(board,state){
+  var r=solveTo(board,state,function(s){return isWon(s,board);});
+  return r?r.cells:null;}
 function hintDest(board,state){
-  var objs=objectives(board,state);
-  for(var i=0;i<objs.length;i++)if(findPath(board,state,objs[i]))return objs[i];
-  for(var k=0;k<board.keys.length;k++)
-    if(!state.keys[board.keys[k].color]&&findPath(board,state,board.keys[k].i))return board.keys[k].i;
-  if(!objs.length&&findPath(board,state,board.exit))return board.exit;
-  return objs.length?objs[0]:board.exit;}
+  var cells=hintPath(board,state);
+  return cells&&cells.length?cells[0]:board.exit;}
 function solve(board){
-  var state=newState(board),moves=[],guard=0;
-  while(!isWon(state,board)&&guard++<80){
-    var dest=hintDest(board,state);
-    if(dest===state.pos)break;
-    if(!applyTap(state,board,dest))return null;
-    moves.push(dest);
-  }
-  return isWon(state,board)?{moves:moves,movesUsed:state.movesUsed,score:state.score}:null;}
+  var state=newState(board);
+  var r=solveTo(board,state,function(s){return isWon(s,board);});
+  if(!r)return null;
+  return {moves:r.dirs,movesUsed:r.cost,score:r.state.score};}
 function solveCheck(board){return solve(board);}
-function carveMaze(cols,rows,rand){
+function carveMaze(cols,rows,rand,braidN){
   var walls=[];for(var i=0;i<cols*rows;i++)walls.push(true);
   var stack=[[1,1]];walls[idx(cols,1,1)]=false;
   while(stack.length){
@@ -257,7 +286,7 @@ function carveMaze(cols,rows,rand){
     walls[idx(cols,pick[0],pick[1])]=false;
     stack.push([pick[0],pick[1]]);}
   var braid=[];
-  for(var b=0;b<cols*rows/14;b++){
+  for(var b=0;b<(braidN===undefined?cols*rows/14:braidN);b++){
     var x=1+Math.floor(rand()*(cols-2)),y=1+Math.floor(rand()*(rows-2));
     if((x%2===0)!==(y%2===0)&&walls[idx(cols,x,y)]){
       walls[idx(cols,x,y)]=false;braid.push(idx(cols,x,y));}}
@@ -274,19 +303,26 @@ function distMap(board,from,avoid){
   return dist;}
 function buildBoard(level,attempt){
   var g=gridForLevel(level),rand=rng(level*7919+attempt*104729+13);
-  var walls=carveMaze(g.cols,g.rows,rand);
+  var braidN=level<=10?3:level<=30?4:level<=120?3:level<=500?2:1;
+  var walls=carveMaze(g.cols,g.rows,rand,braidN);
   var board={level:level,world:Math.floor((level-1)/30),cols:g.cols,rows:g.rows,
     walls:walls,grid:walls,mode:modeForLevel(level),specials:specialsForLevel(level),
     start:idx(g.cols,1,g.rows-2),exit:idx(g.cols,g.cols-2,1),
-    stars:[],keys:[],gates:[],portals:[],ice:[],oneway:{},golden:[],coins:[],traps:[],
-    rngState:level*31+attempt+7,guides:has({specials:specialsForLevel(level)},"compass")?5:3};
+    stars:[],keys:[],gates:[],portals:[],ice:[],oneway:{},golden:[],coins:[],traps:[],patrol:[],
+    rngState:level*31+attempt+7,guides:2};
   var floors=[];
   walls.forEach(function(w,i){if(!w&&i!==board.start&&i!==board.exit)floors.push(i);});
   var dist=distMap(board,board.start,-1);
-  var sorted=floors.slice().sort(function(a,b){return (dist[b]||0)-(dist[a]||0);});
+  function degree(i){var p=xy(g.cols,i),n=0;
+    DIRS.forEach(function(d){var nx=p[0]+d[0],ny=p[1]+d[1];
+      if(nx>=0&&ny>=0&&nx<g.cols&&ny<g.rows&&!walls[idx(g.cols,nx,ny)])n++;});
+    return n;}
+  var sorted=floors.slice().sort(function(a,b){
+    var da=degree(a)===1?1000:0,db=degree(b)===1?1000:0;
+    return (db+(dist[b]||0))-(da+(dist[a]||0));});
   var chosen=[],guard=0;
   while(chosen.length<g.stars&&guard++<300){
-    var c=sorted[Math.floor(rand()*Math.min(sorted.length,26))];
+    var c=sorted[Math.floor(rand()*Math.min(sorted.length,level<=30?20:14))];
     if(chosen.indexOf(c)>=0)continue;
     var ok=true;
     chosen.forEach(function(o){var a=xy(g.cols,c),b=xy(g.cols,o);
@@ -340,22 +376,33 @@ function buildBoard(level,attempt){
   if(board.mode==="harvest")board.golden=pickFree(3);
   else if(has(board,"golden"))board.golden=pickFree(1);
   if(has(board,"coins"))board.coins=pickFree(6);
-  if(has(board,"traps")){
-    /* traps must never disconnect stars/exit: check each placement */
-    var trapPool=freeCells();
-    while(board.traps.length<3&&trapPool.length){
+  if(has(board,"traps")||level>300){
+    var nTraps=has(board,"traps")?(level>500?6:4):3;
+    var trapPool=freeCells().filter(function(i){return (dist[i]||0)>4;});
+    while(board.traps.length<nTraps&&trapPool.length){
       var ti=trapPool.splice(Math.floor(rand()*trapPool.length),1)[0];
-      var reach=distMap(board,board.start,ti);
-      var okAll=reach[board.exit]!==undefined&&
-        board.stars.every(function(st){return reach[st]!==undefined;})&&
-        board.traps.every(function(tp){return tp!==ti;});
-      /* also keep previously placed traps avoided */
-      var reach2=distMap(Object.assign({},board,{walls:board.walls.map(function(w,i){
-        return w||board.traps.indexOf(i)>=0||i===ti;})}),board.start,-1);
-      if(okAll&&reach2[board.exit]!==undefined&&
-         board.stars.every(function(st){return reach2[st]!==undefined;})){
-        board.traps.push(ti);used[ti]=1;}
-    }
+      board.traps.push(ti);used[ti]=1;}
+  }
+  if(board.mode==="temple"||has(board,"guardian")){
+    /* short back-and-forth patrol on a corridor far from start,
+       never on start/exit/star/key cells; timing is the challenge */
+    var cand=freeCells().filter(function(i){return (dist[i]||0)>8;});
+    var placed=false;
+    for(var gt=0;gt<40&&!placed&&cand.length;gt++){
+      var a0=cand[Math.floor(rand()*cand.length)];
+      var dm=distMap(board,a0,-1);
+      var far=Object.keys(dm).map(Number).filter(function(i){
+        return dm[i]>=4&&dm[i]<=7&&!used[i]&&i!==board.start&&i!==board.exit;});
+      if(!far.length)continue;
+      var b0=far[Math.floor(rand()*far.length)];
+      var probe2=Object.assign({},board,{stars:[],gates:[],keys:[],traps:[],patrol:[]});
+      var st2=newState(probe2);st2.pos=a0;
+      var route2=findPath(probe2,st2,b0);
+      if(!route2||route2.cells.length<4)continue;
+      var patrol=[a0].concat(route2.cells);
+      if(patrol.some(function(i){return used[i]&&i!==a0;}))continue;
+      board.patrol=patrol;placed=true;}
+    if(!placed)return null;
   }
   board.target=board.stars.length;
   return board;}
@@ -363,11 +410,18 @@ function finishBoard(board,level){
   var sol=solve(board);
   if(!sol)return null;
   board.par=sol.movesUsed;
-  var slack=board.mode==="budget"?4:(level<=2?Math.max(16,sol.movesUsed):
-    board.mode==="temple"?Math.max(8,Math.round(sol.movesUsed*0.35)):
-    Math.max(14,Math.round(sol.movesUsed*0.65)));
+  var slack=board.mode==="budget"?3:level<=2?Math.max(14,sol.movesUsed):
+    level<=10?Math.round(sol.movesUsed*0.6)+6:
+    level<=30?Math.round(sol.movesUsed*0.4)+5:
+    level<=120?Math.round(sol.movesUsed*0.25)+4:
+    level<=500?Math.round(sol.movesUsed*0.18)+4:
+    board.mode==="temple"?Math.round(sol.movesUsed*0.2)+6:
+    Math.round(sol.movesUsed*0.12)+3;
   board.moves=sol.movesUsed+slack;
-  board.parTime=Math.round(sol.movesUsed*0.6)+25;
+  board.parTime=Math.round(sol.movesUsed*0.9)+15;
+  board.timeLimit=has(board,"swift")?Math.round(sol.movesUsed*0.9)+12:
+    board.mode==="budget"?Math.round(sol.movesUsed*1.1)+15:
+    level>700?Math.round(sol.movesUsed*1.6)+25:0;
   return board;}
 function generate(level){
   if(level===1){
@@ -380,8 +434,8 @@ function generate(level){
       if(ch==="*")star=idx(cols,x,y);});});
     var b={level:1,world:0,cols:cols,rows:rows.length,walls:walls,grid:walls,
       mode:"core",specials:[],start:start,exit:exit,stars:[star],
-      keys:[],gates:[],portals:[],ice:[],oneway:{},golden:[],coins:[],traps:[],
-      rngState:7,guides:3,target:1};
+      keys:[],gates:[],portals:[],ice:[],oneway:{},golden:[],coins:[],traps:[],patrol:[],
+      rngState:7,guides:2,target:1};
     return finishBoard(b,1);}
   for(var attempt=0;attempt<80;attempt++){
     var board=buildBoard(level,attempt);
@@ -395,7 +449,7 @@ if(typeof module!=="undefined"&&module.exports){
     modeForLevel:modeForLevel,CHUNK_SIZES:CHUNK_SIZES,
     MODE_ROTATION:MODE_ROTATION,MODE_I18N:MODE_I18N,
     SPECIAL_I18N:SPECIAL_I18N,EXTRA_I18N:EXTRA_I18N,
-    solveCheck:solveCheck,applyTap:applyTap,findPath:findPath,
+    solveCheck:solveCheck,applyTap:applyTap,applyStep:applyStep,findPath:findPath,hintPath:hintPath,guardianPos:guardianPos,
     hintDest:hintDest,newState:newState,cloneState:cloneState,
     cloneGrid:cloneGrid,isWon:isWon,isFog:isFog,isOrdered:isOrdered,
     gateAt:gateAt,objectives:objectives};
@@ -641,7 +695,7 @@ function sfxTone(name){
 function asset(name){if(window.NOVAMAZE_ASSETS&&window.NOVAMAZE_ASSETS[name])return window.NOVAMAZE_ASSETS[name];return (CFG.assetBase||"assets/")+name;}
 var state=null,elapsed=0,lastTick=0,toastMsg="",toastTimer=null,
     guidesLeft=3,introOpen=false,helpTimer=null,guideShown=false,
-    lockInput=false,hintGlow=[],guidePath=[],animPos=-1;
+    lockInput=false,hintGlow=[],guidePath=[],animPos=-1,undosLeft=3,swipeStart=null;
 root.style.setProperty("--world-bg","url('"+asset(WORLDS[0].bg)+"')");
 root.style.setProperty("--btn-img","url('"+asset(WORLDS[0].btn)+"')");
 function modePair(){var m=MODE_I18N[board.mode];return m[lang]||m.en;}
@@ -683,13 +737,13 @@ function loadLevel(level,skipIntro){
   board=generate(level);
   state=newState(board);
   moves=0;hintUsed=false;parBonus=0;undoStack=[];won=false;paused=false;
-  celebrating=false;elapsed=0;guidesLeft=board.guides||3;lockInput=false;
+  celebrating=false;elapsed=0;guidesLeft=board.level<=10?(board.guides||2):0;undosLeft=3;lockInput=false;
   hintGlow=[];guidePath=[];animPos=-1;toastMsg="";
   guideShown=level===2;
   if(winTimer){clearTimeout(winTimer);winTimer=null;}
   var wb=$("aq-winbar");if(wb)wb.hidden=true;
   root.classList.remove("aq-celebrating");
-  root.classList.toggle("ns-timed",board.specials.indexOf("swift")>=0);
+  root.classList.toggle("ns-timed",!!board.timeLimit);
   store.level=level;save();
   var world=WORLDS[board.world];
   root.style.setProperty("--world-bg","url('"+asset(world.bg)+"')");
@@ -724,16 +778,20 @@ function fmtTime(sec){sec=Math.floor(sec);
   return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");}
 function coachDest(){
   if(board.level!==1||won)return -1;
-  if(state.starsGot<board.stars.length)return board.stars[0];
-  return board.exit;}
+  var cells=hintPath(board,state);
+  return cells&&cells.length?cells[0]:-1;}
 function stepsLeft(){return board.moves+parBonus-state.movesUsed;}
 function entityHtml(i){
   var pos=animPos>=0?animPos:state.pos;
   if(i===pos)return '<img src="'+asset("orb.webp")+'" alt="">';
+  if(i===guardianPos(board,state.turns||0))
+    return '<img class="nmaze-guardian" src="'+asset("orb.webp")+'" alt="">';
   var si=board.stars.indexOf(i);
-  if(si>=0&&!state.starFlags[si])
-    return '<img src="'+asset("star.webp")+'" alt="">'+
-      (isOrdered(board)?'<b class="nmaze-num">'+(si+1)+'</b>':"");
+  if(si>=0&&!state.starFlags[si]){
+    var locked=isOrdered(board)&&si!==state.starsGot;
+    return '<img class="'+(locked?"nmaze-star-locked":"nmaze-star-next")+
+      '" src="'+asset("star.webp")+'" alt="">';}
+  if(board.traps.indexOf(i)>=0)return '<span class="nmaze-trap-mark">✖</span>';
   var gi=(board.golden||[]).indexOf(i);
   if(gi>=0&&!state.goldenFlags[gi])
     return '<img class="nmaze-golden" src="'+asset("star.webp")+'" alt="">';
@@ -777,15 +835,16 @@ function render(){
     var far=false;
     if(isFog(board)){
       var cx=i%board.cols,cy=Math.floor(i/board.cols);
-      far=Math.abs(cx-px)+Math.abs(cy-py)>3;}
+      far=Math.abs(cx-px)+Math.abs(cy-py)>3&&i!==guardianPos(board,state.turns||0);}
     el.classList.toggle("nmaze-fogged",far);
     var ent=el.querySelector(".nmaze-entity"),html=entityHtml(i);
     if(ent.innerHTML!==html)ent.innerHTML=html;});
   $("aq-flow").textContent=t("score")+" "+state.starsGot+" / "+board.stars.length+
     (board.mode==="harvest"?" · ★ "+state.goldenGot+"/"+(board.golden||[]).length:"");
   $("aq-moves").textContent=t("movesLeft")+": "+Math.max(0,stepsLeft());
-  var tm=$("aq-time");if(tm)tm.textContent=fmtTime(elapsed);
+  var tm=$("aq-time");if(tm)tm.textContent=board.timeLimit?fmtTime(Math.max(0,board.timeLimit-elapsed)):fmtTime(elapsed);
   var hints=$("aq-hints");if(hints)hints.textContent="("+store.hints+")";
+  var hb=$("aq-hint");if(hb)hb.classList.toggle("aq-btn-off",board.level>10);
   var pill=$("ns-pill");
   if(coach>=0){pill.textContent=state.starsGot<board.stars.length?t("coach1"):t("coach2");pill.hidden=false;}
   else if(toastMsg){pill.textContent=toastMsg;pill.hidden=false;}
@@ -798,36 +857,42 @@ function toast(msg){toastMsg=msg;render();
 function snapshot(){undoStack.push(cloneState(state));
   if(undoStack.length>300)undoStack.shift();}
 function undoMove(){
-  var s=undoStack.pop();if(!s||lockInput)return;
+  if(undosLeft<=0){toast(t("noUndo"));sfx("locked");return;}
+  var s=undoStack.pop();if(!s||lockInput)return;undosLeft--;
   state=s;moves=state.movesUsed;hintGlow=[];guidePath=[];animPos=-1;
   sfx("click");render();}
 function shake(i){var el=cellEl(i);if(!el)return;
   el.classList.remove("nmaze-shake");void el.offsetWidth;
   el.classList.add("nmaze-shake");}
-function tapCell(i){
+function failSteps(){
+  paused=true;sfx("locked");
+  showOverlay("<h3>"+t("noMoves")+"</h3>"+
+    "<p>"+t("score")+" "+state.starsGot+" / "+board.stars.length+"</p>"+
+    '<button class="aq-btn aq-btn-main" id="ns-retry" type="button">'+
+    t("tryAgain")+"</button>"+
+    (undosLeft>0?'<button class="aq-btn" id="ns-fail-undo" type="button">'+
+    t("undo")+" ("+undosLeft+")</button>":""));
+  $("ns-retry").onclick=function(){hideOverlay();loadLevel(board.level,true);};
+  var fu=$("ns-fail-undo");
+  if(fu)fu.onclick=function(){hideOverlay();paused=false;undoMove();};}
+function moveDir(dir){
   if(paused||won||celebrating||introOpen||lockInput)return;
+  var probe=cloneState(state),ev0=applyStep(probe,board,dir);
+  if(!ev0){sfx("locked");shake(state.pos);return;}
   var coach=coachDest();
-  if(coach>=0&&i!==coach){toast(t("coachWrong"));sfx("locked");shake(i);return;}
-  if(board.walls[i]){toast(t("wallMsg"));sfx("locked");shake(i);return;}
-  if(i===board.exit&&!(state.starsGot>=board.stars.length)){
-    toast(t("exitLocked"));sfx("locked");shake(i);return;}
-  var gate=gateAt(board,i);
-  if(gate&&!state.keys[gate.color]){
-    toast(t("gateLocked"));sfx("locked");shake(i);return;}
-  var found=findPath(board,state,i);
-  if(!found||!found.cells.length){toast(t("wallMsg"));sfx("locked");shake(i);return;}
+  if(coach>=0&&ev0.path[0]!==coach){toast(t("coachWrong"));sfx("locked");return;}
   snapshot();guideShown=false;hintGlow=[];guidePath=[];
   lockInput=true;
-  var path=found.cells.slice(),step=0;
+  var ev=applyStep(state,board,dir);
+  var path=ev.path.slice(),step=0;
   sfx("slide");
   var timer=setInterval(function(){
     if(step<path.length){animPos=path[step++];render();return;}
-    clearInterval(timer);animPos=-1;
-    var ev=applyTap(state,board,i);
-    lockInput=false;
-    if(!ev){undoStack.pop();render();return;}
+    clearInterval(timer);animPos=-1;lockInput=false;
     moves=state.movesUsed;
-    if(ev.keys){sfx("unlock");toast(t("keyMsg"));}
+    if(ev.guardian){sfx("locked");toast(t("guardianMsg"));}
+    else if(ev.trap){sfx("locked");toast(t("trapMsg"));}
+    else if(ev.keys){sfx("unlock");toast(t("keyMsg"));}
     else if(ev.golden){sfx("star");toast(t("goldenMsg"));}
     else if(ev.stars){sfx("star");toast(t("starMsg"));}
     else if(ev.portal){sfx("rotate");toast(t("portalMsg"));}
@@ -837,38 +902,68 @@ function tapCell(i){
       if(board.specials.indexOf("swift")>=0&&elapsed<=board.parTime)
         grant({coins:20});
       win();
-    }else if(stepsLeft()<=0){
-      paused=true;sfx("locked");
-      showOverlay("<h3>"+t("noMoves")+"</h3>"+
-        "<p>"+t("score")+" "+state.starsGot+" / "+board.stars.length+"</p>"+
-        '<button class="aq-btn aq-btn-main" id="ns-retry" type="button">'+
-        t("tryAgain")+"</button>"+
-        '<button class="aq-btn" id="ns-fail-undo" type="button">'+
-        t("undo")+"</button>");
-      $("ns-retry").onclick=function(){hideOverlay();loadLevel(board.level,true);};
-      $("ns-fail-undo").onclick=function(){
-        hideOverlay();paused=false;undoMove();};}
-  },85);}
+    }else if(stepsLeft()<=0)failSteps();
+  },70);}
+function tapCell(i){
+  if(paused||won||celebrating||introOpen||lockInput)return;
+  if(board.walls[i]){toast(t("wallMsg"));sfx("locked");shake(i);return;}
+  var px=state.pos%board.cols,py=Math.floor(state.pos/board.cols);
+  var cx=i%board.cols,cy=Math.floor(i/board.cols);
+  var dx=cx-px,dy=cy-py;
+  if(Math.abs(dx)+Math.abs(dy)!==1){
+    toast(t("farMsg"));sfx("locked");shake(i);return;}
+  if(i===board.exit&&!(state.starsGot>=board.stars.length)){
+    toast(t("exitLocked"));sfx("locked");shake(i);return;}
+  var gate=gateAt(board,i);
+  if(gate&&!state.keys[gate.color]){
+    toast(t("gateLocked"));sfx("locked");shake(i);return;}
+  moveDir(dx===1?0:dx===-1?1:dy===1?2:3);}
 function updateActionButton(){
   var btn=$("aq-action");if(!btn)return;
   btn.innerHTML=icon("hint")+"<span>"+t("shuffle")+" ("+guidesLeft+")</span>";
-  btn.classList.toggle("aq-btn-off",board.mode==="temple");}
+  btn.classList.toggle("aq-btn-off",board.level>10||board.mode==="temple");}
 function doAction(){
   if(paused||won||celebrating||introOpen||lockInput)return;
-  if(board.mode==="temple"){toast(t("shuffleForbidden"));sfx("locked");return;}
+  if(board.level>10||board.mode==="temple"){toast(t("shuffleForbidden"));sfx("locked");return;}
   if(guidesLeft<=0){toast(t("noShuffle"));sfx("locked");return;}
-  var dest=hintDest(board,state),found=findPath(board,state,dest);
-  if(!found){toast(t("hintNone"));sfx("locked");return;}
+  var cells=hintPath(board,state);
+  if(!cells||!cells.length){toast(t("hintNone"));sfx("locked");return;}
   guidesLeft--;updateActionButton();
-  guidePath=found.cells.slice();sfx("hint");toast(t("shuffleMsg"));render();
+  guidePath=cells.slice(0,3);sfx("hint");toast(t("shuffleMsg"));render();
   setTimeout(function(){guidePath=[];render();},2600);}
 setInterval(function(){
   var now=Date.now();
   if(started&&!paused&&!won&&!celebrating&&board&&!introOpen&&
      !$("aq-stage").hidden&&document.visibilityState==="visible"){
     if(lastTick)elapsed+=(now-lastTick)/1000;
-    var el=$("aq-time");if(el)el.textContent=fmtTime(elapsed);}
+    var el=$("aq-time");
+    if(el)el.textContent=board.timeLimit?fmtTime(Math.max(0,board.timeLimit-elapsed)):fmtTime(elapsed);
+    if(board.timeLimit&&elapsed>=board.timeLimit&&!won&&!introOpen){
+      paused=true;sfx("locked");
+      showOverlay("<h3>"+t("timeOut")+"</h3><p>"+t("score")+" "+
+        state.starsGot+" / "+board.stars.length+"</p>"+
+        '<button class="aq-btn aq-btn-main" id="ns-retry" type="button">'+
+        t("tryAgain")+"</button>");
+      $("ns-retry").onclick=function(){hideOverlay();loadLevel(board.level,true);};}}
   lastTick=now;},500);
+
+/* Swipe anywhere on the board = one chosen step. Keyboard arrows too.
+   Board stays LTR in every language, so directions never mirror. */
+(function(){
+  var b=$("aq-board");
+  b.addEventListener("pointerdown",function(e){
+    swipeStart={x:e.clientX,y:e.clientY};});
+  b.addEventListener("pointerup",function(e){
+    if(!swipeStart)return;
+    var dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;
+    swipeStart=null;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+    moveDir(Math.abs(dx)>Math.abs(dy)?(dx>0?0:1):(dy>0?2:3));});
+  document.addEventListener("keydown",function(e){
+    var dirs={ArrowRight:0,ArrowLeft:1,ArrowDown:2,ArrowUp:3};
+    if(dirs[e.key]!==undefined&&started&&!$("aq-stage").hidden){
+      e.preventDefault();moveDir(dirs[e.key]);}});
+})();
 
 function win(){
   won=true;sfx("win");
@@ -981,13 +1076,13 @@ $("aq-action").onclick=function(){doAction();};
 $("aq-help").onclick=function(){if(board)showHelp();};
 $("aq-hint").onclick=function(){
   if(paused||won||!started||introOpen||lockInput)return;
-  if(board.mode==="temple"||board.mode==="fog"){toast(t("hintForbidden"));sfx("locked");return;}
+  if(board.level>10||board.mode==="temple"||board.mode==="fog"){toast(t("hintForbidden"));sfx("locked");return;}
   var dest=hintDest(board,state);
   var found=findPath(board,state,dest);
   if(!found){toast(t("hintNone"));sfx("locked");return;}
   if(store.hints<=0){showWallet(t("notEnough"));return;}
   store.hints--;save();hintUsed=true;sfx("hint");
-  hintGlow=found.cells.concat([dest]);
+  hintGlow=found.cells.slice(0,1);
   render();
   setTimeout(function(){hintGlow=[];render();},2400);
 };
