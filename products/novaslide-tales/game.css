@@ -256,6 +256,20 @@
  .aq-stats .aq-capsule{font-size:10.5px;padding:4px 6px}
  #aq-time{display:none}.ns-target{width:34px;height:34px}
  .aq-controls4 .aq-btn{font-size:9.5px;padding:6px 1px;min-height:46px}}
+/* difficulty overhaul: HUD capsules must shrink, never clip */
+.aq-stats{width:100%;max-width:100%}
+.aq-stats .aq-capsule{min-width:0;flex:0 1 auto;overflow:hidden;
+ text-overflow:ellipsis;white-space:nowrap}
+.aq-stats .aq-wallet{flex:0 0 auto}
+.ns-target{flex:0 0 auto}
+@media(max-width:430px){
+ .aq-stats{gap:4px}
+ .aq-stats .aq-capsule{font-size:11.5px;padding:5px 7px}
+ .ns-target{width:38px;height:38px}}
+@media(max-width:340px){
+ .aq-stats .aq-capsule{font-size:10px;padding:4px 5px}
+ .ns-target{width:32px;height:32px}}
+@media(max-width:340px){.aq-controls4 .aq-btn{font-size:8.5px;letter-spacing:-.04em}}
 
 .ns-help-btn{font-size:21px;font-weight:900;color:#ffe9a8;
  background:rgba(6,20,34,.85);border:1.5px solid rgba(255,183,3,.6);

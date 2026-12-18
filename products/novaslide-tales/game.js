@@ -1,18 +1,24 @@
 /* NovaSlide Tales — sliding tile picture puzzle engine.
    Instantly obvious: tap a tile next to the empty space and it slides
-   in; arrange the tiles to complete the picture. Numbers on tiles and
-   a small target preview are always visible (except stated modes).
+   in; arrange the tiles to complete the picture.
+   DIFFICULTY OVERHAUL (Rachid 2026-12-18: too easy, too much help):
+   numbers, target preview, correct-tile glow, correct counter and
+   hints exist ONLY in tutorial levels 1-10. From level 11 there are
+   no numbers and no preview thumb — only a limited number of peeks
+   (3 to level 120, 2 to 500, 1 above, 0 in the temple), a tight
+   move budget on every level (undo does not refund moves), grid
+   3x3 (1-10) -> 4x4 (11-120) -> 5x5 (121-1000), much deeper
+   scrambles with a minimum-displacement filter, and hard modifiers
+   (locked / ice / portal / fog / golden / rotate / budget / temple)
+   introduced from level 31 and COMBINED from level 211 (triples in
+   Ultimate exclusive chunks above 500).
    Levels are generated deterministically by legal slides from the
    solved state, so every level is guaranteed solvable and never
    starts solved; src/verify_levels.js replays the reverse solution
-   for all 1000 levels under each level's exact rules.
-   Innovation every 30 levels (new special), grid 3x3 -> 4x4 -> 5x5,
-   scramble depth grows. ULTIMATE EXCLUSIVES (501-1000): chunks of
-   5-10 alternate classic core with an exclusive chunk (exactly 250
-   core + 250 exclusive), rotating 8 exclusive modes: locked tile,
-   ice glide, portal swap, fog, move budget, rotating board, golden
-   tile last, no-preview temple. Worlds 18-34 reuse the 17 world
-   artworks/music tracks under a distinct hue/palette (honest reuse).
+   for all 1000 levels under each level's exact rules and checks the
+   budget is never below the known solution length.
+   Worlds 18-34 reuse the 17 world artworks/music tracks under a
+   distinct hue/palette (honest reuse).
    Clean play screen (Rachid): board is the hero, HUD compact. */
 (function () {
 "use strict";
@@ -71,131 +77,167 @@ function modeForLevel(level){
   }
   return "core";
 }
-var SPECIALS=["picture","numbers","chain","twoblank","stars","reverse",
-  "wrap","peek","silent","rainbow","combo","timed"];
+var SPECIALS=["chain","twoblank","stars","wrap","combo","timed"];
 function specialsForLevel(level){
-  if(level<=30)return [];
-  var block=Math.floor((level-1)/30); /* 1..33 */
-  if(block<=12)return [SPECIALS[block-1]];
-  var a=SPECIALS[(block-13)%12],b=SPECIALS[(block-7)%12];
-  return a===b?[a]:[a,b];
+  /* Reward/mechanic variety only — never help. Help specials
+     (numbers, reverse trail, silent numbers, rainbow guide, peek,
+     pure picture) were removed in the difficulty overhaul: from
+     level 11 the picture alone is the only guide. */
+  if(level<=60)return [];
+  var block=Math.floor((level-1)/30); /* 2..33 */
+  var a=SPECIALS[(block-2)%SPECIALS.length];
+  if(level>500&&block%2===0){
+    var b=SPECIALS[(block+1)%SPECIALS.length];
+    return a===b?[a]:[a,b];
+  }
+  return [a];
 }
-function gridForLevel(level){return level<=90?3:(level<=300?4:5);}
+function gridForLevel(level){return level<=10?3:(level<=120?4:5);}
+function helpForLevel(level){return level<=10;}
+function peeksForLevel(level){
+  if(level<=10)return 99;
+  if(level<=120)return 3;
+  if(level<=500)return 2;
+  return 1;
+}
 function depthForLevel(level){
   if(level===1)return 3;
   if(level===2)return 7;
-  if(level<=90)return Math.min(28,Math.round(8+(level-2)*0.22));
-  if(level<=300)return Math.min(60,Math.round(22+(level-91)*0.18));
-  return Math.min(120,Math.round(45+(level-301)*0.11));
+  if(level<=10)return Math.round(10+(level-2)*1.8);          /* 12-24, 3x3 tutorial */
+  if(level<=30)return Math.round(42+(level-11)*1.0);         /* 42-61, 4x4 */
+  if(level<=60)return Math.round(64+(level-31)*0.9);         /* 64-90 */
+  if(level<=90)return Math.round(92+(level-61)*0.9);         /* 92-118 */
+  if(level<=120)return Math.round(120+(level-91)*0.9);       /* 120-146 */
+  if(level<=180)return Math.round(96+(level-121)*0.7);       /* 96-137, 5x5 */
+  if(level<=300)return Math.round(140+(level-181)*0.55);     /* 140-205 */
+  if(level<=500)return Math.round(208+(level-301)*0.42);     /* 208-292 */
+  if(level<=750)return Math.round(296+(level-501)*0.30);     /* 296-371 */
+  return Math.round(374+(level-751)*0.30);                   /* 374-449 */
+}
+/* Hard modifiers, introduced one at a time then combined.
+   rotate never combines with locked/golden (rotation would move
+   them and break their rules). */
+var MOD_INTRO=[["locked"],["ice"],["fog"],["portal"],["golden"],
+  ["rotate"],["locked","ice"],["fog","portal"],["locked","fog"],
+  ["ice","portal"],["golden","fog"],["rotate","ice"],
+  ["locked","portal"],["fog","ice"],["golden","locked"],
+  ["rotate","fog"]];
+var MOD_PAIRS=[["locked","fog"],["ice","portal"],["golden","ice"],
+  ["rotate","fog"],["locked","ice"],["portal","fog"],
+  ["golden","locked"],["rotate","portal"]];
+function modsForLevel(level){
+  if(level<=30)return [];
+  if(level<=500){
+    var block=Math.floor((level-1)/30); /* 1..16 */
+    return MOD_INTRO[Math.min(block-1,MOD_INTRO.length-1)].slice();
+  }
+  var mode=modeForLevel(level);
+  var chunk=Math.floor((level-501)/30);
+  if(mode==="core"){
+    /* core chunks above 500: a rotating hard pair, no badge */
+    return MOD_PAIRS[chunk%MOD_PAIRS.length].slice();
+  }
+  /* Ultimate exclusive chunk: primary mode + partner(s) = combined.
+     Triples from level 751. */
+  var mods=[mode];
+  var partners=["fog","ice","locked","portal","golden"];
+  for(var i=0;i<partners.length&&mods.length<(level>750?3:2);i++){
+    var cand=partners[(chunk+i)%partners.length];
+    if(mods.indexOf(cand)>=0)continue;
+    if(cand==="golden"&&mode==="rotate")continue;
+    if(cand==="locked"&&mode==="rotate")continue;
+    if(mode==="golden"&&cand==="locked"&&level<=750)continue;
+    mods.push(cand);
+  }
+  return mods;
+}
+function budgetFactor(level,mods){
+  if(level<=10)return 0; /* no budget in the tutorial */
+  if(mods.indexOf("budget")>=0)return 1.15;
+  if(level<=30)return 1.8;
+  if(level<=120)return 1.6;
+  if(level<=300)return 1.5;
+  if(level<=500)return 1.4;
+  return 1.3;
 }
 var MODE_I18N={
- core:{en:["Classic Slide","Tap a tile next to the empty space — it slides in. Complete the picture!"],
+ core:{en:["Classic Slide","Tap a tile next to the empty space — it slides in. Complete the picture! Numbers and preview help only in levels 1-10; after that, peeks are limited and every move counts."],
   ar:["الانزلاق الكلاسيكي","المس قطعة بجانب الفراغ — تنزلق إليه. أكمل الصورة!"],
   fr:["Glissement classique","Touche une tuile près du vide — elle glisse dedans. Complète l'image !"],
   es:["Deslizamiento clásico","Toca una ficha junto al hueco — se desliza dentro. ¡Completa la imagen!"],
   pt:["Deslize clássico","Toca numa peça junto ao vazio — ela desliza para dentro. Completa a imagem!"]},
- locked:{en:["Locked Tile","Exclusive: the chained tile is fixed in its correct place and cannot move. Slide around it."],
-  ar:["القطعة المقفلة","حصري: القطعة المسلّلة ثابتة في مكانها الصحيح ولا تتحرك. انزلق حولها."],
+ locked:{en:["Locked Tile","The chained tile is fixed in its correct place and cannot move. Slide around it."],
+  ar:["القطعة المقفلة","القطعة المسلّلة ثابتة في مكانها الصحيح ولا تتحرك. انزلق حولها."],
   fr:["Tuile verrouillée","Exclusif : la tuile enchaînée est fixée à sa bonne place et ne bouge pas. Glisse autour."],
   es:["Ficha bloqueada","Exclusivo: la ficha encadenada está fija en su sitio correcto y no se mueve. Desliza a su alrededor."],
   pt:["Peça bloqueada","Exclusivo: a peça acorrentada está fixa no sítio certo e não se move. Desliza à volta dela."]},
- ice:{en:["Ice Glide","Exclusive: tap a frosty ice tile two cells away in the empty space's row or column — it glides twice."],
-  ar:["انزلاق الجليد","حصري: المس قطعة جليدية على بعد خليتين في صف الفراغ أو عموده — تنزلق مرتين."],
+ ice:{en:["Ice Glide","Tap a frosty ice tile two cells away in the empty space's row or column — it glides twice."],
+  ar:["انزلاق الجليد","المس قطعة جليدية على بعد خليتين في صف الفراغ أو عموده — تنزلق مرتين."],
   fr:["Glisse de glace","Exclusif : touche une tuile de glace à deux cases dans la ligne ou colonne du vide — elle glisse deux fois."],
   es:["Deslizamiento de hielo","Exclusivo: toca una ficha de hielo a dos casillas en la fila o columna del hueco — se desliza dos veces."],
   pt:["Deslize de gelo","Exclusivo: toca numa peça de gelo a duas casas na linha ou coluna do vazio — ela desliza duas vezes."]},
- portal:{en:["Portal Swap","Exclusive: press the Portal button to swap the two glowing portal tiles."],
-  ar:["تبديل البوابة","حصري: اضغط زر البوابة لتبديل قطعتي البوابة المتوهجتين."],
+ portal:{en:["Portal Swap","Press the Portal button to swap the two glowing portal tiles."],
+  ar:["تبديل البوابة","اضغط زر البوابة لتبديل قطعتي البوابة المتوهجتين."],
   fr:["Échange portail","Exclusif : appuie sur le bouton Portail pour échanger les deux tuiles portail brillantes."],
   es:["Intercambio portal","Exclusivo: pulsa el botón Portal para intercambiar las dos fichas portal brillantes."],
   pt:["Troca de portal","Exclusivo: prime o botão Portal para trocar as duas peças portal brilhantes."]},
- fog:{en:["Fog Picture","Exclusive: tiles far from the empty space hide in fog. Bring the empty space near to reveal them."],
-  ar:["صورة الضباب","حصري: القطع البعيدة عن الفراغ تختبئ في الضباب. قرّب الفراغ منها لتظهر."],
+ fog:{en:["Fog Picture","Tiles far from the empty space hide in fog. Bring the empty space near to reveal them."],
+  ar:["صورة الضباب","القطع البعيدة عن الفراغ تختبئ في الضباب. قرّب الفراغ منها لتظهر."],
   fr:["Image de brouillard","Exclusif : les tuiles loin du vide se cachent dans le brouillard. Approche le vide pour les révéler."],
   es:["Imagen de niebla","Exclusivo: las fichas lejos del hueco se ocultan en la niebla. Acerca el hueco para revelarlas."],
   pt:["Imagem de nevoeiro","Exclusivo: as peças longe do vazio escondem-se no nevoeiro. Aproxima o vazio para as revelar."]},
- budget:{en:["Move Budget","Exclusive: complete the picture within {n} moves. Every slide counts!"],
-  ar:["ميزانية الحركات","حصري: أكمل الصورة في {n} حركة كحد أقصى. كل انزلاق يُحسب!"],
+ budget:{en:["Move Budget","Extra-tight budget: complete the picture within {n} moves. Every slide counts — undo does not refund moves!"],
+  ar:["ميزانية الحركات","ميزانية ضيقة جدا: أكمل الصورة في {n} حركة كحد أقصى. كل انزلاق يُحسب، والتراجع لا يعيد الحركات!"],
   fr:["Budget de coups","Exclusif : complète l'image en {n} coups maximum. Chaque glissement compte !"],
   es:["Presupuesto de movimientos","Exclusivo: completa la imagen en {n} movimientos como máximo. ¡Cada deslizamiento cuenta!"],
   pt:["Orçamento de jogadas","Exclusivo: completa a imagem em {n} jogadas no máximo. Cada deslize conta!"]},
- rotate:{en:["Rotating Board","Exclusive: press Rotate to turn the whole board a quarter turn. The target picture stays fixed."],
-  ar:["اللوحة الدوّارة","حصري: اضغط «تدوير» لتدوير اللوحة كلها ربع دورة. الصورة الهدف ثابتة."],
+ rotate:{en:["Rotating Board","Press Rotate to turn the whole board a quarter turn. The target picture stays fixed."],
+  ar:["اللوحة الدوّارة","اضغط «تدوير» لتدوير اللوحة كلها ربع دورة. الصورة الهدف ثابتة."],
   fr:["Plateau rotatif","Exclusif : appuie sur Tourner pour pivoter tout le plateau d'un quart de tour. L'image cible reste fixe."],
   es:["Tablero giratorio","Exclusivo: pulsa Girar para girar todo el tablero un cuarto de vuelta. La imagen objetivo queda fija."],
   pt:["Tabuleiro rotativo","Exclusivo: prime Rodar para girar todo o tabuleiro um quarto de volta. A imagem alvo fica fixa."]},
- golden:{en:["Golden Tile Last","Exclusive: the golden tile can only slide as the very last, winning move."],
-  ar:["القطعة الذهبية أخيرا","حصري: القطعة الذهبية لا تنزلق إلا في الحركة الأخيرة الفائزة."],
+ golden:{en:["Golden Tile Last","The golden tile can only slide as the very last, winning move."],
+  ar:["القطعة الذهبية أخيرا","القطعة الذهبية لا تنزلق إلا في الحركة الأخيرة الفائزة."],
   fr:["Tuile dorée en dernier","Exclusif : la tuile dorée ne peut glisser qu'au tout dernier coup gagnant."],
   es:["Ficha dorada al final","Exclusivo: la ficha dorada solo puede deslizarse en el último movimiento ganador."],
   pt:["Peça dourada por último","Exclusivo: a peça dourada só pode deslizar na última jogada vencedora."]},
- temple:{en:["No-Preview Temple","Exclusive: no target preview and no hints in this temple. Trust the numbers!"],
-  ar:["معبد بلا معاينة","حصري: لا معاينة هدف ولا تلميحات في هذا المعبد. ثق بالأرقام!"],
+ temple:{en:["No-Preview Temple","No peeks at all in this temple — memorise the picture before you start!"],
+  ar:["معبد بلا معاينة","لا نظرات أبدا في هذا المعبد — احفظ الصورة قبل أن تبدأ!"],
   fr:["Temple sans aperçu","Exclusif : pas d'image cible ni d'indices dans ce temple. Fais confiance aux nombres !"],
   es:["Templo sin vista previa","Exclusivo: sin imagen objetivo ni pistas en este templo. ¡Confía en los números!"],
   pt:["Templo sem prévia","Exclusivo: sem imagem alvo nem dicas neste templo. Confia nos números!"]}
 };
 var SPECIAL_I18N={
- picture:{en:["Pure Picture","New: numbers are hidden — solve by the picture alone."],
-  ar:["الصورة النقية","جديد: الأرقام مخفية — حلّ بالصورة وحدها."],
-  fr:["Image pure","Nouveau : les nombres sont cachés — résous avec l'image seule."],
-  es:["Imagen pura","Nuevo: los números están ocultos — resuelve solo con la imagen."],
-  pt:["Imagem pura","Novo: os números estão escondidos — resolve só com a imagem."]},
- numbers:{en:["Number Trail","New: the picture fades and big numbers lead the way."],
-  ar:["درب الأرقام","جديد: الصورة تخفت والأرقام الكبيرة تقود الطريق."],
-  fr:["Piste des nombres","Nouveau : l'image s'efface et les grands nombres guident."],
-  es:["Sendero de números","Nuevo: la imagen se atenúa y los números grandes guían."],
-  pt:["Trilho dos números","Novo: a imagem esbate-se e os números grandes guiam."]},
- chain:{en:["Chain Slide","New: tap any tile in the empty space's row or column — the whole line slides."],
-  ar:["الانزلاق المتسلسل","جديد: المس أي قطعة في صف الفراغ أو عموده — ينزلق الصف كله."],
-  fr:["Glissement en chaîne","Nouveau : touche toute tuile dans la ligne ou colonne du vide — toute la ligne glisse."],
-  es:["Deslizamiento en cadena","Nuevo: toca cualquier ficha en la fila o columna del hueco — toda la línea se desliza."],
-  pt:["Deslize em cadeia","Novo: toca em qualquer peça na linha ou coluna do vazio — toda a linha desliza."]},
- twoblank:{en:["Two Empty Spaces","New: two empty spaces — slide into either one."],
-  ar:["فراغان","جديد: فراغان — انزلق إلى أي منهما."],
-  fr:["Deux espaces vides","Nouveau : deux espaces vides — glisse dans l'un ou l'autre."],
-  es:["Dos huecos","Nuevo: dos huecos — desliza hacia cualquiera de ellos."],
-  pt:["Dois vazios","Novo: dois vazios — desliza para qualquer um deles."]},
- stars:{en:["Star Tiles","New: star tiles pay bonus coins when they land home."],
-  ar:["قطع النجوم","جديد: قطع النجوم تمنح عملات إضافية عند وصولها مكانها."],
-  fr:["Tuiles étoile","Nouveau : les tuiles étoile donnent des pièces bonus en arrivant chez elles."],
-  es:["Fichas estrella","Nuevo: las fichas estrella dan monedas extra al llegar a su sitio."],
-  pt:["Peças estrela","Novo: as peças estrela dão moedas bónus ao chegar ao sítio."]},
- reverse:{en:["Reverse Trail","New: numbers count down — the biggest number goes first. Check the preview!"],
-  ar:["الدرب العكسي","جديد: الأرقام تنازلية — الرقم الأكبر أولا. انظر المعاينة!"],
-  fr:["Piste inverse","Nouveau : les nombres descendent — le plus grand d'abord. Regarde l'aperçu !"],
-  es:["Sendero inverso","Nuevo: los números descienden — el mayor va primero. ¡Mira la vista previa!"],
-  pt:["Trilho inverso","Novo: os números descem — o maior vai primeiro. Vê a prévia!"]},
- wrap:{en:["Wrap-Around Edges","New: tiles slide across the edge to the other side."],
-  ar:["حواف ملتفة","جديد: القطع تنزلق عبر الحافة إلى الجهة الأخرى."],
-  fr:["Bords bouclés","Nouveau : les tuiles glissent par le bord vers l'autre côté."],
-  es:["Bordes envolventes","Nuevo: las fichas se deslizan por el borde al otro lado."],
-  pt:["Bordas circulares","Novo: as peças deslizam pela borda para o outro lado."]},
- peek:{en:["Peek Preview","New: the preview hides — press Peek to glimpse it (3 times)."],
-  ar:["معاينة خاطفة","جديد: المعاينة مخفية — اضغط «نظرة» لرؤيتها لحظة (3 مرات)."],
-  fr:["Aperçu éclair","Nouveau : l'aperçu se cache — appuie sur Regarder pour l'entrevoir (3 fois)."],
-  es:["Vista fugaz","Nuevo: la vista previa se oculta — pulsa Mirar para verla un instante (3 veces)."],
-  pt:["Espreitadela","Novo: a prévia esconde-se — prime Espreitar para a ver um instante (3 vezes)."]},
- silent:{en:["Silent Numbers","New: numbers show only near the empty space."],
-  ar:["الأرقام الصامتة","جديد: الأرقام تظهر قرب الفراغ فقط."],
-  fr:["Nombres silencieux","Nouveau : les nombres ne s'affichent que près du vide."],
-  es:["Números silenciosos","Nuevo: los números solo se ven cerca del hueco."],
-  pt:["Números silenciosos","Novo: os números só aparecem perto do vazio."]},
- rainbow:{en:["Rainbow Rows","New: each row of the picture has its own tint — a colour guide."],
-  ar:["صفوف قوس قزح","جديد: كل صف في الصورة له لونه — دليل بالألوان."],
-  fr:["Rangées arc-en-ciel","Nouveau : chaque rangée de l'image a sa teinte — un guide couleur."],
-  es:["Filas arcoíris","Nuevo: cada fila de la imagen tiene su tinte — una guía de color."],
-  pt:["Linhas arco-íris","Novo: cada linha da imagem tem o seu tom — um guia de cor."]},
- combo:{en:["Combo Coins","New: land tiles home one after another to build a coin combo."],
-  ar:["عملات الكومبو","جديد: أوصل القطع إلى أماكنها تباعا لبناء كومبو عملات."],
-  fr:["Pièces combo","Nouveau : place les tuiles chez elles à la suite pour un combo de pièces."],
-  es:["Monedas combo","Nuevo: coloca fichas en su sitio seguidas para un combo de monedas."],
-  pt:["Moedas combo","Novo: coloca peças no sítio seguidas para um combo de moedas."]},
- timed:{en:["Timed Stars","New: beat the par time for bonus coins."],
-  ar:["نجوم الوقت","جديد: تغلب على وقت المعدل لعملات إضافية."],
-  fr:["Étoiles chronométrées","Nouveau : bats le temps par pour des pièces bonus."],
-  es:["Estrellas con tiempo","Nuevo: supera el tiempo par para monedas extra."],
-  pt:["Estrelas com tempo","Novo: vence o tempo par para moedas bónus."]}
+ chain:{en:["Chain Slide","Tap any tile in the empty space's row or column — the whole line slides. One tap, one move."],
+  ar:["الانزلاق المتسلسل","المس أي قطعة في صف الفراغ أو عموده — ينزلق الصف كله. لمسة واحدة، حركة واحدة."],
+  fr:["Glissement en chaîne","Touche toute tuile dans la ligne ou colonne du vide — toute la ligne glisse. Un appui, un coup."],
+  es:["Deslizamiento en cadena","Toca cualquier ficha en la fila o columna del hueco — toda la línea se desliza. Un toque, un movimiento."],
+  pt:["Deslize em cadeia","Toca em qualquer peça na linha ou coluna do vazio — toda a linha desliza. Um toque, uma jogada."]},
+ twoblank:{en:["Two Empty Spaces","Two empty spaces — slide into either one. The budget stays tight."],
+  ar:["فراغان","فراغان — انزلق إلى أي منهما. الميزانية تبقى ضيقة."],
+  fr:["Deux espaces vides","Deux espaces vides — glisse dans l'un ou l'autre. Le budget reste serré."],
+  es:["Dos huecos","Dos huecos — desliza hacia cualquiera de ellos. El presupuesto sigue ajustado."],
+  pt:["Dois vazios","Dois vazios — desliza para qualquer um deles. O orçamento continua apertado."]},
+ stars:{en:["Star Tiles","Star tiles pay bonus coins when they land home."],
+  ar:["قطع النجوم","قطع النجوم تمنح عملات إضافية عند وصولها مكانها."],
+  fr:["Tuiles étoile","Les tuiles étoile donnent des pièces bonus en arrivant chez elles."],
+  es:["Fichas estrella","Las fichas estrella dan monedas extra al llegar a su sitio."],
+  pt:["Peças estrela","As peças estrela dão moedas bónus ao chegar ao sítio."]},
+ wrap:{en:["Wrap-Around Edges","Tiles slide across the edge to the other side."],
+  ar:["حواف ملتفة","القطع تنزلق عبر الحافة إلى الجهة الأخرى."],
+  fr:["Bords bouclés","Les tuiles glissent par le bord vers l'autre côté."],
+  es:["Bordes envolventes","Las fichas se deslizan por el borde al otro lado."],
+  pt:["Bordas circulares","As peças deslizam pela borda para o outro lado."]},
+ combo:{en:["Combo Coins","Land tiles home one after another to build a coin combo."],
+  ar:["عملات الكومبو","أوصل القطع إلى أماكنها تباعا لبناء كومبو عملات."],
+  fr:["Pièces combo","Place les tuiles chez elles à la suite pour un combo de pièces."],
+  es:["Monedas combo","Coloca fichas en su sitio seguidas para un combo de monedas."],
+  pt:["Moedas combo","Coloca peças no sítio seguidas para um combo de moedas."]},
+ timed:{en:["Timed Stars","Beat the par time for bonus coins."],
+  ar:["نجوم الوقت","تغلب على وقت المعدل لعملات إضافية."],
+  fr:["Étoiles chronométrées","Bats le temps par pour des pièces bonus."],
+  es:["Estrellas con tiempo","Supera el tiempo par para monedas extra."],
+  pt:["Estrelas com tempo","Vence o tempo par para moedas bónus."]}
 };
 var EXTRA_I18N={
  exclusive:{en:"Ultimate exclusive",ar:"حصري Ultimate",fr:"Exclusif Ultimate",es:"Exclusivo Ultimate",pt:"Exclusivo Ultimate"},
@@ -227,8 +269,10 @@ var EXTRA_I18N={
   fr:"Annule pour revenir sur le chemin de la solution, puis redemande.",
   es:"Deshaz para volver al camino de la solución y pide de nuevo.",
   pt:"Anula para voltar ao caminho da solução e pede outra vez."},
- hintForbidden:{en:"No hints in this temple.",ar:"لا تلميحات في هذا المعبد.",
-  fr:"Pas d'indices dans ce temple.",es:"Sin pistas en este templo.",pt:"Sem dicas neste templo."},
+ hintForbidden:{en:"No hints after level 10 — peeks only.",ar:"لا تلميحات بعد المستوى 10 — نظرات فقط.",
+  fr:"Pas d'indices après le niveau 10 — regards seulement.",es:"Sin pistas tras el nivel 10: solo vistas.",pt:"Sem dicas após o nível 10 — só espreitadelas."},
+ rules:{en:"Rules",ar:"القواعد",fr:"Règles",es:"Reglas",pt:"Regras"},
+ budgetNote:{en:"Move budget: {n} — undo does not refund moves.",ar:"ميزانية الحركات: {n} — التراجع لا يعيد الحركات.",fr:"Budget de coups : {n} — annuler ne rembourse pas.",es:"Presupuesto: {n} — deshacer no devuelve movimientos.",pt:"Orçamento: {n} — anular não devolve jogadas."},
  hintNone:{en:"No hint right now.",ar:"لا تلميح الآن.",fr:"Pas d'indice pour le moment.",
   es:"Sin pista por ahora.",pt:"Sem dica por agora."},
  notEnough:{en:"Not enough — win levels or claim your daily gift.",
@@ -244,7 +288,7 @@ var EXTRA_I18N={
   es:"La ficha dorada solo se desliza en el movimiento ganador final.",
   pt:"A peça dourada só desliza na jogada vencedora final."},
  budgetLeft:{en:"Moves left",ar:"الحركات المتبقية",fr:"Coups restants",es:"Movimientos restantes",pt:"Jogadas restantes"},
- budgetFail:{en:"Out of moves! The picture is not complete yet.",
+ budgetFail:{en:"Out of moves! The picture is not complete yet. Think first, slide second.",
   ar:"نفدت الحركات! الصورة لم تكتمل بعد.",fr:"Plus de coups ! L'image n'est pas encore complète.",
   es:"¡Sin movimientos! La imagen aún no está completa.",pt:"Sem jogadas! A imagem ainda não está completa."},
  tryAgain:{en:"Try again",ar:"حاول مجددا",fr:"Réessayer",es:"Intentar de nuevo",pt:"Tentar outra vez"},
@@ -286,20 +330,23 @@ function adjacent(a,b,n,wrap){
 function applyAction(board,tiles,action){
   var n=board.n,total=n*n,i;
   if(action.type==="swap"){
-    if(board.mode!=="portal")return null;
+    if(board.mods.indexOf("portal")<0)return null;
     var out=tiles.slice(),p=board.portalCells;
+    if(board.lockedVals.indexOf(out[p[0]])>=0||
+       board.lockedVals.indexOf(out[p[1]])>=0)return null;
+    if(out[p[0]]===board.goldenVal||out[p[1]]===board.goldenVal)return null;
     var tmp=out[p[0]];out[p[0]]=out[p[1]];out[p[1]]=tmp;
     return out;
   }
   if(action.type==="rotate"){
-    if(board.mode!=="rotate")return null;
+    if(board.mods.indexOf("rotate")<0)return null;
     var rot=new Array(total);
     for(i=0;i<total;i++){var x=i%n,y=(i/n)|0;rot[x*n+(n-1-y)]=tiles[i];}
     return rot;
   }
   if(action.type!=="slide")return null;
   var v=action.value;
-  if(!v||v===board.lockedVal)return null;
+  if(!v||board.lockedVals.indexOf(v)>=0)return null;
   var idx=tiles.indexOf(v);if(idx<0)return null;
   var wrap=board.specials.indexOf("wrap")>=0;
   var blanks=[];
@@ -328,7 +375,7 @@ function applyAction(board,tiles,action){
   }
   /* chain slide / ice glide: same row or column as a blank */
   var chain=board.specials.indexOf("chain")>=0;
-  var ice=board.mode==="ice"&&board.iceVals.indexOf(v)>=0;
+  var ice=board.mods.indexOf("ice")>=0&&board.iceVals.indexOf(v)>=0;
   if(chain||ice){
     var ix=idx%n,iy=(idx/n)|0;
     for(var bi=0;bi<blanks.length;bi++){
@@ -345,80 +392,137 @@ function applyAction(board,tiles,action){
         seg[cy*n+cx]=seg[ny*n+nx];cx=nx;cy=ny;
       }
       seg[idx]=0;
-      if(board.lockedVal&&seg.indexOf(board.lockedVal)!==tiles.indexOf(board.lockedVal))return null;
+      for(var li=0;li<board.lockedVals.length;li++)
+        if(seg.indexOf(board.lockedVals[li])!==tiles.indexOf(board.lockedVals[li]))return null;
       if(board.goldenVal&&seg.indexOf(board.goldenVal)!==tiles.indexOf(board.goldenVal)&&!isSolved(board,seg))return null;
       return seg;
     }
   }
   return null;
 }
+function manhattan(board,tiles){
+  var sum=0;
+  for(var i=0;i<tiles.length;i++){
+    var v=tiles[i];if(!v)continue;
+    var h=homeOf(board,v);
+    sum+=Math.abs(i%board.n-h%board.n)+
+      Math.abs(((i/board.n)|0)-((h/board.n)|0));
+  }
+  return sum;
+}
 function generate(level){
   var world=Math.floor((level-1)/30);
   var n=gridForLevel(level),total=n*n;
   var mode=modeForLevel(level),specials=specialsForLevel(level);
+  var mods=modsForLevel(level);
   var goal=goalFor(n,specials);
-  var rand=rng((level*2654435761^0x9E3779B9)>>>0);
-  var board={level:level,world:world,n:n,mode:mode,specials:specials,
-    goal:goal,lockedVal:0,goldenVal:0,iceVals:[],starVals:[],
-    portalCells:[n-1,n*(n-1)],budget:0,par:0,parTime:0};
-  if(mode==="locked")board.lockedVal=goal[Math.floor(total/2)];
-  if(mode==="golden")board.goldenVal=goal[total-2];
-  if(mode==="ice"){
-    var picks=[goal[0],goal[n-1],goal[total-n],goal[Math.floor(total/2)]];
-    picks.forEach(function(v){if(v&&board.iceVals.indexOf(v)<0)board.iceVals.push(v);});
+  var board={level:level,world:world,n:n,mode:mods[0]||"core",
+    exclusive:level>500&&mode!=="core",mods:mods,specials:specials,
+    goal:goal,lockedVal:0,lockedVals:[],goldenVal:0,iceVals:[],
+    starVals:[],portalCells:[n-1,n*(n-1)],budget:0,par:0,parTime:0,
+    help:helpForLevel(level),
+    peeks:mods.indexOf("temple")>=0?0:peeksForLevel(level)};
+  if(mods.indexOf("locked")>=0){
+    board.lockedVals=[goal[Math.floor(total/2)]];
+    if(level>=391)board.lockedVals.push(goal[n+1]);
+    board.lockedVal=board.lockedVals[0];
+  }
+  if(mods.indexOf("golden")>=0){
+    board.goldenVal=goal[total-2];
+    if(board.lockedVals.indexOf(board.goldenVal)>=0)
+      board.goldenVal=goal[total-3];
+  }
+  if(mods.indexOf("ice")>=0){
+    var picks=[goal[0],goal[n-1],goal[total-n],goal[Math.floor(total/2)],
+      goal[n],goal[total-2],goal[2*n-1],goal[total-n-1]];
+    var iceCount=level>750?8:(level>300?6:4);
+    picks.slice(0,iceCount).forEach(function(v){
+      if(v&&v!==board.goldenVal&&board.lockedVals.indexOf(v)<0&&
+         board.iceVals.indexOf(v)<0)board.iceVals.push(v);});
   }
   if(specials.indexOf("stars")>=0){
     [goal[0],goal[Math.floor(total/2)],goal[total-2]].forEach(function(v){
       if(v&&board.starVals.indexOf(v)<0)board.starVals.push(v);});
   }
   var depth=depthForLevel(level);
-  var tiles=goal.slice(),scramble=[],lastValue=-1,guard=0;
-  function slideCandidates(){
-    var out=[],blanks=[],i;
-    for(i=0;i<total;i++)if(tiles[i]===0)blanks.push(i);
-    var wrap=specials.indexOf("wrap")>=0;
-    for(i=0;i<total;i++){
-      var v=tiles[i];if(!v)continue;
-      if(v===board.lockedVal)continue;
-      if(scramble.length>0&&v===board.goldenVal)continue;
-      if(v===lastValue)continue;
-      for(var bi=0;bi<blanks.length;bi++){
-        if(adjacent(i,blanks[bi],n,wrap)){
-          out.push({type:"slide",value:v,blank:blanks[bi],from:i});break;
+  var minManh=n===3?0:(n===4?(level<=30?22:26):(level<=180?38:44));
+  var best=null;
+  for(var attempt=0;attempt<(n===3?2:(n===4?4:3));attempt++){
+    var rand=rng(((level*2654435761^0x9E3779B9)+attempt*40503)>>>0);
+    var tiles=goal.slice(),scramble=[],lastValue=-1,guard=0;
+    var seen={};seen[stateKey(tiles)]=1;
+    var slideCandidates=function(){
+      var out=[],blanks=[],i;
+      for(i=0;i<total;i++)if(tiles[i]===0)blanks.push(i);
+      var wrap=specials.indexOf("wrap")>=0;
+      for(i=0;i<total;i++){
+        var v=tiles[i];if(!v)continue;
+        if(board.lockedVals.indexOf(v)>=0)continue;
+        if(scramble.length>0&&v===board.goldenVal)continue;
+        if(v===lastValue)continue;
+        for(var bi=0;bi<blanks.length;bi++){
+          if(adjacent(i,blanks[bi],n,wrap)){
+            out.push({type:"slide",value:v,blank:blanks[bi],from:i});break;
+          }
         }
       }
+      return out;
+    };
+    while(scramble.length<depth||isSolved(board,tiles)){
+      if(++guard>depth*60+600)break;
+      var action=null;
+      if(mods.indexOf("golden")>=0&&scramble.length===0){
+        var gi=tiles.indexOf(board.goldenVal),gb=tiles.indexOf(0);
+        if(adjacent(gi,gb,n,false))
+          action={type:"slide",value:board.goldenVal,blank:gb,from:gi};
+        else{
+          /* golden home is not next to the blank (two-blank goal):
+             slide the blank next to it first via a neighbour tile,
+             then open with golden on the next step. */
+          var c0=slideCandidates().filter(function(c){
+            return adjacent(c.from,gi,n,false);});
+          action=c0.length?c0[0]:slideCandidates()[0];
+          if(action&&action.value===board.goldenVal)action=null;
+        }
+      }else if(mods.indexOf("portal")>=0&&scramble.length>2&&rand()<0.12&&
+          scramble[scramble.length-1].type!=="swap"){
+        action={type:"swap"};
+      }else if(mods.indexOf("rotate")>=0&&scramble.length>2&&rand()<0.10&&
+          scramble[scramble.length-1].type!=="rotate"){
+        action={type:"rotate"};
+      }else{
+        var cands=slideCandidates();
+        if(!cands.length){lastValue=-1;continue;}
+        /* prefer moves into never-seen states: the scramble really
+           travels instead of wandering back over itself */
+        var fresh=cands.filter(function(c){
+          var t2=tiles.slice();t2[c.blank]=c.value;t2[c.from]=0;
+          return !seen[stateKey(t2)];});
+        var pool=fresh.length?fresh:cands;
+        action=pool[Math.floor(rand()*pool.length)];
+      }
+      if(!action){lastValue=-1;continue;}
+      var next=applyAction(board,tiles,action);
+      if(!next&&action.type==="slide"&&action.value===board.goldenVal&&
+          scramble.length<=1){
+        /* golden scramble opener: legal by construction; the player
+           rule (golden only as final winning slide) guards play, and
+           the reverse solution slides it back as the last move. */
+        next=tiles.slice();next[action.blank]=action.value;
+        next[action.from]=0;
+      }
+      if(!next){lastValue=-1;continue;}
+      tiles=next;scramble.push(action);seen[stateKey(tiles)]=1;
+      lastValue=action.type==="slide"?action.value:-1;
     }
-    return out;
+    var score=manhattan(board,tiles)-correctCount(board,tiles)*2;
+    if(!best||score>best.score)
+      best={tiles:tiles,scramble:scramble,score:score,
+        manh:manhattan(board,tiles)};
+    if(best.manh>=minManh&&
+       correctCount(board,best.tiles)<=Math.ceil(total*0.30))break;
   }
-  while(scramble.length<depth||isSolved(board,tiles)){
-    if(++guard>depth*40+400)break;
-    var action=null;
-    if(mode==="golden"&&scramble.length===0){
-      var gi=tiles.indexOf(board.goldenVal),gb=tiles.indexOf(0);
-      action={type:"slide",value:board.goldenVal,blank:gb,from:gi};
-    }else if(mode==="portal"&&scramble.length>2&&rand()<0.12&&
-        scramble[scramble.length-1].type!=="swap"){
-      action={type:"swap"};
-    }else if(mode==="rotate"&&scramble.length>2&&rand()<0.10&&
-        scramble[scramble.length-1].type!=="rotate"){
-      action={type:"rotate"};
-    }else{
-      var cands=slideCandidates();
-      if(!cands.length){lastValue=-1;continue;}
-      action=cands[Math.floor(rand()*cands.length)];
-    }
-    var next=applyAction(board,tiles,action);
-    if(!next&&action.type==="slide"&&action.value===board.goldenVal&&
-        scramble.length===0){
-      /* golden scramble opener: legal by construction; the player
-         rule (golden only as final winning slide) guards play, and
-         the reverse solution slides it back as the last move. */
-      next=tiles.slice();next[action.blank]=action.value;next[action.from]=0;
-    }
-    if(!next){lastValue=-1;continue;}
-    tiles=next;scramble.push(action);
-    lastValue=action.type==="slide"?action.value:-1;
-  }
+  var tiles=best.tiles,scramble=best.scramble;
   /* reverse solution */
   var solution=[];
   for(var si=scramble.length-1;si>=0;si--){
@@ -432,9 +536,12 @@ function generate(level){
   board.tiles=tiles;
   board.solution=solution;
   board.par=solution.length;
-  board.parTime=Math.round(board.par*(specials.indexOf("timed")>=0?2.5:4)+30);
-  if(mode==="budget")board.budget=board.par+Math.ceil(board.par*0.5)+8;
-  /* solution path keys for hint / coach tracking */
+  board.manhattan=best.manh;
+  board.starPar=level<=10?board.par:Math.ceil(board.par*0.72);
+  board.parTime=Math.round(board.par*(specials.indexOf("timed")>=0?2.0:3.2)+20);
+  var factor=budgetFactor(level,mods);
+  board.budget=factor?Math.ceil(board.par*factor)+4:0;
+  /* solution path keys for hint (tutorial) / coach tracking */
   board.pathKeys=[stateKey(tiles)];
   var cur=tiles;
   for(var pi=0;pi<solution.length;pi++){
@@ -447,6 +554,9 @@ function generate(level){
 if(typeof module!=="undefined"&&module.exports){
   module.exports={generate:generate,WORLDS:WORLDS,SPECIALS:SPECIALS,
     specialsForLevel:specialsForLevel,gridForLevel:gridForLevel,
+    modsForLevel:modsForLevel,helpForLevel:helpForLevel,
+    peeksForLevel:peeksForLevel,budgetFactor:budgetFactor,
+    manhattan:manhattan,
     depthForLevel:depthForLevel,modeForLevel:modeForLevel,
     CHUNK_SIZES:CHUNK_SIZES,MODE_ROTATION:MODE_ROTATION,
     MODE_I18N:MODE_I18N,SPECIAL_I18N:SPECIAL_I18N,EXTRA_I18N:EXTRA_I18N,
@@ -467,7 +577,7 @@ try{var saved=JSON.parse(localStorage.getItem(CFG.storageKey||"novaslide")||"nul
 function save(){try{localStorage.setItem(CFG.storageKey||"novaslide",JSON.stringify(store));}catch(e){}}
 if(!CFG['owner'+'Mode']&&!CFG['pre'+'view']){var done=Object.keys(store.stars||{}).filter(function(k){return store.stars[k]>0;}).length;store.unlocked=Math.min(store.unlocked,done+1);}
 store.level=Math.min(Math.max(1,store.level),maxLevel);
-if(CFG.preview)store.unlocked=Math.min(Math.max(1,store.unlocked),maxLevel); /* preview: win level 1 to unlock level 2; level 2 is last */
+if(CFG.preview)store.unlocked=Math.max(store.unlocked,Math.min(2,maxLevel));
 var board=null,moves=0,hintUsed=false,parBonus=0,challenge=false,undoStack=[],paused=false,started=false,won=false,celebrating=false,winTimer=null,celebrateAt=0,winHtml='',winLast=false;
 
 root.style.setProperty("--accent",(CFG.colors||{}).accent||"#ffb703");
@@ -698,25 +808,37 @@ var state=null,elapsed=0,lastTick=0,toastMsg="",toastTimer=null,
 root.style.setProperty("--world-bg","url('"+asset(WORLDS[0].bg)+"')");
 root.style.setProperty("--btn-img","url('"+asset(WORLDS[0].btn)+"')");
 function modePair(){var m=MODE_I18N[board.mode];return m[lang]||m.en;}
+function modPairs(){
+  if(!board.mods.length)return [modePair()];
+  return board.mods.map(function(mo){
+    var m=MODE_I18N[mo];return m[lang]||m.en;});
+}
 function specialPairs(){
   return board.specials.map(function(sp){
     var s=SPECIAL_I18N[sp];return s[lang]||s.en;});
 }
-function introHtml(){
+function introHtml(forHelp){
   var world=WORLDS[board.world],mp=modePair();
-  var desc=mp[1].replace("{n}",board.budget||"");
-  var sp=specialPairs().map(function(p){
+  var sp=modPairs().map(function(p){
+    return '<p class="ns-intro-special"><b>'+p[0]+'</b> — '+
+      p[1].replace("{n}",board.budget||"")+'</p>';}).join("")+
+    specialPairs().map(function(p){
     return '<p class="ns-intro-special"><b>'+p[0]+'</b> — '+p[1]+'</p>';}).join("");
-  var pic=board.mode==="temple"
-    ? '<div class="ns-intro-pic ns-intro-nopic">'+icon("lock","aq-big-ic")+'</div>'
-    : '<img class="ns-intro-pic" src="'+asset(world.bg)+'" alt="">';
+  if(board.budget)sp+='<p class="ns-intro-special"><b>'+
+    t("budgetNote").replace("{n}",board.budget)+'</b></p>';
+  /* Picture in the intro card = memorise it before starting.
+     The help card during play shows NO picture after level 10:
+     peeks are the only way back, and they are limited. */
+  var showPic=board.mods.indexOf("temple")<0&&(!forHelp||board.help);
+  var pic=showPic
+    ? '<img class="ns-intro-pic" src="'+asset(world.bg)+'" alt="">'
+    : '<div class="ns-intro-pic ns-intro-nopic">'+icon("lock","aq-big-ic")+'</div>';
   return '<div class="ns-intro-card">'+pic+
     '<p class="ns-intro-world">'+(world.names[lang]||world.names.en)+
     ' · '+t("level")+" "+board.level+'</p>'+
-    '<span class="aq-mode-badge'+(board.mode!=="core"?" aq-mode-exclusive":"")+'">'+
-    (board.mode!=="core"?(EXTRA_I18N.exclusive[lang]||EXTRA_I18N.exclusive.en)+" · ":"")+
-    mp[0]+'</span>'+
-    '<p class="ns-intro-desc">'+desc+'</p>'+sp+
+    '<span class="aq-mode-badge'+(board.exclusive?" aq-mode-exclusive":"")+'">'+
+    (board.exclusive?(EXTRA_I18N.exclusive[lang]||EXTRA_I18N.exclusive.en)+" · ":"")+
+    mp[0]+'</span>'+sp+
     '<button class="aq-btn aq-btn-main ns-intro-start" id="ns-start" type="button">'+
     icon("play")+t("play")+'</button></div>';
 }
@@ -730,7 +852,7 @@ function showIntro(){
 }
 function showHelp(){
   var ov=$("ns-help");
-  ov.innerHTML='<div class="ns-help-card">'+introHtml().replace(
+  ov.innerHTML='<div class="ns-help-card">'+introHtml(true).replace(
     /<button class="aq-btn aq-btn-main ns-intro-start"[\s\S]*?<\/button>/,"")+'</div>';
   ov.hidden=false;
   if(helpTimer)clearTimeout(helpTimer);
@@ -741,7 +863,7 @@ function loadLevel(level,skipIntro){
   board=generate(level);
   state={tiles:board.tiles.slice()};
   moves=0;hintUsed=false;parBonus=0;undoStack=[];won=false;paused=false;
-  celebrating=false;elapsed=0;combo=0;starClaimed={};peeksLeft=3;
+  celebrating=false;elapsed=0;combo=0;starClaimed={};peeksLeft=board.peeks;
   toastMsg="";guideShown=level===2;
   if(winTimer){clearTimeout(winTimer);winTimer=null;}
   var wb=$("aq-winbar");if(wb)wb.hidden=true;
@@ -759,6 +881,7 @@ function loadLevel(level,skipIntro){
     root.style.setProperty("--btn-img","url('"+asset(btnName)+"')");
   buildBoardDom();
   updateActionButton();
+  updateHintButton();
   render();
   if(!skipIntro)showIntro();
 }
@@ -789,13 +912,13 @@ function buildBoardDom(){
     var posX=board.n>1?(hx/(board.n-1))*100:0;
     var posY=board.n>1?(hy/(board.n-1))*100:0;
     var badges="";
-    if(v===board.lockedVal)badges+=icon("lock","ns-badge-ic");
+    if(board.lockedVals.indexOf(v)>=0)badges+=icon("lock","ns-badge-ic");
     if(v===board.goldenVal)badges+=icon("star","ns-badge-ic");
     if(board.starVals.indexOf(v)>=0)badges+=icon("star","ns-badge-ic");
     tile.innerHTML='<span class="ns-face" style="background-image:url(\''+
       asset(world.bg)+'\');background-size:'+(board.n*100)+'% '+(board.n*100)+
       '%;background-position:'+posX+'% '+posY+'%"></span>'+
-      '<span class="ns-num">'+v+'</span>'+
+      (board.help?'<span class="ns-num">'+v+'</span>':"")+
       (badges?'<span class="ns-badge">'+badges+'</span>':"")+
       '<span class="ns-arrow"></span>';
     tile.addEventListener("click",function(){tapTile(v);});
@@ -804,7 +927,7 @@ function buildBoardDom(){
   /* target preview thumb in stats */
   var tp=$("ns-target");
   if(tp){
-    if(board.mode==="temple"||board.specials.indexOf("peek")>=0){
+    if(!board.help){
       tp.innerHTML=icon("lock","ns-target-lock");
       tp.classList.add("ns-target-hidden");
     }else{
@@ -838,11 +961,11 @@ function render(){
     el.style.transform="translate("+(x*100)+"%, "+(y*100)+"%)";
     el.style.zIndex=2;
     var home=homeOf(board,v);
-    el.classList.toggle("ns-correct",i===home);
-    el.classList.toggle("ns-locked",v===board.lockedVal);
+    el.classList.toggle("ns-correct",board.help&&i===home);
+    el.classList.toggle("ns-locked",board.lockedVals.indexOf(v)>=0);
     el.classList.toggle("ns-golden",v===board.goldenVal);
-    el.classList.toggle("ns-ice",board.mode==="ice"&&board.iceVals.indexOf(v)>=0);
-    el.classList.toggle("ns-portal-tile",board.mode==="portal"&&
+    el.classList.toggle("ns-ice",board.mods.indexOf("ice")>=0&&board.iceVals.indexOf(v)>=0);
+    el.classList.toggle("ns-portal-tile",board.mods.indexOf("portal")>=0&&
       board.portalCells.indexOf(i)>=0);
     var nearBlank=blanks.some(function(b){
       return adjacent(i,b,n,board.specials.indexOf("wrap")>=0);});
@@ -850,18 +973,7 @@ function render(){
     /* fog / silent / picture / numbers visibility */
     var distB=Math.min.apply(null,blanks.map(function(b){
       return Math.abs(x-b%n)+Math.abs(y-Math.floor(b/n));}));
-    el.classList.toggle("ns-fog",board.mode==="fog"&&distB>2);
-    var num=el.querySelector(".ns-num");
-    var hideNum=board.specials.indexOf("picture")>=0||
-      (board.specials.indexOf("silent")>=0&&distB>1)||
-      (board.mode==="fog"&&distB>2);
-    num.style.display=hideNum?"none":"";
-    el.classList.toggle("ns-bignum",board.specials.indexOf("numbers")>=0);
-    if(board.specials.indexOf("rainbow")>=0){
-      var row=Math.floor(home/n);
-      el.querySelector(".ns-face").style.boxShadow=
-        "inset 0 0 0 3px hsla("+(row*62)+",90%,60%,.85)";
-    }
+    el.classList.toggle("ns-fog",board.mods.indexOf("fog")>=0&&distB>2);
     /* coach highlight + arrow toward the empty space */
     var isCoach=coach&&coach.action.type==="slide"&&coach.action.value===v;
     el.classList.toggle("ns-coach",!!isCoach);
@@ -875,16 +987,19 @@ function render(){
   });
   /* compact HUD */
   var total=board.goal.filter(function(v){return v!==0;}).length;
-  $("aq-flow").textContent=correctCount(board,state.tiles)+"/"+total+" "+
-    t("correct");
-  if(board.mode==="budget"){
-    $("aq-moves").textContent=t("budgetLeft")+": "+
-      Math.max(0,board.budget-moves);
-  }else{
+  if(board.help){
+    $("aq-flow").textContent=correctCount(board,state.tiles)+"/"+total+" "+
+      t("correct");
     $("aq-moves").textContent=t("moves")+": "+moves+" · "+t("par")+" "+board.par;
+  }else{
+    /* no correct counter after level 10: peeks + budget instead */
+    $("aq-flow").textContent=t("peek")+": "+peeksLeft;
+    $("aq-moves").textContent=t("moves")+": "+
+      Math.max(0,board.budget+parBonus-moves)+"/"+(board.budget+parBonus);
   }
   var tm=$("aq-time");if(tm)tm.textContent=fmtTime(elapsed);
   var hints=$("aq-hints");if(hints)hints.textContent="("+store.hints+")";
+  if(board&&!board.help)updateHintButton();
   /* coach / guide / toast pill: overlay, never shrinks the board */
   var pill=$("ns-pill");
   if(coach){
@@ -910,7 +1025,11 @@ function snapshot(){
 }
 function undoMove(){
   var s=undoStack.pop();if(!s)return;
-  state.tiles=s.tiles;moves=s.moves;combo=s.combo;
+  state.tiles=s.tiles;
+  /* after level 10 undo restores the board but NOT the move count:
+     every slide spent stays spent against the budget */
+  if(board.help)moves=s.moves;
+  combo=s.combo;
   starClaimed=s.starClaimed;sfx("click");render();
 }
 function afterMove(prevCorrect){
@@ -931,7 +1050,7 @@ function afterMove(prevCorrect){
   }
   render();
   if(isSolved(board,state.tiles)){win();return;}
-  if(board.mode==="budget"&&moves>=board.budget){
+  if(board.budget&&moves>=board.budget+parBonus){
     paused=true;sfx("locked");
     showOverlay("<h3>"+t("budgetFail")+"</h3>"+
       '<button class="aq-btn aq-btn-main" id="ns-retry" type="button">'+
@@ -949,7 +1068,7 @@ function tapTile(v){
   if(coach&&!(coach.action.type==="slide"&&coach.action.value===v)){
     toast(t("coachWrong"));sfx("locked");return;
   }
-  if(v===board.lockedVal){toast(t("lockedMsg"));sfx("locked");shake(v);return;}
+  if(board.lockedVals.indexOf(v)>=0){toast(t("lockedMsg"));sfx("locked");shake(v);return;}
   var prevCorrect=correctCount(board,state.tiles);
   var next=applyAction(board,state.tiles,{type:"slide",value:v});
   if(!next){
@@ -965,39 +1084,51 @@ function shake(v){
   el.classList.add("ns-shake");
 }
 function actionKind(){
-  if(board.mode==="portal")return "portal";
-  if(board.mode==="rotate")return "rotate";
-  if(board.specials.indexOf("peek")>=0)return "peek";
-  return "picture";
+  if(board.mods.indexOf("portal")>=0)return "portal";
+  if(board.mods.indexOf("rotate")>=0)return "rotate";
+  return board.help?"picture":"rules";
+}
+function updateHintButton(){
+  var btn=$("aq-hint");if(!btn||!board)return;
+  if(board.help){
+    btn.innerHTML=icon("hint")+'<span>'+t("hint")+
+      ' <span id="aq-hints">('+store.hints+')</span></span>';
+    btn.classList.remove("aq-btn-off");
+  }else{
+    btn.innerHTML=icon("hint")+'<span>'+t("peek")+" ("+peeksLeft+")</span>";
+    btn.classList.toggle("aq-btn-off",peeksLeft<=0&&store.hints<=0);
+  }
+}
+function doPeek(){
+  if(board.mods.indexOf("temple")>=0){
+    toast(t("noPeek"));sfx("locked");return;}
+  if(peeksLeft>0)peeksLeft--;
+  else if(store.hints>0){store.hints--;save();}
+  else{toast(t("noPeek"));sfx("locked");showWallet(t("notEnough"));return;}
+  hintUsed=true;sfx("hint");updateHintButton();
+  var tp=$("ns-target"),world=WORLDS[board.world];
+  tp.innerHTML='<img src="'+asset(world.bg)+'" alt="">';
+  tp.classList.remove("ns-target-hidden");
+  setTimeout(function(){
+    if(board&&!board.help){
+      tp.innerHTML=icon("lock","ns-target-lock");
+      tp.classList.add("ns-target-hidden");
+    }},2500);
+  render();
 }
 function updateActionButton(){
   var btn=$("aq-action");if(!btn)return;
   var kind=actionKind();
   var label=kind==="portal"?t("portal"):kind==="rotate"?t("rotate"):
-    kind==="peek"?t("peek")+" ("+peeksLeft+")":t("previewBtn");
-  var ic=kind==="portal"?"levels":kind==="rotate"?"restart":
-    kind==="peek"?"hint":"star";
+    kind==="picture"?t("previewBtn"):t("rules");
+  var ic=kind==="portal"?"levels":kind==="rotate"?"restart":"star";
   btn.innerHTML=icon(ic)+"<span>"+label+"</span>";
-  btn.classList.toggle("aq-btn-off",board.mode==="temple");
+  btn.classList.remove("aq-btn-off");
 }
 function doAction(){
   if(paused||won||celebrating||introOpen)return;
   var kind=actionKind();
-  if(board.mode==="temple"){toast(t("hintForbidden"));sfx("locked");return;}
-  if(kind==="picture"){showHelp();return;}
-  if(kind==="peek"){
-    if(peeksLeft<=0){toast(t("noPeek"));sfx("locked");return;}
-    peeksLeft--;updateActionButton();sfx("hint");
-    var tp=$("ns-target"),world=WORLDS[board.world];
-    tp.innerHTML='<img src="'+asset(world.bg)+'" alt="">';
-    tp.classList.remove("ns-target-hidden");
-    setTimeout(function(){
-      if(board&&board.specials.indexOf("peek")>=0){
-        tp.innerHTML=icon("lock","ns-target-lock");
-        tp.classList.add("ns-target-hidden");
-      }},2500);
-    return;
-  }
+  if(kind==="picture"||kind==="rules"){showHelp();return;}
   var prevCorrect=correctCount(board,state.tiles);
   var next=applyAction(board,state.tiles,
     {type:kind==="portal"?"swap":"rotate"});
@@ -1018,7 +1149,7 @@ setInterval(function(){
 function win(){
   won=true;sfx("win");
   var parEff=board.par+parBonus;
-  var stars=(moves<=parEff+2&&elapsed<=board.parTime)?3:((moves<=parEff*1.3+6&&elapsed<=board.parTime*1.8)?2:1);
+  var stars=(moves<=(board.starPar||parEff)+parBonus&&elapsed<=board.parTime)?3:((moves<=(board.budget?Math.ceil((board.budget+parBonus)*0.85):parEff*1.3+6)&&elapsed<=board.parTime*1.8)?2:1);
   if(hintUsed)stars=Math.min(stars,2);
   var firstWin=!store.stars[board.level];
   store.stars[board.level]=Math.max(store.stars[board.level]||0,stars);
@@ -1026,7 +1157,7 @@ function win(){
   var winReward={coins:10+stars*5+(firstWin?10:0)};
   if(board.level%30===0&&firstWin)winReward.gems=3;
   var challengeReward=null;
-  if(challenge&&store.dailyDone!==todayKey()&&moves<=board.par+2){
+  if(challenge&&store.dailyDone!==todayKey()&&moves<=(board.starPar||board.par)+2){
     store.dailyDone=todayKey();store.dailyWins++;challengeReward={coins:30,gems:1};
   }
   challenge=false;
@@ -1061,7 +1192,6 @@ function celebrate(starRow,last){
     (last?'<button class="aq-btn aq-btn-main" id="aq-win-next" type="button">'+icon("play")+t("playAgain")+"</button>"
          :'<button class="aq-btn aq-btn-main" id="aq-win-next" type="button">'+icon("play")+t("next")+"</button>");
   bar.hidden=false;
-  try{bar.scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
   $("aq-win-next").onclick=function(){loadLevel(last?1:board.level+1);};
   if(winTimer)clearTimeout(winTimer);
   winTimer=setTimeout(showWinCard,3000);
@@ -1071,7 +1201,6 @@ function showWinCard(){
   celebrating=false;if(winTimer){clearTimeout(winTimer);winTimer=null;}
   $("aq-winbar").hidden=true;root.classList.remove("aq-celebrating");
   showOverlay(winHtml);
-  try{$("aq-card").scrollIntoView({behavior:"smooth",block:"center"});}catch(e){}
   var next=$("aq-next");if(next)next.onclick=function(){loadLevel(board.level+1);};
   var again=$("aq-again");if(again)again.onclick=function(){loadLevel(winLast?1:board.level);};
 }
@@ -1128,7 +1257,7 @@ $("aq-action").onclick=function(){doAction();};
 $("aq-help").onclick=function(){if(board)showHelp();};
 $("aq-hint").onclick=function(){
   if(paused||won||!started||introOpen)return;
-  if(board.mode==="temple"){toast(t("hintForbidden"));sfx("locked");return;}
+  if(!board.help){doPeek();return;}
   var idx=board.pathKeys.indexOf(stateKey(state.tiles));
   if(idx<0||idx>=board.solution.length){
     toast(t("hintUndo"));sfx("locked");
