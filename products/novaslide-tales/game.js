@@ -623,7 +623,7 @@ function icon(name,cls){return '<img class="aq-ic '+(cls||"")+'" src="'+asset("i
    the board for the player. */
 function todayKey(off){var d=new Date();d.setDate(d.getDate()+(off||0));
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-var DAILY=[{coins:30},{coins:45},{gems:2},{coins:70,hints:1},{coins:90},{gems:4,hints:1},{coins:150,gems:6,hints:3}];
+var DAILY=[{coins:30},{coins:45},{gems:2},{coins:90},{coins:90},{gems:4,coins:20},{coins:210,gems:6}];
 var ACH=[
  {id:"first",icon:"star",goal:1,coins:25,key:"achFirst",val:function(){return store.wins;}},
  {id:"wins10",icon:"trophy",goal:10,coins:60,key:"achWins10",val:function(){return store.wins;}},
@@ -698,15 +698,15 @@ function showWallet(msg){
   showOverlay(icon("chest","aq-big-ic")+"<h3>"+t("bonusShop")+"</h3>"+
     "<p>"+icon("coin","aq-ic-sm")+" "+store.coins+"   "+icon("gem","aq-ic-sm")+" "+store.gems+"   "+icon("hint","aq-ic-sm")+" "+store.hints+"</p>"+
     (msg?"<p>"+msg+"</p>":"")+
-    '<button class="aq-btn aq-btn-main" id="aq-buy-hints" type="button">'+icon("hint")+t("buyHints")+" · 60</button>"+
-    '<button class="aq-btn" id="aq-buy-par" type="button">'+icon("star")+t("parBonus")+" · 15</button>"+
+    ((board?board.level:store.level)<=10?'<button class="aq-btn aq-btn-main" id="aq-buy-hints" type="button">'+icon("hint")+t("buyHints")+" · 60</button>":"")+
+    ((board?board.level:store.level)<=10?'<button class="aq-btn" id="aq-buy-par" type="button">'+icon("star")+t("parBonus")+" · 15</button>":"")+
     '<button class="aq-btn" id="aq-gem-coins" type="button">'+icon("gem")+t("gemCoins")+"</button>"+
     '<button class="aq-btn" id="aq-close" type="button">'+t("close")+"</button>");
   $("aq-close").onclick=closeCard;
-  $("aq-buy-hints").onclick=function(){
+  var bh=$("aq-buy-hints");if(bh)bh.onclick=function(){if((board?board.level:store.level)>10){showWallet();return;}
     if(store.coins<60){showWallet(t("notEnough"));return;}
     store.coins-=60;store.hints+=3;save();sfx("unlock");showWallet(t("gotHints"));};
-  $("aq-buy-par").onclick=function(){
+  var bp=$("aq-buy-par");if(bp)bp.onclick=function(){if((board?board.level:store.level)>10){showWallet();return;}
     if(!started||won){showWallet(t("parBonusNote"));return;}
     if(parBonus>0){showWallet(t("parBonusNote"));return;}
     if(store.coins<15){showWallet(t("notEnough"));return;}
@@ -727,7 +727,7 @@ function startChallenge(){
 function comebackCheck(){
   var today=todayKey();
   if(store.lastSeen&&store.lastSeen<todayKey(-2)){
-    grant({coins:50,hints:1});
+    grant({coins:70});
   }
   store.lastSeen=today;save();
 }
@@ -747,7 +747,7 @@ var SCALES=[[262,294,330,392,440],[294,330,370,440,494],[262,311,349,392,466],[2
 function musicTick(){
   if(paused||store.muted||!started)return;
   var scale=SCALES[(board?board.world:0)%17];
-  var seq=[0,2,4,3,5,4,2,1,0,2,3,2,4,5,4,2];
+  var seq=[0,2,4,3,4,2,1,0,2,3,2,4,3,2,1,0];
   tone(scale[seq[step%seq.length]],0.9,"triangle",0.045);
   if(step%4===0)tone(scale[0]/2,1.8,"sine",0.05);
   step++;
@@ -860,6 +860,7 @@ function showHelp(){
   ov.onclick=function(){ov.hidden=true;if(helpTimer)clearTimeout(helpTimer);};
 }
 function loadLevel(level,skipIntro){
+  hideOverlay(); /* win card must not resurface over the next level (NovaPop lesson) */
   board=generate(level);
   state={tiles:board.tiles.slice()};
   moves=0;hintUsed=false;parBonus=0;undoStack=[];won=false;paused=false;
@@ -1162,7 +1163,7 @@ function win(){
   }
   challenge=false;
   var chestReward=null;
-  if(store.wins%5===0){chestReward={coins:40+(store.wins%3)*15,hints:1};if(store.wins%15===0)chestReward.gems=2;store.chests++;}
+  if(store.wins%5===0){chestReward={coins:60+(store.wins%3)*15};if(store.wins%15===0)chestReward.gems=2;store.chests++;}
   grant(winReward);
   if(challengeReward)grant(challengeReward);
   if(chestReward)grant(chestReward);

@@ -83,7 +83,7 @@ html[data-theme=light] .crumb a{box-shadow:0 8px 20px rgba(30,50,120,.16),inset 
 .cap{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:17px;text-decoration:none;padding:17px 22px;border-radius:18px;border:1px solid rgba(255,255,255,.35);box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .15s}
 .cap:hover{transform:translateY(-2px)}
 .cap.free{background:linear-gradient(135deg,#0f766e,#22c55e);color:#fff}
-.cap.gum{background:linear-gradient(135deg,#be123c,#f43f5e);color:#fff}.cap.custom{background:linear-gradient(180deg,#ffd34d,#ffb703 55%,#f59e0b);color:#231600;grid-column:1/-1}
+.cap.gum{background:linear-gradient(135deg,#be123c,#f43f5e);color:#fff}.cap.custom{background:linear-gradient(180deg,#ffd34d,#ffb703 55%,#f59e0b);color:#231600;grid-column:1/-1}.cap.bundle{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;grid-column:1/-1}
 html[data-theme=light] .linkcard{background:linear-gradient(135deg,#e0e9ff,#f3e8ff);border-color:#c7d2fe;box-shadow:0 16px 40px rgba(30,50,120,.14)}
 html[data-theme=light] .linkcard h2{color:#14204a}
 .related{margin:44px auto 0;max-width:1080px;text-align:center}.related h2{color:var(--htext)}.rel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;max-width:700px;margin:0 auto 18px}.rel-card{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;background:var(--hbtn);border:1px solid var(--hborder);color:var(--htext);text-decoration:none;text-align:start;transition:transform .15s}.rel-card:hover{transform:translateY(-2px)}.rel-card img{width:72px;height:72px;border-radius:14px;object-fit:cover}.rel-card b{display:block;font-size:17px}.rel-card small{color:var(--hmuted);font-weight:700}
@@ -180,13 +180,14 @@ LEGAL={
  'pt':('Legal e suporte',['Política de privacidade','Termos de uso','Política de reembolso','Licença','Contato']),
 }
 GA=('<!-- Google Analytics 4 (GoPlayNova property; store subdomain measured separately by hostname) -->'
- '<script async src="https://www.googletagmanager.com/gtag/js?id=G-JJ5V0YMNY5"></script>'
+ '<script async src="https://www.googletagmanager.com/gtag/js?id=G-D4K56JENFM"></script>'
  '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}'
- 'gtag("js",new Date());gtag("config","G-JJ5V0YMNY5");</script>')
-CUSTOM={'en':'🎯 Custom Order','ar':'🎯 طلب مخصص','fr':'🎯 Commande sur mesure','es':'🎯 Pedido personalizado','pt':'🎯 Pedido personalizado'}
+ 'gtag("js",new Date());gtag("config","G-D4K56JENFM");</script>')
+BUNDLE={'en':'📦 Save with game bundles — up to 15% off','ar':'📦 وفّر مع حزم الألعاب — خصم حتى 15%','fr':'📦 Économisez avec les bundles — jusqu’à 15 %','es':'📦 Ahorra con los paquetes — hasta 15 %','pt':'📦 Economize com os pacotes — até 15 %'}
+CUSTOM={'en':'🎯 Custom game order','ar':'🎯 طلب لعبة مخصصة','fr':'🎯 Commande de jeu sur mesure','es':'🎯 Pedido de juego personalizado','pt':'🎯 Pedido de jogo personalizado'}
 def footer(code,path):
     title,labels=LEGAL[code]
-    links=f'<a href="/{path}custom/">{CUSTOM[code]}</a>'+''.join(f'<a href="/{path}{s}/">{t}</a>' for s,t in zip(LEGAL_SLUGS,labels))
+    links=f'<a href="/{path}bundles/">{BUNDLE[code]}</a><a href="/{path}custom/">{CUSTOM[code]}</a>'+''.join(f'<a href="/{path}{s}/">{t}</a>' for s,t in zip(LEGAL_SLUGS,labels))
     return (f'<footer class="site-footer">{footer_brand()}'
       f'<p class="legal-title">{title}</p><nav class="legal-nav" aria-label="{title}">{links}</nav>'
       '<p class="footer-contact"><a href="mailto:contact@goplaynova.com">contact@goplaynova.com</a>'
@@ -202,6 +203,7 @@ def linkcard(code,path=''):
       f'<a class="cap free" rel="noopener" href="https://goplaynova.com/{path}">🎮 {VISIT[code]}</a>'
       '<a class="cap gum" rel="noopener" href="https://otoukimtdigistore.gumroad.com/">🛒 Gumroad Store</a>'
       f'<a class="cap custom" href="/{path}custom/">{CUSTOM[code]}</a>'
+      f'<a class="cap bundle" href="/{path}bundles/">{BUNDLE[code]}</a>'
       '</div></section>')
 
 RELATED={
@@ -211,7 +213,7 @@ RELATED={
  'es':dict(title='Más de nuestra tienda',home='Inicio de la tienda — todos los juegos',tryit='Vista previa y compra'),
  'pt':dict(title='Mais da nossa loja',home='Início da loja — todos os jogos',tryit='Prévia e compra'),
 }
-PRODUCTS=[('aquanova-flow','AquaNova Flow'),('gemlink-gardens','GemLink Gardens'),('novasort-alchemy','NovaSort Alchemy'),('novamahjong-tales','NovaMahjong Tales')]
+PRODUCTS=[('aquanova-flow','AquaNova Flow'),('gemlink-gardens','GemLink Gardens'),('novasort-alchemy','NovaSort Alchemy'),('novamahjong-tales','NovaMahjong Tales'),('novaslide-tales','NovaSlide Tales'),('novapairs-tales','NovaPairs Tales'),('novapop-tales','NovaPop Tales'),('novamaze-tales','NovaMaze Tales'),('novablocks','NovaBlocks'),('novagrid','NovaGrid')]
 def related(code,path,current):
     """Visible internal links inside every product page (Rachid 2026-12-17):
     the other game(s), store home and legal pages, same language."""

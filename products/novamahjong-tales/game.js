@@ -1050,7 +1050,7 @@ var SCALES=[[262,294,330,392,440],[294,330,370,440,494],[262,311,349,392,466],[2
 function musicTick(){
   if(paused||store.muted||!started)return;
   var scale=SCALES[(board?board.world:0)%17];
-  var seq=[0,2,4,3,5,4,2,1,0,2,3,2,4,5,4,2];
+  var seq=[0,2,4,3,4,2,1,0,2,3,2,4,3,2,1,0];
   tone(scale[seq[step%seq.length]],0.9,"triangle",0.045);
   if(step%4===0)tone(scale[0]/2,1.8,"sine",0.05);
   step++;

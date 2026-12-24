@@ -685,6 +685,7 @@ function showHelp(){
   ov.onclick=function(){ov.hidden=true;if(helpTimer)clearTimeout(helpTimer);};
 }
 function loadLevel(level,skipIntro){
+  hideOverlay(); /* win card must not resurface over the next level (NovaPop lesson) */
   board=generate(level);
   state={layout:board.layout.slice(),matched:{},open:{}};
   moves=0;hintUsed=false;parBonus=0;undoStack=[];won=false;paused=false;

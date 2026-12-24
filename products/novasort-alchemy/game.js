@@ -494,7 +494,7 @@ function startChallenge(){
 function comebackCheck(){
   var today=todayKey();
   if(store.lastSeen&&store.lastSeen<todayKey(-2)){
-    grant({coins:50,hints:1});
+    grant({coins:70});
   }
   store.lastSeen=today;save();
 }

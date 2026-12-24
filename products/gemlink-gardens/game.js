@@ -375,7 +375,7 @@ function icon(name,cls){return '<img class="aq-ic '+(cls||"")+'" src="'+asset("i
    the board for the player. */
 function todayKey(off){var d=new Date();d.setDate(d.getDate()+(off||0));
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-var DAILY=[{coins:30},{coins:45},{gems:2},{coins:70,hints:1},{coins:90},{gems:4,hints:1},{coins:150,gems:6,hints:3}];
+var DAILY=[{coins:30},{coins:45},{gems:2},{coins:90},{coins:90},{gems:4,coins:20},{coins:210,gems:6}];
 var ACH=[
  {id:"first",icon:"star",goal:1,coins:25,key:"achFirst",val:function(){return store.wins;}},
  {id:"wins10",icon:"trophy",goal:10,coins:60,key:"achWins10",val:function(){return store.wins;}},
@@ -475,7 +475,7 @@ function startChallenge(){
 function comebackCheck(){
   var today=todayKey();
   if(store.lastSeen&&store.lastSeen<todayKey(-2)){
-    grant({coins:50,hints:1});
+    grant({coins:70});
   }
   store.lastSeen=today;save();
 }
@@ -785,7 +785,7 @@ function win(){
   }
   challenge=false;
   var chestReward=null;
-  if(store.wins%5===0){chestReward={coins:40+(store.wins%3)*15,hints:1};if(store.wins%15===0)chestReward.gems=2;store.chests++;}
+  if(store.wins%5===0){chestReward={coins:60+(store.wins%3)*15};if(store.wins%15===0)chestReward.gems=2;store.chests++;}
   grant(winReward);
   if(challengeReward)grant(challengeReward);
   if(chestReward)grant(chestReward);
